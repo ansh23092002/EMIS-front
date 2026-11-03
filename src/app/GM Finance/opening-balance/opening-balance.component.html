@@ -146,82 +146,53 @@
 
                     <!-- Amount -->
                     <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelAmountCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
+                            {{ labelAmountCaption }}
+                            <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
+                        </label>
+
                         <div class="col-sm-8">
-                            <input type="number" class="form-control shadow-sm border-primary fw-bold" placeholder="0"
-                                   [(ngModel)]="formModel.amount" name="amount" #amount="ngModel" [required]="formModel.fundType === 'Y'"
-                                   [ngClass]="{'is-invalid': amount.invalid && (amount.dirty || amount.touched)}">
+                            <input type="number" class="form-control shadow-sm border-primary fw-bold"
+                                placeholder="0" [(ngModel)]="formModel.amount" name="amount" #amount="ngModel"
+                                [required]="formModel.fundType === 'Y'"
+                                [ngClass]="{'is-invalid': amount.invalid && (amount.dirty || amount.touched)}">
+
+                            <!-- Amount in Words -->
+                            <div *ngIf="formModel.amount !== null && formModel.amount !== undefined && formModel.amount !== ''"
+                                class="mt-2 p-2 rounded bg-light border">
+                                <small class="text-muted fw-bold">Amount in Words:</small>
+                                <div class="text-primary fw-bold">
+                                    {{ amountInWords(formModel.amount) }}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Date -->
-                     <div class="row mb-3 align-items-start">
-    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-    <div class="col-sm-8">
-        
-        <!-- CASE 1: Locked Date (Opening Fund) -> Fixed DD-MM-YYYY format -->
-        <input *ngIf="isDateInputLocked" 
-               type="text" 
-               class="form-control shadow-sm border-primary bg-light" 
-               [value]="formModel.receivedDate | date:'dd-MM-yyyy'" 
-               readonly disabled>
-
-        <!-- CASE 2: Unlocked Date (Received / Unidentified Fund) -->
-        <input *ngIf="!isDateInputLocked" 
-               type="date" 
-               class="form-control shadow-sm border-primary" 
-               [(ngModel)]="formModel.receivedDate" 
-               name="receivedDate" #receivedDate="ngModel" 
-               [required]="formModel.fundType === 'Y'"
-               [min]="formModel.fundType === 'Y' ? minAllowedDate : null" 
-               [max]="formModel.fundType === 'Y' ? maxAllowedDate : null"
-               [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
-               
-    </div>
-</div>
-                     <!-- Date -->
-<!-- <div class="row mb-3 align-items-start">
-    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-    <div class="col-sm-8">
-        
-       
-        <input *ngIf="isDateInputLocked" 
-               type="text" 
-               class="form-control shadow-sm border-primary bg-light" 
-               [value]="formModel.receivedDate | date:'dd-MM-yyyy'" 
-               readonly disabled>
-
-
-        <input *ngIf="!isDateInputLocked" 
-               type="date" 
-               class="form-control shadow-sm border-primary" 
-               [(ngModel)]="formModel.receivedDate" 
-               name="receivedDate" #receivedDate="ngModel" 
-               [required]="formModel.fundType === 'Y'"
-               [min]="minAllowedDate" [max]="maxAllowedDate"
-               [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
-               
-    </div>
-</div> -->
-                     <!-- <div class="row mb-3 align-items-start">
-    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-    <div class="col-sm-8">
-        <input type="date" class="form-control shadow-sm border-primary" 
-               [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel" 
-               [readonly]="isDateInputLocked" [disabled]="isDateInputLocked" [required]="formModel.fundType === 'Y'"
-               [min]="minAllowedDate" [max]="maxAllowedDate"
-               [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
-    </div>
-</div> -->
-                    <!-- <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                    <div class="row mb-3 align-items-start">
+                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
+                            {{ labelDateCaption }}
+                            <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
+                        </label>
                         <div class="col-sm-8">
-                            <input type="date" class="form-control shadow-sm border-primary" 
-                                   [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel" 
-                                   [readonly]="isDateInputLocked" [disabled]="isDateInputLocked" [required]="formModel.fundType === 'Y'"
-                                   [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
+                            <input *ngIf="isDateInputLocked" type="text"
+                                class="form-control shadow-sm border-primary bg-light"
+                                [value]="formatDateDDMMYYYY(formModel.receivedDate)" readonly>
+                            <div *ngIf="!isDateInputLocked" class="input-group">
+                                <input type="text" class="form-control shadow-sm border-primary"
+                                    [value]="formatDateDDMMYYYY(formModel.receivedDate)"
+                                    placeholder="DD-MM-YYYY" readonly>
+                                <input type="date" class="form-control shadow-sm border-primary"
+                                    style="max-width: 30px; padding: 5px;"
+                                    [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel"
+                                    [required]="formModel.fundType === 'Y'"
+                                    [min]="formModel.fundType === 'Y' ? minAllowedDate : null"
+                                    [max]="formModel.fundType === 'Y' ? maxAllowedDate : null"
+                                    [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}"
+                                    aria-label="Select received date">
+                            </div>
                         </div>
-                    </div> -->
+                    </div>
 
                     <!-- File Upload -->
                     <div class="row mb-3 align-items-start">
@@ -337,20 +308,6 @@
                   </button>
                   <!-- If no file is present, show a dash -->
                   <span *ngIf="!(element.FilePath || element.FileName)" class="text-muted fw-bold small">-</span>
-              </td>
-          </ng-container>
-
-          <!-- Actions Column -->
-          <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 150px;"> Operations Workflow </th>
-              <td mat-cell *matCellDef="let element" class="text-center py-2 gap-1">
-                  <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1 font-size-11 border shadow-none btn-transition text-nowrap"
-                          [ngClass]="(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ? 'btn-danger text-white border-danger animate__animated animate__pulse animate__infinite' : 'btn-light text-muted border-light-subtle'"
-                          [disabled]="!(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount)"
-                          (click)="onExecuteActionLink(element)">
-                      <i class="bi me-1" [ngClass]="(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ? 'bi-plus-circle-fill' : 'bi-dash-circle-fill'"></i>
-                      {{ (element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ? 'Add Fund' : 'Not Req' }}
-                  </button>
               </td>
           </ng-container>
 
