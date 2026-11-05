@@ -24,6 +24,7 @@ const EXTRA_ROUTE_TITLES: Record<string, string> = {
   '/TenderCoverAitems': 'Cover A: Bid Items Entry',
   '/CoverAitemsReports': 'List of Items Participated',
   '/TenderDetailsPriceEntryGEM': 'Price Bid Entry',
+  '/TenderDetailsPriceEntry': 'Price Bid Entry',
   '/IndentRCPOTenderStatus': 'Indent/RC/PO Tender Status',
   '/TenderItemsPriceAR': 'Price Accept / Reject',
 

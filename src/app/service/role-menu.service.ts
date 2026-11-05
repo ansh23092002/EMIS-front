@@ -387,7 +387,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/tender/tendercoverbshortlisting.aspx': '/tender/evaluation',
   '/tender/tender_details_items.aspx': '/TenderCoverAitems',
   '/tender/tendercovera.aspx': '/TenderCoverA',
-  '/tender/tender_details_priceentry.aspx': '/TenderDetailsPriceEntryGEM',
+  '/tender/tender_details_priceentry.aspx': '/TenderDetailsPriceEntry',
   '/tender/addexcel.aspx': '/AddExcel',
   '/tender/tender_details_1.aspx': '/tender/plan',
   '/tender/tendercoveraobclaimafterb.aspx': '/TenderCoverAObClaimAfterB',
@@ -396,7 +396,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/tender/tendercoveraitems.aspx': '/TenderCoverAitems',
   '/tender/tenderitemspricegem.aspx': '/TenderItemsPriceGEM',
   '/tender/addleavy.aspx': '/AddLeavy',
-  '/tender/tender_details_priceentryonly.aspx': '/TenderDetailsPriceEntryGEM',
+  '/tender/tender_details_priceentryonly.aspx': '/TenderDetailsPriceEntry',
   '/tender/rdlctendersummary.aspx': '/RDLCTenderSummary',
   '/tender/tenderitemspricear.aspx': '/TenderItemsPriceAR',
 

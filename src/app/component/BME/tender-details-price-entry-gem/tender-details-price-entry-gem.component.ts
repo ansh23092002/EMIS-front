@@ -117,10 +117,15 @@ rejectdate:any;
 
   GetTenderList1() {
     this.spinner.show();
-    // https://localhost:7036/api/BME/GetTenderList1/4
-    this.api.get('BME/GetTenderList1/4').subscribe({
+    // Legacy FillCovCTender(): tender_details_PriceEntry(Only).aspx -> Get_TendersStatus("3", "COVERC") (csid 3/4/5);
+    // tender_details_PriceEntryGEM.aspx -> Get_TendersStatus("3", "GEM") (csid 2, GeM) = BME/GetTenderList1/4
+    const coverC = this.route.snapshot.data['mode'] === 'COVERC';
+    const url = coverC ? 'Tendercell/GetTendersStatus?stid=3&undOBClaim=COVERC' : 'BME/GetTenderList1/4';
+    this.api.get(url).subscribe({
       next: (res: any) => {
-        this.TenderList = res;
+        this.TenderList = coverC
+          ? (res || []).map((t: any) => ({ Tenderid: t.TenderId, Tenderno: t.Name }))
+          : res;
         this.spinner.hide();
         // console.log('Tenders Loaded:', this.TenderList);
       },
@@ -337,7 +342,9 @@ GetLiveTenderPriceDetails(tenderItemId: any) {
 
 // Accepting needs CMC years, negotiation price/date and PDFs; that form lives on the Price Accept page (legacy btnaccepted_Click).
 Acepted(element:any){
-  this.router.navigate(['/TenderItemsPriceGEM'], { queryParams: { tenderId: this.selectedTenderId } });
+  // COVERC tenders (csid 3/4/5) are listed on Price Accept / Reject, GeM (csid 2) on Gem-Price Entry Acceptance
+  const target = this.route.snapshot.data['mode'] === 'COVERC' ? '/TenderItemsPriceAR' : '/TenderItemsPriceGEM';
+  this.router.navigate([target], { queryParams: { tenderId: this.selectedTenderId } });
 }
 rejectItem(element: any) {
   // 1. Row se safely date pick karein

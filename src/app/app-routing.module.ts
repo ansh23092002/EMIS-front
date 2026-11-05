@@ -574,6 +574,12 @@ const routes: Routes = [
     canActivate: [RouteGuardService],
   },
   {
+    path: 'TenderDetailsPriceEntry',
+    loadComponent: () => import('./component/BME/tender-details-price-entry-gem/tender-details-price-entry-gem.component').then(m => m.TenderDetailsPriceEntryGEMComponent),
+    canActivate: [RouteGuardService],
+    data: { mode: 'COVERC' },
+  },
+  {
     path: 'ConsolidatedIndentPOCell',
     loadComponent: () => import('./component/BME/consolidated-indent-pocell/consolidated-indent-pocell.component').then(m => m.ConsolidatedIndentPOCellComponent),
     canActivate: [RouteGuardService],
