@@ -262,8 +262,9 @@ const ROUTE_MAP: Record<string, string> = {
   '/fund/mainfundhead.aspx': '/MainFundHead',
   '/mainfundhead.aspx': '/MainFundHead',
   '/mainfundhead': '/MainFundHead',
-
   '/emdrefund/emdrefundtenderwise.aspx': '/reports/emd-refund-report',
+  // '/reports/openingbalancerport.aspx': '/reports/OpeningBalanceReport',
+  '/reports/openingbalancerport.aspx': '/OpeningBalanceReport',
   '/reports/emddepositereport.aspx': '/emd-refund/emd-deposit',
   '/reports/tenderwise_podetails.aspx': '/orders/purchase-order-dashboard',
   '/reports/paymentscpreport20per.aspx': '/reports/payments-cpreport20per',
