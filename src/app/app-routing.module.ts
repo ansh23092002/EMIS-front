@@ -1555,10 +1555,18 @@ const routes: Routes = [
     canActivate: [RouteGuardService],
   },
   {
+    path: 'OpeningBalanceReport',
+    loadComponent: () => import('./GM Finance/opening-balance-rpo/opening-balance-rpo.component').then(m => m.OpeningBalanceRpoComponent),
+    canActivate: [RouteGuardService],
+    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF'] },
+  },
+  {
     path: 'openingbalance',
     redirectTo: 'OpeningBalance',
     pathMatch: 'full',
   },
+  
+
   {
     path: 'IndentRCPOTenderStatus',
     loadComponent: () => import('./Reports/indent-rc-po-tender-status/indent-rc-po-tender-status.component').then(m => m.IndentRCPOTenderStatusComponent),
