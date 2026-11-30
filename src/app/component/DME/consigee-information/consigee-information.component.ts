@@ -84,6 +84,7 @@ export class ConsigeeInformationComponent implements OnInit {
           loginEmail;
 
         if (missingCore && userId) {
+          this.model = mapped;
           this.loadByEmail(loginEmail, userId);
           return;
         }
@@ -92,11 +93,11 @@ export class ConsigeeInformationComponent implements OnInit {
         this.loading = false;
       },
       error: (e) => {
-        this.loading = false;
         if (userId && loginEmail) {
           this.loadByEmail(loginEmail, userId);
           return;
         }
+        this.loading = false;
         this.toastr.error(e?.error?.message ?? 'Could not load contact details.');
       },
     });
@@ -113,6 +114,7 @@ export class ConsigeeInformationComponent implements OnInit {
           this.loading = false;
         },
         error: () => {
+          this.loading = false;
           this.toastr.error('Could not load contact details.');
         },
       });
