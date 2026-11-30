@@ -86,7 +86,7 @@
 
                     </div>
                     <div class="col-12 col-lg-2">
-                        <button type="submit" class="btn btn-primary w-100 shadow rounded-3 py-2 fw-bold"
+                        <button type="submit" class="btn w-100 shadow rounded-3 py-2 fw-bold add-btn"
                             (click)="GetLinkedItems()">
                             <i class="bi bi-funnel me-2"></i>Add Items in Indent
                         </button>
@@ -159,7 +159,7 @@
                             </span>
                         </td>
                         <td>
-                            <button class="btn btn-dark btn-sm rounded-pill px-3 hover-add-btn"
+                            <button class="btn btn-sm rounded-pill px-3 hover-add-btn add-btn"
                                 (click)="addItemToTender(item)">
                                 <i class="bi bi-plus-lg me-1"></i> Add
                             </button>
@@ -187,7 +187,7 @@
             <i class="bi bi-list-stars me-2"></i>Consolidated Tender Items Matrix
         </h6>
         <div class="btn-group">
-            <button class="btn btn-sm btn-outline-success rounded-pill px-3" (click)="exporter.exportTable('xlsx')">
+            <button class="btn btn-sm rounded-pill px-3 export-btn" (click)="exporter.exportTable('xlsx')">
                 <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
             </button>
         </div>
@@ -235,7 +235,7 @@
                   
                 <td mat-cell *matCellDef="let element" class="text-center">
                     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-none" 
-                            (click)="GetitemFulldetail(element.IndentConsolidationId)">
+                            (click)="showSpecification(element)">
                         <i class="bi bi-eye me-1"></i> View
                     </button>
                 </td>
@@ -271,20 +271,11 @@
                     </button>
                 </td>
             </ng-container>
-            <ng-container matColumnDef="Action">
-                <th mat-header-cell *matHeaderCellDef class="bg-dark text-white text-center" style="width: 100px;"> Edit</th>
-                <td mat-cell *matCellDef="let element" class="text-center">
-                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-none" 
-                            (click)="GetitemFulldetail(element.IndentConsolidationId)">
-                        Edit
-                        <!-- <i class="bi bi-eye me-1"></i>  -->
-                    </button>
-                </td>
-            </ng-container>
             <ng-container matColumnDef="delete">
                 <th mat-header-cell *matHeaderCellDef class="bg-dark text-white text-center" style="width: 60px;"> Delete </th>
                 <td mat-cell *matCellDef="let element" class="text-center">
                     <button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-1 d-inline-flex" 
+                            *ngIf="canDeleteRow(element)"
                             title="Remove item row" (click)="onDeleteRow(element)">
                         <i class="bi bi-trash fs-6"></i>
                     </button>

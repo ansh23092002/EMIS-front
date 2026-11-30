@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectorRef, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, OnInit, AfterViewInit, OnDestroy, HostListener } from '@angular/core';
 import {
   FormBuilder,
   FormsModule,
@@ -17,12 +17,13 @@ import { MaterialModule } from 'src/app/material-module';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatOptionModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SupplierPageSkeletonComponent } from '../../Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 
 declare var bootstrap: any;
 
@@ -52,7 +53,7 @@ declare var bootstrap: any;
 })
 export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
   Type = [
-    { Value: 0, T_name: 'All Types' },
+    { Value: 0, T_name: 'All' },
     { Value: 1, T_name: 'Live' },
     { Value: 2, T_name: 'Cover-A' },
     { Value: 3, T_name: 'Cover-B' },
@@ -70,14 +71,14 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
   filterData: any = {
     financialYearId: 19,
     typeId: 0,
-    categoryId: null,
+    categoryId: 'T',
     searchText: '',
   };
 
-  selectedYearId: any;
-  Typeid = 0;
   yearlist: any = [];
-  financial_year_id = 19;
+  showSearch = true;
+  // Status filter, row-colour legend and Show Data live in this panel
+  showFilters = false;
   dispatchData: any[] = [];
   dataSource!: MatTableDataSource<any>;
   loading = false;
@@ -94,26 +95,30 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     'CStatus',
     'TenderDate',
     'NosItemsBid',
-    'TenderDescription',
     'UpdateStatus',
     'AddTenderItem',
     'UpdateExcel',
     'AddBidder',
     'AddBidItem',
     'AddLeavy',
+    'TenderDescription',
     'AddnewHOD',
-    'actions',
   ];
 
-  newTender1: any = {
-    tenderNo: '',
-    description: '',
-    tenderDate: '',
-    finYearId: '',
-    isGemTender: false,
-    gemBidNo: '',
-    tenderValue: 0,
-  };
+  newTender1: any = this.emptyTender();
+
+  private emptyTender() {
+    return {
+      tenderNo: '',
+      description: '',
+      tenderDate: '',
+      finYearId: '',
+      isGemTender: false,
+      isDirectPurchase: false,
+      tenderValue: 0,
+      tenderValueUnit: 'Cr',
+    };
+  }
 
   constructor(
     private spinner: NgxSpinnerService,
@@ -122,13 +127,49 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
   ) {
     this.dataSource = new MatTableDataSource<any>([]);
   }
 
+  // Search box searches by itself 400 ms after the user stops typing (no Show Data click needed)
+  private searchInput$ = new Subject<string>();
+  private destroy$ = new Subject<void>();
+
+  onSearchInput(text: string) {
+    this.searchInput$.next((text || '').trim());
+  }
+
+  onSearchByChange() {
+    if ((this.filterData.searchText || '').trim()) {
+      this.loadGrid();
+    }
+  }
+
   ngOnInit() {
+    this.searchInput$
+      .pipe(debounceTime(400), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(() => this.loadGrid());
     this.Getyear();
-    this.GetTenderDashboardReports(19, 0);
+    // Legacy: ?tenderid=<id> opens the grid on that tender's financial year, otherwise year 19
+    // Home dashboard cards open the grid on one status (?status=1..6)
+    const status = Number(this.route.snapshot.queryParamMap.get('status'));
+    if (this.Type.some((t) => t.Value === status)) {
+      this.filterData.typeId = status;
+    }
+    const tenderId = Number(this.route.snapshot.queryParamMap.get('tenderid'));
+    if (tenderId > 0) {
+      this.api.get(`BME/GetTenderDetailsById/${tenderId}`).subscribe({
+        next: (res: any) => {
+          const data = Array.isArray(res) ? res[0] : res;
+          this.filterData.financialYearId = data?.FINANCIAL_YEAR_ID || 19;
+          this.loadGrid();
+        },
+        error: () => this.loadGrid(),
+      });
+    } else {
+      this.loadGrid();
+    }
   }
 
   ngAfterViewInit() {
@@ -150,44 +191,50 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
     document.body.classList.remove('emis-modal-open');
   }
 
-  get hasActiveFilters(): boolean {
-    return (this.filterData.typeId !== 0 && this.filterData.typeId !== null) || this.filterData.financialYearId !== 19;
+  // Description column shows a two-line preview; a click opens the full text
+  descTender: any = null;
+
+  openDescription(element: any) {
+    this.descTender = element;
   }
 
-  onFilterChange() {
-    this.GetTenderDashboardReports(this.filterData.financialYearId || 19, this.filterData.typeId || 0);
+  @HostListener('document:keydown.escape')
+  closeDescription() {
+    this.descTender = null;
   }
 
-  applyFilter() {
-    if (this.filterData.searchText) {
-      this.dataSource.filter = this.filterData.searchText.trim().toLowerCase();
+  // Legacy btnShow_Click: search (Code/Name/Tender + text) across all years, else year + status
+  onSubmitFilter() {
+    this.loadGrid();
+  }
+
+  private loadGrid() {
+    const search = (this.filterData.searchText || '').trim();
+    if (this.showSearch && this.filterData.categoryId && search) {
+      this.GetTenderDashboardReports(0, 0, this.filterData.categoryId, search);
     } else {
-      this.dataSource.filter = '';
+      this.GetTenderDashboardReports(this.filterData.financialYearId || 0, this.filterData.typeId || 0);
     }
   }
 
-  onSubmitFilter(form?: any) {
-    if (form && form.invalid) {
-      return;
-    }
-    this.GetTenderDashboardReports(this.filterData.financialYearId || 19, this.filterData.typeId || 0);
-  }
+  // Legacy GVDetail_RowDataBound row colours
+  rowClass(row: any): string {
+    const statusId = Number(row.CsId) || 1;
+    const total = Number(row.TotalItems) || 0;
+    const notFound = Number(row.NosNotFound) || 0;
+    const found = Number(row.FoundItems) || 0;
+    const decided = (Number(row.Accept) || 0) + (Number(row.Reject) || 0);
 
-  onResetFilter(form?: any) {
-    if (form && form.resetForm) {
-      form.resetForm();
-    }
-    this.filterData = {
-      financialYearId: 19,
-      typeId: 0,
-      categoryId: null,
-      searchText: '',
-    };
-    this.dataSource.filter = '';
-    this.GetTenderDashboardReports(19, 0);
+    if (statusId === 6) return 'row-cancelled';
+    if (total === 0) return 'row-link-items';
+    if (statusId === 5 && notFound === 0 && total !== notFound + found) return 'row-price-pending';
+    if (statusId === 5 && notFound > 0 && found !== decided) return 'row-ar-pending';
+    return '';
   }
 
   Getyear() {
@@ -201,11 +248,15 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  GetTenderDashboardReports(fid: any, tyid: any) {
+  GetTenderDashboardReports(fid: any, tyid: any, searchBy?: string, searchText?: string) {
     this.loading = true;
     this.spinner.show();
 
-    this.api.get(`BME/GetTenderDashboardReports/${fid}/${tyid}`).subscribe({
+    let url = `BME/GetTenderDashboardReports/${fid}/${tyid}`;
+    if (searchBy && searchText) {
+      url += `?searchBy=${encodeURIComponent(searchBy)}&searchText=${encodeURIComponent(searchText)}`;
+    }
+    this.api.get(url).subscribe({
       next: (res: any) => {
         this.loading = false;
         this.spinner.hide();
@@ -215,22 +266,18 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
         }));
 
         this.dataSource.data = this.dispatchData;
+        // The paginator / sort only exist once the table has rendered (*ngIf), so attach them after that
+        this.cdr.detectChanges();
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
-        this.cdr.detectChanges();
       },
       error: (err: any) => {
         this.loading = false;
         this.spinner.hide();
         console.log('Error fetching items data:', err);
-        this.toastr.error('Failed to load items.', 'Error');
+        this.toastr.error('Failed to load tenders.', 'Error');
       },
     });
-  }
-
-  applyTextFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
   exportToExcel() {
@@ -252,9 +299,37 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // Legacy tender_details_1.aspx row buttons. Checks come from GetTenderActionChecks (Tender.cs).
+  private withTenderChecks(tenderId: any, onOk: (checks: any) => void) {
+    this.spinner.show();
+    this.api.get(`BME/GetTenderActionChecks/${tenderId}`).subscribe({
+      next: (res: any) => {
+        this.spinner.hide();
+        onOk(res || {});
+      },
+      error: () => {
+        this.spinner.hide();
+        this.toastr.error('Unable to verify tender status. Please try again.');
+      },
+    });
+  }
+
   opennewpage(tender_no: any) {
-    this.router.navigate(['/TenderStatusUpdate'], {
-      queryParams: { tender_no: tender_no },
+    this.withTenderChecks(tender_no, (checks) => {
+      if (checks.CoverAItemsPending) {
+        this.toastr.warning('Item Entry is Pending Cover A Supplier for this Tender');
+        return;
+      }
+      this.router.navigate(['/TenderStatusUpdate'], {
+        queryParams: { tender_no: tender_no },
+      });
+    });
+  }
+
+  // Legacy "Tendered Items" count link -> AddExcel.aspx
+  openTenderedItems(element: any) {
+    this.router.navigate(['/AddExcel'], {
+      queryParams: { tender_no: element.TenderId },
     });
   }
 
@@ -264,21 +339,36 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  // Legacy "Upload Excel" -> AddExcel.aspx?tenderid=
   openAddRExcel(tender_no: any) {
     this.router.navigate(['/AddExcel'], {
       queryParams: { tender_no: tender_no },
     });
   }
 
-  openCovAaddRemuvie(tender_no: any) {
+  openCovAaddRemuvie(element: any) {
+    if (Number(element.CsId) !== 2) {
+      this.toastr.warning('It will Works only When Status is Cover A');
+      return;
+    }
     this.router.navigate(['/CovAaddRemuvie'], {
-      queryParams: { tender_no: tender_no },
+      queryParams: { tender_no: element.TenderId },
     });
   }
 
-  OpenCovAItemsEntry(tender_no: any) {
-    this.router.navigate(['/CovAItemsEntry'], {
-      queryParams: { tender_no: tender_no },
+  OpenCovAItemsEntry(element: any) {
+    if (Number(element.CsId) !== 2) {
+      this.toastr.warning('It will Works only When Status is Cover A');
+      return;
+    }
+    this.withTenderChecks(element.TenderId, (checks) => {
+      if (!checks.HasBidder) {
+        this.toastr.warning('Please Add Bidder First');
+        return;
+      }
+      this.router.navigate(['/CovAItemsEntry'], {
+        queryParams: { tender_no: element.TenderId },
+      });
     });
   }
 
@@ -320,20 +410,22 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
       TenderDate: this.newTender1.tenderDate,
       FinancialYearId: this.newTender1.finYearId,
       IsGemTender: this.newTender1.isGemTender,
-      GemBidNo: this.newTender1.gemBidNo || null,
-      TenderValue: this.newTender1.tenderValue,
+      IsDirectPurchase: this.newTender1.isDirectPurchase,
+      // tValue is stored in crore; a value entered in lakh is converted (1 Cr = 100 Lakh)
+      TenderValue:
+        this.newTender1.tenderValueUnit === 'L' ? Number(this.newTender1.tenderValue) / 100 : this.newTender1.tenderValue,
     };
     this.api.post1('BME/SaveTender', payload).subscribe({
       next: (res: any) => {
         this.spinner.hide();
         this.toastr.success(res.message);
-        form.resetForm();
+        form.resetForm(this.emptyTender());
         this.closeModal();
-        this.GetTenderDashboardReports(19, 0);
+        this.loadGrid();
       },
-      error: () => {
+      error: (err: any) => {
         this.spinner.hide();
-        this.toastr.error('Error occurred while saving.');
+        this.toastr.error(err?.error?.message || 'Error occurred while saving.');
       },
     });
   }

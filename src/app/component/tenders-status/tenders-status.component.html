@@ -1,321 +1,127 @@
-<section class="container-fluid">
-    <div class="card">
-        <div class="card p-4 mb-4 shadow-smm text-center bg-light border-0 rounded-3">
-            <!-- Main Heading Centered -->
-            <h2 class="fw-bold text-primary mb-2">Tenders status</h2>
+<div class="supplier-po-page">
+  <h2 class="page-title wide">Tenders Status</h2>
 
-            <!-- Optional small subtitle for clarity -->
-            <p class="text-muted mb-0 fs-6">
-                Cheque-wise payment summary for quick monitoring and tracking
-            </p>
-        </div>
-        <div class="card shadow-lgg p-2 border-0 bg-white rounded ">
-            <div class="card-body border-0 rounded px-0 pt-2 pb-3 bg-lighty"
-                style="height: auto; overflow: hidden; position: relative;">
-                <div class="mb-0 Fon-family" style="text-align: justify;">
-                    <form class="p-2">
-                        <div class="card shadow-sm p-3 mt-2">
-
-                            <div class="row text-center align-items-start">
-
-                                <!-- PO TYPES -->
-                                <div class="col-md-4 border-end">
-
-                                    <h6 class="fw-bold text-primary mb-3">
-                                        <i class="bi bi-folder me-1"></i>Select year
-                                    </h6>
-                    <div class="d-flex justify-content-center flex-wrap">
-                    <ng-select [items]="yearlist" bindLabel="year" bindValue="financial_year_id" class="form-control"
-                      appendTo="body" [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year"
-                      (change)="onSelectedyearlist($event)">
-                    </ng-select>
-    
-                  </div>
-
-
-                                </div>
-                                <!-- <div class="col-md-4 border-end">
-
-                                    <h6 class="fw-bold text-primary mb-3">
-                                        <i class="bi bi-folder me-1"></i>To Cheque Date
-                                    </h6>
-
-                                    <div class="d-flex justify-content-center flex-wrap">
-                                        <input type="date" class="form-control" placeholder="input To date"
-                                            name="To date" [(ngModel)]="Todt" />
-
-
-                                    </div>
-
-
-                                </div> -->
-
-
-                                <!-- PAYMENT TYPES -->
-                                <div class="col-md-8 border-end">
-
-                                    <h6 class="fw-bold text-success mb-3">
-                                        <i class="bi bi-cash-coin me-1"></i> Po Types
-                                    </h6>
-
-                                    <div class="d-flex justify-content-center flex-wrap">
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="1"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Live</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="2"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Cover-A</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="3"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Cover-B</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="4"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Under Demo</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="5"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Price Opened</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="6"
-                                                [(ngModel)]="poType">
-                                            <label class="form-check-label">Cancelled</label>
-                                        </div>
-
-                                       <!--  <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="NP"
-                                                [(ngModel)]="poType" (change)="onCategoryChange()">
-                                            <label class="form-check-label">Normal Po</label>
-                                        </div>
-
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="poType" value="CP"
-                                                [(ngModel)]="poType" (change)="onCategoryChange()">
-                                            <label class="form-check-label">Covid Po</label>
-                                        </div> -->
-
-                                    </div>
-
-                                </div>
-                                <div class="d-flex justify-content-center mt-3">
-                                    <button type="submit" class="btn btn-primary" (click)="showcontenr()">
-                                        Show Search
-                                    </button>
-                                </div>
-                                <!-- [disabled]="fileForm.invalid" -->
-                            </div>
-                                <div class="row text-center align-items-start border-top pt-2" *ngIf="show!">
-                                
-                                
-                                    <div class="col-md-6 border-end">
-                                
-                                        <h6 class="fw-bold text-success mb-3">
-                                            <i class="bi bi-cash-coin me-1"></i>Search By</h6>
-                                
-                                        <div class="d-flex justify-content-center flex-wrap">
-                                
-                                           
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="searchType1" value="C" [(ngModel)]="searchType">
-                                                <label class="form-check-label">By Code</label>
-                                            </div>
-                                
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="searchType2" value="N" [(ngModel)]="searchType"
-                                                    >
-                                                <label class="form-check-label">By Name</label>
-                                            </div>
-                                
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="searchType3" value="T" [(ngModel)]="searchType"
-                                                  >
-                                                <label class="form-check-label">By Tender </label>
-                                            </div>
-                                
-                                        </div>
-                                
-                                    </div>
-                                    <div class="col-md-6 border-end">
-                                
-                                        <h6 class="fw-bold text-primary mb-3">
-                                            <i class="bi bi-folder me-1"></i>Type to Search
-                                        </h6>
-                                        <div class="d-flex justify-content-center flex-wrap">
-                                            <input type="text" class="form-control" placeholder="input To Name"
-                                            name="textbox1" [(ngModel)]="searchText" />
-                                
-                                        </div>
-                                
-                                
-                                    </div>
-                                
-                                
-                                
-                                    <div class="d-flex justify-content-center mt-3">
-                                        <button type="submit" class="btn btn-primary" (click)="GetTenderSupplierData()">
-                                            Show Details
-                                        </button>
-                                    </div>
-                                    <!-- [disabled]="fileForm.invalid" -->
-                                </div>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
-        </div>
-        <!-- data table -->
-        <div class="card shadow-lgg p-2 mt-0 pt-0 border-0 bg-white rounded ">
-            <div class="card-body border-0 rounded px-0 pt-2 pb-3 bg-lightt"
-                style="height: auto; overflow: hidden; position: relative;">
-
-                <div class="container-fluid p-3 m-0">
-                    <div class="row justify-content-center g-4 ">
-
-                        <div class="col-lg-12 mb-2">
-                            <div class=" card row shadow ">
-                                <div class="d-flex justify-content-between align-items-center m-2">
-                                    <div class="filter-field flex-grow-1">
-                                        <input type="text" class="form-control" placeholder="Search"
-                                            (keyup)="applyTextFilter($event)">
-                                    </div>
-
-
-                                    <div class="export-menu-container m-2">
-
-                                        <button type="button" class="btn border rounded btn-outline-secondary"
-                                            mat-button [matMenuTriggerFor]="exportMenu">Export</button>
-                                        <mat-menu #exportMenu="matMenu">
-                                            <button mat-menu-item
-                                                (click)="exporter.exportTable('xlsx', { fileName: 'PODetails', sheet: 'PODetails', Props: { Author: 'cgmsc' }})">Excel</button>
-                                        </mat-menu>
-                                    </div>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped border rounded " mat-table
-                                        matTableExporter [dataSource]="dataSource" #exporter="matTableExporter" matSort
-                                        #sort="matSort">
-
-                                        <ng-container matColumnDef="sno">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header> S.No </th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.sno}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="TenderNo">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender No</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.TenderNo}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="TenderDate">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender Date</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.TenderDate}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="TotalItems">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>No of Items</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.TotalItems}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="NotFound">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Not Found</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.NotFound}}
-                                            </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="Found">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Found</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.Found}}
-                                            </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="PriceEntry">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Entry</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.PriceEntry}} </td>
-                                        </ng-container>
-
-                                        <ng-container matColumnDef="Accept">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Accept/Reject</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.Accept}}/{{element.Reject}}</td>
-                                        </ng-container>
-                                     
-                                        <ng-container matColumnDef="TenderDescription">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender Description
-                                            </th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.TenderDescription}}
-                                            </td>
-
-                                        </ng-container>
-                                         <ng-container matColumnDef="CoverA">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover A
-                                            </th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.CoverA}} </td>
-
-                                        </ng-container>
-
-                                        <ng-container matColumnDef="CoverB">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover B</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.CoverB}} </td>
-
-                                        </ng-container>
-                                      
-                                        <ng-container matColumnDef="CoverC">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover C</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.CoverC}} </td>
-
-                                        </ng-container>
-                                        <ng-container matColumnDef="CoverDemo">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover Demo</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.CoverDemo}} </td>
-
-                                        </ng-container>
-                                        <ng-container matColumnDef="Status">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                {{element.Status}} </td>
-
-                                        </ng-container>
-
-
-                                        <!--<ng-container matColumnDef="action">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Download</th>
-                                            <td mat-cell *matCellDef="let element" class="text-center">
-                                                <span class="d-flex  flex-row-reverse p-2 ">
-                                                    <button
-                                                        class="btn btn-sm text-light align-items-center border rounded btn-outline-info-subtle  bg-info-subtle"
-                                                        mat-button (click)="onButtonClick(element.SupplierId)">
-                                                        <i class="bi bi-arrow-down text-primary"></i>
-                                                    </button>
-                                                </span>
-                                            </td>
-                                        </ng-container> -->
-
-                                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                                        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-                                    </table>
-                                    <mat-paginator #paginator [pageSizeOptions]="[5,10, 15, 30]"
-                                        showFirstLastButtons></mat-paginator>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="datagrid">
+    <div class="table-toolbar filters">
+      <ng-select [items]="yearlist" bindLabel="year" bindValue="financial_year_id" appendTo="body" [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year" (change)="onSelectedyearlist($event)"></ng-select>
+      <label class="date-pill field-pill"><span>Status</span><select aria-label="Status" [(ngModel)]="poType" name="poType"><option value="1">Live</option><option value="2">Cover-A</option><option value="3">Cover-B</option><option value="4">Under Demo</option><option value="5">Price Opened</option><option value="6">Cancelled</option></select></label>
+      <label class="date-pill field-pill"><span>Search By</span><select aria-label="Search By" [(ngModel)]="searchType" name="searchType"><option value="C">Code</option><option value="N">Name</option><option value="T">Tender</option></select></label>
+      <input type="text" class="toolbar-search" placeholder="Type to search" aria-label="Type to search" [(ngModel)]="searchText" name="searchText" />
+      <button type="button" class="show-btn" (click)="GetTenderSupplierData()">Show Data</button>
+      <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Filter rows" (keyup)="applyTextFilter($event)" />
+      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'TendersStatus', sheet: 'TendersStatus', Props: { Author: 'cgmsc' }})">Export Excel</button>
     </div>
-</section>
+
+    <div class="table-wrap">
+      <table class="po-grid" mat-table
+          matTableExporter [dataSource]="dataSource" #exporter="matTableExporter" matSort
+          #sort="matSort">
+
+          <ng-container matColumnDef="sno">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header> S.No </th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.sno}} </td>
+          </ng-container>
+          <ng-container matColumnDef="TenderNo">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender No</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.TenderNo}} </td>
+          </ng-container>
+          <ng-container matColumnDef="TenderDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender Date</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.TenderDate}} </td>
+          </ng-container>
+          <ng-container matColumnDef="TotalItems">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>No of Items</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.TotalItems}} </td>
+          </ng-container>
+          <ng-container matColumnDef="NotFound">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Not Found</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.NotFound}}
+              </td>
+          </ng-container>
+          <ng-container matColumnDef="Found">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Found</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.Found}}
+              </td>
+          </ng-container>
+          <ng-container matColumnDef="PriceEntry">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Price Entry</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.PriceEntry}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Accept">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Accept/Reject</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.Accept}}/{{element.Reject}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="TenderDescription">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Tender Description
+              </th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.TenderDescription}}
+              </td>
+
+          </ng-container>
+           <ng-container matColumnDef="CoverA">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover A
+              </th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.CoverA}} </td>
+
+          </ng-container>
+
+          <ng-container matColumnDef="CoverB">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover B</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.CoverB}} </td>
+
+          </ng-container>
+
+          <ng-container matColumnDef="CoverC">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover C</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.CoverC}} </td>
+
+          </ng-container>
+          <ng-container matColumnDef="CoverDemo">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cover Demo</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.CoverDemo}} </td>
+
+          </ng-container>
+          <ng-container matColumnDef="Status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  {{element.Status}} </td>
+
+          </ng-container>
+
+
+          <!--<ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Download</th>
+              <td mat-cell *matCellDef="let element" class="text-center">
+                  <span class="d-flex  flex-row-reverse p-2 ">
+                      <button
+                          class="btn btn-sm text-light align-items-center border rounded btn-outline-info-subtle  bg-info-subtle"
+                          mat-button (click)="onButtonClick(element.SupplierId)">
+                          <i class="bi bi-arrow-down text-primary"></i>
+                      </button>
+                  </span>
+              </td>
+          </ng-container> -->
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+      <mat-paginator #paginator [pageSizeOptions]="[5,10, 15, 30]"
+          showFirstLastButtons></mat-paginator>
+    </div>
+  </div>
+</div>

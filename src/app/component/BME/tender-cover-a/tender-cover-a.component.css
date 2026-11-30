@@ -1,24 +1,67 @@
-/* Link ka default style aur hover effect */
-.custom-link {
-    color: #0d6efd; /* Bootstrap primary blue */
-    cursor: pointer; /* Hover par pointer/hand icon layega */
-    transition: all 0.2s ease-in-out;
+/* 14-column editing grid: use the full page width instead of the 1120px sub-page column */
+.detail-section.full-width {
+  max-width: none;
 }
 
-.custom-link:hover {
-    color: #0a58ca; /* Darker blue on hover */
-    text-decoration: underline !important; /* Underline on hover */
+/* Tender dropdown: long "Tender No ,OpenDT-dd/mm/yyyy" labels wrap instead of being cut off with "…" */
+.item-select {
+  max-width: 800px;
 }
 
-
-.form-select-sm {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-    font-size: 0.875rem;
-    min-width: 130px; /* Dropdown ki width maintain karne ke liye */
+:host ::ng-deep .item-select.ng-select-single .ng-select-container {
+  height: auto;
+  min-height: 34px;
 }
 
-/* Row hover effect handle karne ke liye */
-.mat-column-IsEligibleB {
-    padding-right: 8px !important;
+:host ::ng-deep .item-select .ng-select-container .ng-value {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  padding: 6px 0;
+}
+
+/* Cover A evaluation: in-row Eligible dropdown and remarks box (rest comes from the shared tender styles) */
+.cell-select,
+.cell-textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  background: #fff;
+  color: inherit;
+}
+
+.cell-select {
+  min-width: 110px;
+}
+
+.cell-textarea {
+  width: 100%;
+  min-width: 140px;
+  resize: vertical;
+}
+
+:host-context(html[data-theme='dark']) .cell-select,
+:host-context(html[data-theme='dark']) .cell-textarea {
+  background: #0f131a;
+  border-color: #2b3240;
+  color: #e2e8f0;
+}
+
+@media (max-width: 720px) {
+  .detail-header-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.popup-actions .show-btn.freeze-btn {
+  background: #15803d !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.28) !important;
+}
+
+.freeze-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

@@ -424,38 +424,77 @@ canvas {
   min-width: 0;
 }
 
-/* Only these containers scroll — not the full page, and maximize vertical height across all pages */
-.page-outlet-wrapper .datagrid,
-.page-outlet-wrapper .table-wrap,
-.page-outlet-wrapper .grid-scroll,
-.page-outlet-wrapper .table-responsive,
-.page-outlet-wrapper .table-container,
-.emis-page-content .datagrid,
-.emis-page-content .table-wrap,
-.emis-page-content .grid-scroll,
-.emis-page-content .table-responsive,
-.emis-page-content .table-container {
+/* ---------------------------------------------------------------------------------------------------------
+   Responsive tables (all pages). Only the table wrapper scrolls, never the page.
+   - Wrapper: the outermost wrapper hugs its table (fit-content, never wider than the page) and is only as tall
+     as its rows (capped to the screen). A wrapper followed by a paginator stays full width so both line up.
+   - Table: fills its wrapper; columns are sized by their content (table-layout: auto, no fixed widths).
+   - Cells: text wraps onto more lines instead of widening the table; short values (codes, dates, numbers)
+     have no spaces so they stay compact. Buttons / badges stay on one line. Long text columns use .wrap-cell.
+   - Sideways scroll appears only when the wrapped content still does not fit.
+   Opt-outs: .table-nowrap (keep a table on single lines), .cell-nowrap (one cell / column), .table-fill (100%).
+   --------------------------------------------------------------------------------------------------------- */
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container),
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) {
   width: 100%;
   max-width: 100%;
-  flex: 1 1 auto;
-  min-height: max(500px, calc(100vh - 220px));
-  height: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(100vh - 140px);
   overflow: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-.page-outlet-wrapper .datagrid table,
-.page-outlet-wrapper .table-wrap table,
-.page-outlet-wrapper .grid-scroll table,
-.page-outlet-wrapper .table-responsive table,
-.page-outlet-wrapper .table-container table,
-.emis-page-content .datagrid table,
-.emis-page-content .table-wrap table {
+/* Outermost wrapper only: as wide as its content */
+.page-outlet-wrapper
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ),
+.emis-page-content
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ) {
+  width: fit-content;
+}
+
+/* Wrapper with its paginator as next sibling: keep both full width so they stay aligned */
+.page-outlet-wrapper
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ):has(+ mat-paginator),
+.emis-page-content
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ):has(+ mat-paginator) {
+  width: 100%;
+}
+
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table,
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table {
   width: auto !important;
+  min-width: 100% !important;
   max-width: none !important;
-  min-width: max-content !important;
   table-layout: auto;
   border-collapse: collapse;
+}
+
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table.table-fill,
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table.table-fill {
+  width: 100% !important;
+}
+
+/* Paginator: aligned with the table box, wraps on small screens, never widens the page */
+.page-outlet-wrapper mat-paginator,
+.emis-page-content mat-paginator {
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.page-outlet-wrapper .mat-mdc-paginator-container,
+.emis-page-content .mat-mdc-paginator-container {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 /* Suppress redundant in-page titles since page title is now globally displayed in the navbar */
@@ -515,22 +554,83 @@ canvas {
   table-layout: fixed;
 }
 
-.page-outlet-wrapper .datagrid th,
-.page-outlet-wrapper .datagrid td,
-.page-outlet-wrapper .table-wrap th,
-.page-outlet-wrapper .table-wrap td,
-.page-outlet-wrapper .grid-scroll th,
-.page-outlet-wrapper .grid-scroll td,
-.page-outlet-wrapper .table-responsive th,
-.page-outlet-wrapper .table-responsive td,
-.emis-page-content .datagrid th,
-.emis-page-content .datagrid td,
-.emis-page-content .table-wrap th,
-.emis-page-content .table-wrap td {
-  white-space: nowrap;
-  word-wrap: normal;
-  overflow-wrap: normal;
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) :is(th, td),
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) :is(th, td) {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
   vertical-align: middle;
+  /* Material cells default to overflow: hidden + ellipsis, which lets a column shrink below its words and cut
+     them ("EMD AMOU…"); wrap the text instead */
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Buttons, badges and form controls inside cells keep their label on one line */
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) td :is(button, .btn, .badge, a.btn),
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) td :is(button, .btn, .badge, a.btn) {
+  white-space: nowrap;
+}
+
+/* Column headers wrap only between words (never "S.N / O"), whatever a page sets on its cells */
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) th,
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) th {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+/* Sortable (mat-sort-header) headers wrap like the rest */
+.page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) th .mat-sort-header-content,
+.emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) th .mat-sort-header-content {
+  white-space: normal;
+  text-align: inherit;
+}
+
+/* Buttons inside tables: no background and no border - coloured text only, light tint on hover / focus.
+   Covers the dark .add-btn pills, .show-btn, the coloured .action-btn pills and Bootstrap .btn inside grids. */
+.page-outlet-wrapper table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain),
+.emis-page-content table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+/* One link-style look for every table button: blue text with a dotted underline reads as "clickable" */
+.page-outlet-wrapper table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain),
+.emis-page-content table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain) {
+  color: #1d4ed8 !important;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain),
+html[data-theme='dark'] .emis-page-content table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain) {
+  color: #93c5fd !important;
+}
+
+.page-outlet-wrapper table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain):not(:disabled):is(:hover, :focus-visible),
+.emis-page-content table:not(.detail-form-table):not(.filter-panel) td :is(button, .btn, a.btn):not(.btn-close):not(.desc-preview):not(.link-btn-plain):not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 12%, transparent) !important;
+  text-decoration: underline solid;
+}
+
+/* Long text columns (names, descriptions, remarks): enough room to read, then wrap */
+.page-outlet-wrapper .wrap-cell,
+.emis-page-content .wrap-cell {
+  white-space: normal;
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+
+/* Opt-outs */
+.page-outlet-wrapper .table-nowrap :is(th, td),
+.emis-page-content .table-nowrap :is(th, td),
+.page-outlet-wrapper .cell-nowrap,
+.emis-page-content .cell-nowrap {
+  white-space: nowrap;
 }
 
 .page-outlet-wrapper .table-wrap table.emis-full-width-table th,
@@ -539,12 +639,6 @@ canvas {
 .emis-page-content .table-wrap table.emis-full-width-table td {
   white-space: normal;
   word-break: break-word;
-}
-
-.page-outlet-wrapper .datagrid .wrap-cell,
-.page-outlet-wrapper .table-wrap .wrap-cell,
-.emis-page-content .wrap-cell {
-  white-space: normal;
 }
 
 .page-outlet-wrapper .ems-legacy-page {
@@ -1015,10 +1109,10 @@ table.mat-table th.mat-mdc-header-cell,
   background-color: transparent !important;
   color: #ffffff !important;
   font-weight: 700 !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  padding: 14px 16px !important;
+  letter-spacing: 0.02em !important;
+  padding: 9px 10px !important;
   border: none !important;
 }
 
@@ -1048,7 +1142,7 @@ table.mat-table thead tr.mat-mdc-header-row th:last-child {
 table.pill-table tbody td,
 table.table-orange-header tbody td,
 table.mat-table td.mat-mdc-cell {
-  padding: 12px 16px !important;
+  padding: 7px 10px !important;
   font-size: 13px !important;
   color: #334155;
   border-bottom: 1px solid #f1f5f9 !important;
@@ -1100,4 +1194,386 @@ html[data-theme='dark'] table.mat-table tbody tr.mat-mdc-row:hover {
 .grid-scroll > .mat-mdc-paginator {
   position: sticky;
   left: 0;
+}
+
+/* Reference toolbar (Indent-PO/Tender-Summary, Opening Stock Summary): every control in
+   .table-toolbar.filters gets the same compact pill shape as the reference <select> (28px, 12px text,
+   white, #e2e8f0 border) — ng-select, date inputs and the search box included. */
+.supplier-po-page .table-toolbar.filters .toolbar-search,
+.supplier-po-page .table-toolbar.filters input[type='date'],
+.supplier-po-page .table-toolbar.filters > input[type='text'] {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+}
+
+.supplier-po-page .table-toolbar.filters .toolbar-search {
+  width: 200px;
+  max-width: 100%;
+}
+
+.supplier-po-page .table-toolbar.filters ng-select {
+  min-width: 170px;
+  max-width: 300px;
+  font-size: 12px;
+}
+
+.supplier-po-page .table-toolbar.filters ng-select .ng-select-container {
+  min-height: 28px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  padding: 0 4px 0 10px;
+}
+
+.supplier-po-page .table-toolbar.filters .toolbar-search:focus,
+.supplier-po-page .table-toolbar.filters input[type='date']:focus,
+.supplier-po-page .table-toolbar.filters ng-select.ng-select-focused .ng-select-container {
+  border-color: #f97316 !important;
+}
+
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters .toolbar-search,
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters input[type='date'],
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters > input[type='text'],
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters ng-select .ng-select-container {
+  background: #0c0e12 !important;
+  border-color: #262b36 !important;
+  color: #e2e8f0;
+}
+
+/* Entry/action forms kept above the grid: no box (no border, card or shadow) — controls sit on the page
+   like the toolbar. Bootstrap .card wrappers inside are flattened too. */
+.supplier-po-page .entry-card {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+.supplier-po-page .entry-card .card,
+.supplier-po-page .entry-card .card-header,
+.supplier-po-page .entry-card .card-body,
+.supplier-po-page .entry-card .bg-light,
+.supplier-po-page .entry-card .bg-white {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* With an entry form above, the page scrolls instead of squeezing the grid to zero height
+   (the "no data showing" bug on Program Master, Terms & Conditions, RC Extension, etc.). */
+.supplier-po-page:has(> .entry-card) {
+  overflow-y: auto;
+}
+
+.supplier-po-page:has(> .entry-card) > .datagrid {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.supplier-po-page:has(> .entry-card) > .datagrid > .table-wrap {
+  flex: 0 0 auto;
+  min-height: 240px;
+  max-height: 70vh;
+}
+
+.supplier-po-page .table-toolbar .selected-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ea580c;
+}
+
+/* Date filter with its label inside the pill: [From | dd-mm-yyyy] */
+.supplier-po-page .table-toolbar.filters .date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+.supplier-po-page .table-toolbar.filters .date-pill input[type='date'] {
+  border: none !important;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px 0 0;
+  background: transparent !important;
+}
+
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters .date-pill {
+  background: #0c0e12;
+  border-color: #262b36;
+  color: #94a3b8;
+}
+
+/* ---------- Add/Edit popup used on list pages (opened from the toolbar "Add …" button) ---------- */
+.emis-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.emis-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1055;
+  transform: translate(-50%, -50%);
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.emis-modal.emis-modal--sm {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.emis-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.emis-modal-header h5 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.emis-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+/* Bootstrap cards inside the popup are just layout — no nested boxes */
+.emis-modal-body .card,
+.emis-modal-body .card-body {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-theme='dark'] .emis-modal {
+  background: #0c0e12;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .emis-modal-header {
+  border-color: #262b36;
+}
+
+html[data-theme='dark'] .emis-modal-header h5 {
+  color: #f8fafc;
+}
+
+/* Filters always sit on the RIGHT of the table (reference layout), on every page —
+   overrides page CSS that used space-between / no alignment. */
+.page-outlet-wrapper :is(.table-toolbar, .filters--compact) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end !important;
+  gap: 6px;
+}
+
+.page-outlet-wrapper :is(.table-toolbar, .filters--compact) > * {
+  margin-left: 0 !important;
+}
+
+/* Old (not yet converted) Bootstrap pages: their "search left / export right" bar → everything on the right */
+.page-outlet-wrapper .container-fluid .d-flex.justify-content-between:has(> .filter-field, > .export-menu-container, > .input-group .bi-search) {
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.page-outlet-wrapper .container-fluid .d-flex.justify-content-between > .filter-field.flex-grow-1 {
+  flex-grow: 0 !important;
+  width: 240px;
+  max-width: 100%;
+}
+
+/* ---------- Button colours used on every page ----------
+   Export → green.  Add/New → black (light mode) / white (dark mode). */
+.page-outlet-wrapper .export-btn,
+.page-outlet-wrapper .btn-export-excel,
+.page-outlet-wrapper .btn-export {
+  background: #16a34a !important;
+  border: none !important;
+  color: #fff !important;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
+}
+
+.page-outlet-wrapper .export-btn:hover:not(:disabled),
+.page-outlet-wrapper .btn-export:hover:not(:disabled) {
+  background: #15803d !important;
+}
+
+.page-outlet-wrapper .add-btn {
+  background: #0f172a !important;
+  border: 1px solid #0f172a !important;
+  color: #fff !important;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-outlet-wrapper .add-btn:hover:not(:disabled) {
+  background: #1e293b !important;
+}
+
+.page-outlet-wrapper .table-toolbar .add-btn {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .add-btn {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .add-btn:hover:not(:disabled) {
+  background: #e2e8f0 !important;
+}
+
+/* Any filter with its label inside the pill: [Label | value ▾] */
+.supplier-po-page .table-toolbar.filters .field-pill select,
+.page-outlet-wrapper .filters--compact .field-pill select {
+  border: none !important;
+  background: transparent !important;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 6px 0 0;
+  font-size: 12px;
+  color: #1e293b;
+  min-width: 0;
+  box-shadow: none !important;
+}
+
+.page-outlet-wrapper .filters--compact .date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .field-pill select {
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .filters--compact .date-pill {
+  background: #0c0e12;
+  border-color: #262b36;
+  color: #94a3b8;
+}
+
+/* ---------- One Show button everywhere (reference: orange pill "Show Data") ---------- */
+.page-outlet-wrapper .show-btn:not(.add-btn):not(.export-btn):not(.clear-btn) {
+  background: #f97316 !important;
+  border: none !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+}
+
+.page-outlet-wrapper .show-btn:not(.add-btn):not(.export-btn):not(.clear-btn):hover:not(:disabled) {
+  background: #ea580c !important;
+}
+
+.page-outlet-wrapper :is(.table-toolbar, .filters--compact) :is(.show-btn, .export-btn, .add-btn, .clear-btn) {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 14px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .show-btn:not(.add-btn):not(.export-btn):not(.clear-btn) {
+  background: #2563eb !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Search box in it-page / DME toolbars — same pill as the reference */
+.page-outlet-wrapper .filters--compact .toolbar-search {
+  height: 28px;
+  min-height: 28px;
+  width: 200px;
+  max-width: 100%;
+  padding: 0 12px;
+  font-size: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e293b;
+  outline: none;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .filters--compact .toolbar-search {
+  background: #0c0e12;
+  border-color: #262b36;
+  color: #e2e8f0;
+}
+
+/* ---------- One Clear Filter button everywhere: outlined pill next to Show Data ---------- */
+.page-outlet-wrapper .clear-btn {
+  background: transparent !important;
+  border: 1px solid #f97316 !important;
+  color: #f97316 !important;
+  border-radius: 999px !important;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.page-outlet-wrapper .clear-btn:hover:not(:disabled) {
+  background: rgba(249, 115, 22, 0.1) !important;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .clear-btn {
+  border-color: #60a5fa !important;
+  color: #60a5fa !important;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper .clear-btn:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.12) !important;
 }

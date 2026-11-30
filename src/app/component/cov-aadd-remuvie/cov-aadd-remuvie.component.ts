@@ -1,352 +1,160 @@
-import { CommonModule,Location } from '@angular/common';
-import { Component } from '@angular/core';
-import { ChangeDetectorRef, ViewChild } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { ApiService } from 'src/app/service/api.service';
-import { CollapseModule } from 'src/app/collapse';
-import { NgForm } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
-import { MatTableExporterModule } from 'mat-table-exporter';
-import { MaterialModule } from 'src/app/material-module';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { ActivatedRoute, Router } from '@angular/router';
-declare var bootstrap: any;
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { MatOptionModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTabsModule } from '@angular/material/tabs';
-import { TenderLinkedItemDto, TenderSupplierParticipationDto } from 'src/app/Model/models';
+import { TenderPageHeaderComponent } from '../BME/tender-page-header/tender-page-header.component';
 
+// Legacy: EMSRole/Tender/CovA.aspx (Plan a Tender -> Add Bidder / "Add Participants")
 @Component({
   selector: 'app-cov-aadd-remuvie',
-   standalone: true,
-  imports: [
-    NgSelectModule,
-    CommonModule,
-    FormsModule,
-    CollapseModule,
-    NgbCollapseModule,
-    ReactiveFormsModule,
-    MatTabsModule,
-    MaterialModule,
-    MatSortModule,
-    MatPaginatorModule,
-    MatTableModule,
-    MatDialogModule,
-    MatSelectModule,
-    MatOptionModule,
-    MatTableExporterModule,
-  ],
+  standalone: true,
+  imports: [CommonModule, FormsModule, NgSelectModule, TenderPageHeaderComponent],
   templateUrl: './cov-aadd-remuvie.component.html',
-  styleUrl: './cov-aadd-remuvie.component.css',
+  styleUrls: ['../Suppliers/supplier-po-pages.shared.css', '../BME/tender-subpage.shared.css'],
 })
-export class CovAaddRemuvieComponent {
- tenderNo: string | null = null;
-  Supplierlist:any;
- TenderDetails: any = {};
- MASDOCUMENTTYPEList:any;
- itemsDtails:any;
+export class CovAaddRemuvieComponent implements OnInit {
+  tenderNo: string | null = null;
+  Supplierlist: any[] = [];
+  MASDOCUMENTTYPEList: any[] = [];
+  bidders: any[] = [];
+  formData: any = this.emptyForm();
+  // Add Supplier form opens on demand and closes itself after a successful save
+  showForm = false;
 
- item_id:any;
-  dispatchData: TenderSupplierParticipationDto[] = [];
-   dataSource!: MatTableDataSource<TenderSupplierParticipationDto>;
-   @ViewChild('paginator') paginator!: MatPaginator;
-   @ViewChild('sort') sort!: MatSort;
-  displayedColumns: string[] = [
-  'sno', 
-  'SupplierName', 
-  'Emd', 
-  'TpAmount', 
-  'EmdDocType',
-  'EmdDocNo',
-  'Remark',
-  'PItems',
-  'ADDItems'
-];
- constructor(
+  constructor(
     private spinner: NgxSpinnerService,
     private api: ApiService,
     public toastr: ToastrService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private router: Router,private route: ActivatedRoute,private location: Location,
-  ) {
-   this.dataSource = new MatTableDataSource<TenderSupplierParticipationDto>([]);
-  }
-    ngOnInit(): void {
-      this.formData.TenderProFee=5000;
-    this.route.queryParams.subscribe(params => {
-      this.tenderNo = params['tender_no'];
-      console.log('Tender Number from URL:', this.tenderNo);
-      
+    private router: Router,
+    private route: ActivatedRoute,
+  ) {}
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      this.tenderNo = params['tender_no'] || params['TENDER_ID'] || null;
       if (this.tenderNo) {
-        this.fetchTenderDetails(this.tenderNo);
+        this.GetBidders();
       }
     });
-    this.GetCoverStatusList();
-   this.GetLinkedItems();
-   this.GETMASDOCUMENTTYPEList();
+    this.GetSupplierlist();
+    this.GETMASDOCUMENTTYPEList();
   }
-    GetCoverStatusList() {
-      // https://localhost:7036/api/ExtensionEHO/Supplierlist 
-    this.api.get('ExtensionEHO/Supplierlist').subscribe({
+
+  private emptyForm() {
+    // Legacy txtTenderProFee defaults to 5000
+    return { SupplierId: null, EmdAmount: null, TenderProFee: 5000, DocTypeId: null, EmdDocNo: '', Remarks: '' };
+  }
+
+  toggleForm() {
+    this.showForm = !this.showForm;
+    if (!this.showForm) {
+      this.formData = this.emptyForm();
+    }
+  }
+
+  // Legacy FillSup(): all suppliers ordered by name
+  GetSupplierlist() {
+    this.api.get('BME/GetSupplierlist').subscribe({
       next: (res: any) => {
-        this.Supplierlist = res;
-        // console.log('year 1=',   this.CoverStatusList);
+        this.Supplierlist = (res || [])
+          .map((s: any) => ({ supplier_id: s.SupplierId, name: s.Name }))
+          .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
       },
-      error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
-      },
+      error: (err: any) => console.log('Error fetching suppliers:', err),
     });
   }
-    GETMASDOCUMENTTYPEList() {
-      // https://localhost:7036/api/BME/GETMASDOCUMENTTYPEList
+
+  // Legacy FillDoctype()
+  GETMASDOCUMENTTYPEList() {
     this.api.get('BME/GETMASDOCUMENTTYPEList').subscribe({
       next: (res: any) => {
-        this.MASDOCUMENTTYPEList = res;
-        // console.log('year 1=',   this.CoverStatusList);
+        this.MASDOCUMENTTYPEList = res || [];
+      },
+      error: (err: any) => console.log('Error fetching document types:', err),
+    });
+  }
+
+  docTypeName(id: any) {
+    const d = this.MASDOCUMENTTYPEList.find((x: any) => String(x.dtypeid) === String(id));
+    return d ? d.dtypename : id;
+  }
+
+  // Legacy ItemDetails(schemeid)
+  GetBidders() {
+    this.api.get(`BME/GetSupplierParticipationDetails/${this.tenderNo}/0`).subscribe({
+      next: (res: any) => {
+        this.bidders = res || [];
+      },
+      error: (err: any) => console.log('Error fetching bidders:', err),
+    });
+  }
+
+  // Legacy btnSaveTest_Click
+  saveParticipation() {
+    const f = this.formData;
+    if (!f.SupplierId) {
+      this.toastr.warning('Please Select Supplier');
+      return;
+    }
+    if (f.EmdAmount === null || f.EmdAmount === '') {
+      this.toastr.warning('EMD Required');
+      return;
+    }
+    if (f.TenderProFee === null || f.TenderProFee === '') {
+      this.toastr.warning('Process Fee is Required.');
+      return;
+    }
+    if (!f.DocTypeId) {
+      this.toastr.warning('Please Select EMD Document Type');
+      return;
+    }
+    if (!(f.EmdDocNo || '').trim()) {
+      this.toastr.warning('Please fill EMD Document Number');
+      return;
+    }
+
+    const supplierName = this.Supplierlist.find((s) => s.supplier_id === f.SupplierId)?.name || '';
+    const payload = {
+      TenderId: Number(this.tenderNo),
+      SupplierId: f.SupplierId,
+      EmdAmount: Number(f.EmdAmount),
+      TenderProFee: Number(f.TenderProFee),
+      DocTypeId: f.DocTypeId,
+      EmdDocNo: f.EmdDocNo.trim(),
+      Remarks: (f.Remarks || '').trim() || null,
+    };
+
+    this.spinner.show();
+    this.api.post1('BME/SaveSupplierParticipation', payload).subscribe({
+      next: () => {
+        this.spinner.hide();
+        this.toastr.success('Successfully Saved ' + supplierName);
+        this.formData = this.emptyForm();
+        this.showForm = false;
+        this.GetBidders();
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        this.spinner.hide();
+        this.toastr.error(err?.error?.message || 'Failed to save');
       },
     });
   }
-goBack() {
-  this.location.back(); 
-}
-formatDate(dateStr: string) {
-  if (!dateStr || dateStr.includes('-')) return dateStr; 
-  const parts = dateStr.split('/');
-  if (parts.length === 3) {
-    return `${parts[2]}-${parts[1]}-${parts[0]}`; 
-  }
-  return '';
-}
 
-fetchTenderDetails(tenderNo: any) {
-  this.api.get(`BME/GetTenderDetailsById/${tenderNo}`).subscribe({
-    next: (res: any) => {
-      const data = Array.isArray(res) ? res[0] : res;
-      
-      if (data) {
-        this.TenderDetails = {
-          ...data,
-          TENDER_DATE: this.formatDate(data.TENDER_DATE),
-          ENDDate: this.formatDate(data.ENDDate),
-          cover_a: this.formatDate(data.cover_a),
-          cover_b: this.formatDate(data.cover_b),
-          cover_c: this.formatDate(data.cover_c),
-          cover_Demo: this.formatDate(data.cover_Demo),
-          cover_Demo2: this.formatDate(data.cover_Demo2),
-          cover_Demo3: this.formatDate(data.cover_Demo3),
-        };
-        console.log('Final Mapped Data:', this.TenderDetails);
-      }
-    },
-    error: (err: any) => console.log('Error:', err),
-  });
-}
-// https://localhost:7036/api/BME/GetItemEligibility/902
-
-GetItemEligibility1() {
-// debugger;
-  this.api.get(`BME/GetItemEligibility/${this.item_id}`).subscribe({
-    next: (res: any) => {
-      this.itemsDtails=res;
-      console.log('Final Mapped Data:', this.TenderDetails);
-  
-    },
-    error: (err: any) => console.log('Error:', err),
-  });
-}
-onSelectedItem(item: any) {
-  this.item_id=item.item_id;
-  // console.log(item.item_id);
-  // console.log(item.item_name);
-}
-
-GetItemEligibility() {
-  if (!this.item_id) {
-    this.toastr.warning('Please select an item first');
-    return;
-  }
-  
-  this.spinner.show();
-  this.api.get(`BME/GetItemEligibility/${this.item_id}`).subscribe({
-    next: (res: any) => {
-      this.spinner.hide();
-      this.itemsDtails = res; 
-    },
-    error: (err: any) => {
-      this.spinner.hide();
-      console.log('Error:', err);
-    }
-  });
-}
-
-
-
-GetLinkedItems() {
-    // debugger
-  // https://localhost:7036/api/BME/GetSupplierParticipationDetails/680
-    try {
-      this.spinner.show();
-      this.api.get(`BME/GetSupplierParticipationDetails/${this.tenderNo}`).subscribe(
-        (res: any) => {
-          this.dispatchData = res.map((item: TenderSupplierParticipationDto, index: number) => ({
-            ...item,
-            sno: index + 1,
-          }));
-          console.log('itemwisedetail=:', this.dispatchData);
-          this.dataSource.data = this.dispatchData;
-          this.dataSource.paginator = this.paginator;
-          this.dataSource.sort = this.sort;
-          this.cdr.detectChanges();
-          this.spinner.hide();
-        },
-        (error: { message: any }) => {
-          this.spinner.hide();
-          console.log('Error fetching data:', JSON.stringify(error.message));
-          // alert(`Error fetching data: ${JSON.stringify(error.message)}`);
-        },
-      );
-    } catch (err: any) {
-      this.spinner.hide();
-
-      console.log(err);
-      // throw err;
-    }
+  private supplierParams(row: any) {
+    return { tid: row.TenderId || this.tenderNo, sid: row.SupplierId, ssdid: row.SchStatusDid, Sname: row.SupplierName };
   }
 
-  applyTextFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  // Legacy "Add Items" -> TenderCoverAitems.aspx?schemeid&supplierId&schstatusdid
+  openAddItems(row: any) {
+    this.router.navigate(['/TenderCoverAitems'], { queryParams: this.supplierParams(row) });
   }
 
-// Component ke andar variables define karein
-formData: any = {
-  TenderId: null,
-  SupplierId: null,
-  EmdAmount: null,
-  TenderProFee: null,
-  DocTypeId: null,
-  EmdDocNo: '',
-  Remarks: ''
-};
-
-saveParticipation() {
-  if (!this.formData.TenderProFee || this.formData.TenderProFee <= 0) {
-    this.toastr.warning("Process Fee is Required.");
-    return;
+  // Legacy "Participated Items" count -> CoverAitemsReports.aspx?schemeid&supplierId&schstatusdid
+  openParticipatedItems(row: any) {
+    this.router.navigate(['/CoverAitemsReports'], { queryParams: this.supplierParams(row) });
   }
-  if (!this.formData.EmdAmount || this.formData.EmdAmount <= 0) {
-    this.toastr.warning("EMD Amount is Required.");
-    return;
-  }
-  if (!this.formData.EmdDocNo || this.formData.EmdDocNo.trim() === '') {
-    this.toastr.warning("Please fill EMD Document Number");
-    return;
-  }
-  if (!this.formData.SupplierId) {
-    this.toastr.warning("Please Select Supplier");
-    return;
-  }
-
-  this.formData.TenderId = Number(this.tenderNo);
-
-  this.spinner.show();
-  this.api.post1('BME/SaveSupplierParticipation', this.formData).subscribe({
-    next: (res: any) => {
-      this.spinner.hide();
-      this.toastr.success(res.message);
-      this.resetForm(); 
-      this.GetLinkedItems();
-    },
-    error: (err: any) => {
-      this.spinner.hide();
-      this.toastr.error(err.error.message || "Failed to save");
-    }
-  });
-}
-
-resetForm() {
-  this.formData = {
-    TenderId: null,
-    SupplierId: null,
-    EmdAmount: null,
-    TenderProFee: null,
-    DocTypeId: null,
-    EmdDocNo: '',
-    Remarks: ''
-  };
-}
-// import { Router } from '@angular/router';
-
-// constructor(private router: Router) {}
-
-goToItemDetails(element: any) {
-    const supplierId = element.SupplierId;
-    const tenderId = element.TenderId;
-
-    const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/CovAItemsEntry'], { queryParams: { sid: supplierId, tid: tenderId } })
-    );
-    
-    window.open(url, '_blank'); 
-}
-addItemToTender(element: any) {
- const supplierId = element.SupplierId;
-    const tenderId = element.TenderId;
-
-    const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/AddLeavy'], { queryParams: { sid: supplierId, tid: tenderId } })
-    );
-    
-    window.open(url, '_blank'); 
-
-  return
-  // if (!item.tender_qty || item.tender_qty <= 0) {
-  //   this.toastr.warning("Please Enter Tender QTY");
-  //   return;
-  // }
-  // if (!item.emd_amt || item.emd_amt <= 0) {
-  //   this.toastr.warning("Please Enter EMD");
-  //   return;
-  // }
-
-  // const payload = {
-  //   TenderId: Number(this.tenderNo),
-  //   ItemId: item.item_id,
-  //   TenderQuantity: item.tender_qty,
-  //   EmdAmount: item.emd_amt
-  // };
-
-  // this.spinner.show();
-  // this.api.post1('BME/AddItemToTender', payload).subscribe({
-  //   next: (res: any) => {
-  //     this.spinner.hide();
-  //     this.toastr.success(res.message);
-  //     // Item add hone ke baad list refresh karein
-  //     this.GetItemEligibility(); 
-  //     this.GetLinkedItems(); 
-  //   },
-  //   error: (err: any) => {
-  //     this.spinner.hide();
-  //     this.toastr.error(err.error.message || "Failed to add item");
-  //   }
-  // });
-}
 }

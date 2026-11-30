@@ -1,62 +1,24 @@
-<section class="container-fluid">
+<div class="supplier-po-page">
+  <h2 class="page-title wide">Item Wise PO Details Report</h2>
 
-    <div class="card">
-        <!-- <div class="card p-4 mb-4 shadow-sm"> -->
-        <div class="card p-4 mb-4 shadow-sm text-center bg-light border-0 rounded-3">
-            <!-- Main Heading Centered -->
-            <h2 class="text-center fw-bold fw-bold text-primary mb-2">Item Wise PO Details Report</h2>
+  <div class="po-header" *ngIf="year != null || Iname != null || Dname != null">
+    <span><strong>Financial Year:</strong> {{ year != null ? year : year1 }}</span>
+    <span *ngIf="Iname != null"><strong>Item Name:</strong> {{ Iname }}</span>
+    <span *ngIf="Dname != null"><strong>Directorate/HOD:</strong> {{ Dname }}</span>
+  </div>
 
-            <!-- Tender No & PO No in a row -->
-            <div class="row text-center">
-                <div class="col-md-4 mb-2 mb-md-0">
-                    <span class="fw-semibold">Financial Year:</span>
-                    <span class="badge bg-secondary text-light fs-6" *ngIf="year==null">{{year1}}</span>
-                    <span class="badge bg-secondary text-light fs-6" *ngIf="year!=null">{{year}}</span>
-                </div>
-                <div class="col-md-4">
-                    <span class="fw-semibold"  *ngIf="Iname!=null">Item Name:</span>
-                    <span class="badge bg-info text-light fs-6"  *ngIf="Iname!=null">{{Iname}}</span>
-                </div>
-                <div class="col-md-4">
-                    <span class="fw-semibold"  *ngIf="Dname!=null">Directorate/HOD:</span>
-                    <span class="badge bg-success text-light fs-6"  *ngIf="Dname!=null">{{Dname}}</span>
-                </div>
-            </div>
-        </div>
-        <div class="card shadow-lg p-2 mt-0 pt-0 border-0 bg-white rounded ">
+  <div class="datagrid">
+    <div class="table-toolbar filters">
+      <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
+      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'itemDetails', sheet: 'itemDetails', Props: { Author: 'cgmsc' }})">Export Excel</button>
+    </div>
 
-            <div class="card-body borderr rounded px-0 pt-2 pb-3 bg-light"
-                style="height: auto; overflow: hidden; position: relative;">
-
-                <div class="container-fluid p-3 m-0">
-                    <div class="row justify-content-center g-4 ">
-
-                        <div class="col-lg-12 mb-2">
-                            <div class=" card row shadow ">
-                                <div class="d-flex justify-content-between align-items-center m-2">
-                                    <div class="filter-field flex-grow-1">
-                                        <input type="text" class="form-control" placeholder="Search"
-                                            (keyup)="applyTextFilter($event)">
-                                    </div>
-
-
-                                    <div class="export-menu-container m-2">
-
-                                        <button type="button" class="btn border rounded btn-outline-secondary"
-                                            mat-button [matMenuTriggerFor]="exportMenu">Export</button>
-                                        <mat-menu #exportMenu="matMenu">
-                                            <button mat-menu-item
-                                                (click)="exporter.exportTable('xlsx', { fileName: 'itemDetails', sheet: 'itemDetails', Props: { Author: 'cgmsc' }})">Excel</button>
-
-                                        </mat-menu>
-                                    </div>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped border rounded " mat-table
+    <div class="table-wrap">
+      <table class="po-grid" mat-table
                                         matTableExporter [dataSource]="dataSource1" #exporter="matTableExporter" matSort
                                         #sort1="matSort">
 
-                                        <!-- S.No -->
+                                        
                                         <ng-container matColumnDef="sno">
                                             <th mat-header-cell *matHeaderCellDef> S.No </th>
                                             <td mat-cell *matCellDef="let element; let i = index">
@@ -64,7 +26,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- Tender No -->
+                                        
                                         <ng-container matColumnDef="PoNo">
                                             <th mat-header-cell *matHeaderCellDef>PO Number</th>
                                             <td mat-cell *matCellDef="let element">
@@ -72,7 +34,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- Year -->
+                                        
                                         <ng-container matColumnDef="PoDate">
                                             <th mat-header-cell *matHeaderCellDef> PO Date </th>
                                             <td mat-cell *matCellDef="let element">
@@ -80,7 +42,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- PO No -->
+                                        
                                         <ng-container matColumnDef="LocationName">
                                             <th mat-header-cell *matHeaderCellDef>Location Name</th>
                                             <td mat-cell *matCellDef="let element">
@@ -88,7 +50,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- PO Date -->
+                                        
                                         <ng-container matColumnDef="Quantity">
                                             <th mat-header-cell *matHeaderCellDef>Quantity</th>
                                             <td mat-cell *matCellDef="let element">
@@ -96,7 +58,7 @@
                                             </td>
                                         </ng-container>
                                     
-                                        <!-- Directorate -->
+                                        
                                         <ng-container matColumnDef="BasicRate">
                                             <th mat-header-cell *matHeaderCellDef>Basic Rate</th>
                                             <td mat-cell *matCellDef="let element">
@@ -104,7 +66,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- Item Code -->
+                                        
                                         <ng-container matColumnDef="Percentage">
                                             <th mat-header-cell *matHeaderCellDef>Percentage</th>
                                             <td mat-cell *matCellDef="let element">
@@ -112,7 +74,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- Item Name -->
+                                        
                                         <ng-container matColumnDef="SingleUnitPrice">
                                             <th mat-header-cell *matHeaderCellDef>Single Unit Price</th>
                                             <td mat-cell *matCellDef="let element">
@@ -120,7 +82,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- Supplier -->
+                                        
                                         <ng-container matColumnDef="TotalPOValue">
                                             <th mat-header-cell *matHeaderCellDef> Total PO Value </th>
                                             <td mat-cell *matCellDef="let element">
@@ -134,7 +96,7 @@
                                             </td>
                                         </ng-container>
 
-                                        <!-- PO Qty -->
+                                        
                                         <ng-container matColumnDef="TenderNo">
                                             <th mat-header-cell *matHeaderCellDef>Tender No</th>
                                             <td mat-cell *matCellDef="let element">
@@ -149,14 +111,7 @@
                                         <tr mat-header-row *matHeaderRowDef="displayedColumns1"></tr>
                                         <tr mat-row *matRowDef="let row; columns: displayedColumns1;"></tr>
                                     </table>
-                                    <mat-paginator #paginator1 [pageSizeOptions]="[5,10, 15, 30]"
-                                        showFirstLastButtons></mat-paginator>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
-</section>
+    <mat-paginator #paginator1 [pageSizeOptions]="[5,10, 15, 30]" showFirstLastButtons></mat-paginator>
+  </div>
+</div>

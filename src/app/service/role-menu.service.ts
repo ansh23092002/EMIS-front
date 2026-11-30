@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -81,7 +82,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/indent/dhsindentaddbulkconsigneepo.aspx': '/DHSindentAddBulkConsigneePO',
   '/indent/consolidatedindentcgmsc.aspx': '/ConsolidatedIndentCGMSC',
   '/indent/indentfromfacilities.aspx': '/indents/from-facilities',
-  '/indent/indentrcpotenderstatus.aspx': '/reports/indent-po-tender-status',
+  '/indent/indentrcpotenderstatus.aspx': '/IndentRCPOTenderStatus',
 
   // --- 6. Reports Module ---
   '/reports/cmcdetail.aspx': '/reports/cmc-detail',
@@ -162,9 +163,9 @@ const ROUTE_MAP: Record<string, string> = {
   '/payment/paymentscpreportigm.aspx': '/reports/payments-cpreport-igm',
   '/payment/paymentscpreport20per.aspx': '/reports/payments-cpreport20per',
   '/payment/sanction.aspx': '/Sanction',
-  '/payment/sanctions.aspx': '/Sanction',
+  '/payment/sanctions.aspx': '/finance/pending-sanctions',
   '/payment/editreceivedandinstallationdate.aspx': '/EditReceivedAndInstallationDate',
-  '/payment/installationdetailsfinctrl.aspx': '/PendingInstallDrillDown',
+  '/payment/installationdetailsfinctrl.aspx': '/InstallationDetailsFINCTRL',
   '/payment/installationdetailsfin.aspx': '/PendingInstallDrillDown',
   '/payment/podetailsrdlcfin.aspx': '/PODetailsRDLC',
   '/payment/payment20chequeprep.aspx': '/performance/payment20-cheque-prep',
@@ -215,8 +216,10 @@ const ROUTE_MAP: Record<string, string> = {
   '/gmfinance/invoicedetail.aspx': '/InvoiceDetail',
   '/gmfinance/tdsdatareport.aspx': '/TDSdataReport',
   '/reports/indent_reportpocell.aspx': '/indents/annual-indent-report',
-  '/reports/indent_rc_po_tender_status.aspx': '/reports/indent-po-tender-status',
-  '/reports/facilityauthpovalue_pocell.aspx': '/finance/year-wise-po-abstract',
+  '/indent/indent_reportpocell.aspx': '/indents/annual-indent-report',
+  '/order/emspodashboardfin.aspx': '/EMSPODashboard',
+  '/reports/indent_rc_po_tender_status.aspx': '/IndentRCPOTenderStatus',
+  '/reports/facilityauthpovalue_pocell.aspx': '/reports/year-wise-po-abstract',
 
   // --- 17. Additional PO Cell & Order Variants ---
   '/pocell/applyforextensionho.aspx': '/AppliedPoExtension',
@@ -229,11 +232,11 @@ const ROUTE_MAP: Record<string, string> = {
   '/order/podashboardfacility.aspx': '/orders/purchase-order-dashboard',
   '/order/sddetailsupplier.aspx': '/orders/po-supply-sd-detail',
   '/order/sddetailsupplierforbme.aspx': '/orders/po-supply-sd-detail',
-  '/order/supplierdispatchpendingcons_ho.aspx': '/transaction/po-supply-dispatch-report',
-  '/order/supplierdispatchpendinginsta_ho.aspx': '/orders/po-installation-report',
-  '/order/supplierdispatchpending_ho.aspx': '/transaction/po-supply-dispatch-report',
-  '/order/po_supplyho.aspx': '/orders/po-supply',
-  '/order/po_supply_details.aspx': '/orders/po-supply-sd-detail',
+  '/order/supplierdispatchpendingcons_ho.aspx': '/orders/supplier-dispatch-pending-cons-ho',
+  '/order/supplierdispatchpendinginsta_ho.aspx': '/orders/supplier-dispatch-pending-insta-ho',
+  '/order/supplierdispatchpending_ho.aspx': '/orders/supplier-dispatch-pending-ho',
+  '/order/po_supplyho.aspx': '/POSupplyHO',
+  '/order/po_supply_details.aspx': '/transaction/po-supply-dispatch-entry',
 
   // --- 18. Additional Audit Mappings ---
   '/master/emddeposite.aspx': '/emd-refund/emd-deposit',
@@ -263,24 +266,25 @@ const ROUTE_MAP: Record<string, string> = {
   '/mainfundhead.aspx': '/MainFundHead',
   '/mainfundhead': '/MainFundHead',
 
-  '/emdrefund/emdrefundtenderwise.aspx': '/reports/emd-refund-report',
-  '/reports/emddepositereport.aspx': '/emd-refund/emd-deposit',
-  '/reports/tenderwise_podetails.aspx': '/orders/purchase-order-dashboard',
+  '/emdrefund/emdrefundtenderwise.aspx': '/emd-refund/tenderwise',
+  '/reports/emddepositereport.aspx': '/reports/emd-deposite-report',
+  '/reports/tenderwise_podetails.aspx': '/reports/tender-wise-po-details',
   '/reports/paymentscpreport20per.aspx': '/reports/payments-cpreport20per',
   '/reports/posummarydrilldwnqtyreagent.aspx': '/reports/po-summary-drilldown-qty-reagent',
   '/reports/indentpotenderstatussummarydrldwnitems.aspx': '/reports/indent-po-tender-status-drilldown',
   '/reports/posummaryconsigneeho.aspx': '/reports/po-summary-consignee-ho', 
   '/reports/tenderstatusitemwise.aspx': '/tender/evaluation',
   '/reports/rdlc_dhspending.aspx': '/reports/rdlc-dhs-pending',
-  '/reports/tenderstatus.aspx': '/tender/evaluation',
+  // Reports/TenderStatus.aspx is the year/status report, not the per-tender update form at /tender/evaluation.
+  '/reports/tenderstatus.aspx': '/reports/tender-status',
   '/reports/complainreportbme.aspx': '/reports/complain-report-bme',
   '/reports/indentposummarydirwise.aspx': '/reports/indent-po-summary-dirwise',
   '/reports/balancestatusdhs.aspx': '/reports/balance-status-dhs',
   '/reports/facstockcoviditemsbme.aspx': '/stock/covid-stock-report',
   '/reports/reportindentpodetails.aspx': '/reports/eligible-report',
   '/reports/emdrefundreport.aspx': '/reports/emd-refund-report',
-  '/reports/dispatchdetail.aspx': '/transaction/po-supply-dispatch-report',
-  '/reports/openingstocksummarydrilldwnstock.aspx': '/stock/covid-stock-report',
+  '/reports/dispatchdetail.aspx': '/reports/dispatch-detail',
+  '/reports/openingstocksummarydrilldwnstock.aspx': '/reports/opening-stock-drilldown',
   '/reports/posummarydirectorate.aspx': '/reports/po-summary-directorate',
   '/reports/paymentscpreportigm.aspx': '/reports/payments-cpreport-igm',
   '/reports/paymentscpreport.aspx': '/finance/cheque-wise-payment',
@@ -300,7 +304,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/reports/pendinginstalldrilldownpocell.aspx': '/reports/pending-install-drilldown-pocell',
   '/reports/popaidreportigm.aspx': '/reports/po-paid-report',
   '/reports/tenderlivestatus.aspx': '/tender/evaluation',
-  '/reports/openingstocksummary.aspx': '/stock/covid-stock-report',
+  '/reports/openingstocksummary.aspx': '/reports/opening-stock-summary',
   '/reports/cmhoposummarydrilldwnqty.aspx': '/reports/cmho-po-summary-drilldown',
   '/reports/poreportgmf.aspx': '/POReportGMF',
   '/reports/pendinginstalldrilldowndhs.aspx': '/reports/pending-install-drilldown-dhs',
@@ -318,13 +322,15 @@ const ROUTE_MAP: Record<string, string> = {
   // --- 19. Final Audit Folder Variants ---
   '/pocell/emsnewrc.aspx': '/contracts/new-rc',
   '/pocell/applied_po_extension.aspx': '/AppliedPoExtension',
-  '/pocell/incompletereceiptinstallation.aspx': '/orders/po-installation-report',
+  '/pocell/incompletereceiptinstallation.aspx': '/orders/incomplete-receipt-installation',
   '/pocell/emspoammendment.aspx': '/orders/po-amendment',
   '/pocell/emsrcdashboard.aspx': '/contracts/dashboard',
   '/pocell/sddetailsupplierforbme.aspx': '/orders/po-supply-sd-detail',
   '/pocell/po_supplyho.aspx': '/POSupplyHO',
   '/pocell/rdlcporeport.aspx': '/orders/po-print',
-  '/pocell/incompletedispatch.aspx': '/transaction/po-supply-dispatch',
+  '/pocell/incompletedispatch.aspx': '/orders/incomplete-dispatch',
+  '/order/incompletedispatch.aspx': '/orders/incomplete-dispatch',
+  '/order/incompletereceiptinstallation.aspx': '/orders/incomplete-receipt-installation',
   '/pocell/porealloaction.aspx': '/orders/po-reallocation',
   '/master/mastersupplierdash.aspx': '/MasterSupplierDash',
   '/master/programmaster.aspx': '/ProgramMaster',
@@ -335,29 +341,29 @@ const ROUTE_MAP: Record<string, string> = {
   '/master/itemsbme.aspx': '/ItemsBME',
   '/master/masfacilityusers.aspx': '/MasFacilityUsers',
   '/master/report_specification.aspx': '/masters/report-specification',
-  '/filemovement/installationdetailsfinctrl.aspx': '/PendingInstallDrillDown',
+  '/filemovement/installationdetailsfinctrl.aspx': '/InstallationDetailsFINCTRL',
   '/filemovement/sitenotreadydoc_upload.aspx': '/SiteNotReadyDocUpload',
-  '/filemovement/filemrcdashboardigmmovaudit.aspx': '/FileMRCDashboardFINFile',
+  '/filemovement/filemrcdashboardigmmovaudit.aspx': '/FileMRCDashboardIGMMovAudit',
   '/filemovement/emdfileapprovalbankletter.aspx': '/EMDFileApprovalBankletter',
-  '/filemovement/filemrcdashboardfinfile_ver1.aspx': '/FileMRCDashboardFINFile',
-  '/filemovement/filemrcdashboardigmmov.aspx': '/FileMRCDashboardFINFile',
+  '/filemovement/filemrcdashboardfinfile_ver1.aspx': '/FileMRCDashboardFINFile_Ver1',
+  '/filemovement/filemrcdashboardigmmov.aspx': '/FileMRCDashboardIGMMov',
   '/filemovement/masfileno.aspx': '/orders/mas-file-no',
   '/filemovement/podetailsrdlc.aspx': '/PODetailsRDLC',
-  '/filemovement/filemrcdashboardigmmovbme.aspx': '/FileMRCDashboardFINFile',
-  '/filemovement/filemrcdashboardgmnew.aspx': '/FileMRCDashboardFINFile',
-  '/filemovement/installationdetailsgmt.aspx': '/PendingInstallDrillDown',
-  '/filemovement/emdfileapprovalbme.aspx': '/EMDFileApprovalBankletter',
+  '/filemovement/filemrcdashboardigmmovbme.aspx': '/FileMRCDashboardIGMMovBME',
+  '/filemovement/filemrcdashboardgmnew.aspx': '/FileMRCDashboardGMNew',
+  '/filemovement/installationdetailsgmt.aspx': '/InstallationDetailsGMT',
+  '/filemovement/emdfileapprovalbme.aspx': '/EMDFileApprovalBME',
   '/filemovement/pendinginstalldrilldown.aspx': '/PendingInstallDrillDown',
-  '/filemovement/emdfileapprovalgmf.aspx': '/EMDFileApprovalBankletter',
-  '/filemovement/emdfileapprovalgmfsanction.aspx': '/EMDFileApprovalBankletter',
-  '/filemovement/installationdetailsbme.aspx': '/PendingInstallDrillDown',
-  '/filemovement/emdfileapprovalgmt.aspx': '/EMDFileApprovalBankletter',
+  '/filemovement/emdfileapprovalgmf.aspx': '/EMDFileApprovalGMF',
+  '/filemovement/emdfileapprovalgmfsanction.aspx': '/EMDFileApprovalGMFsanction',
+  '/filemovement/installationdetailsbme.aspx': '/InstallationDetailsBME',
+  '/filemovement/emdfileapprovalgmt.aspx': '/EMDFileApprovalGMT',
   '/filemovement/filemrcdashboarddm.aspx': '/FileMRCDashboardFINFile',
   '/payment/payments.aspx': '/reports/payment-report',
   '/payment/chequenotesheetrdlc.aspx': '/performance/sanction-notesheet',
   '/payment/payment.aspx': '/reports/payment-report',
   '/payment/paymentscp.aspx': '/reports/payments-cpreport',
-  '/payment/psanctions.aspx': '/Sanction',
+  '/payment/psanctions.aspx': '/finance/pending-sanctions-site-not-ready',
   '/payment/logoverifiedfin.aspx': '/LogoVerifiedHO',
   '/payment/psanction.aspx': '/Sanction',
   '/performance/sanctionnotsheet.aspx': '/performance/sanction-notesheet',
@@ -368,10 +374,10 @@ const ROUTE_MAP: Record<string, string> = {
 
   // --- 20. Tender & Remaining Module Variants ---
   '/tender/terms_conditions.aspx': '/Termsconditions',
-  '/tender/addtendercon.aspx': '/tender/plan',
+  '/tender/addtendercon.aspx': '/AddTenderCon',
   '/tender/tendercoveraobclaim.aspx': '/TenderCoverAObClaim',
   '/tender/tender_details_12.aspx': '/tender/plan',
-  '/tender/tenderstatusremark.aspx': '/tender/evaluation',
+  '/tender/tenderstatusremark.aspx': '/TenderStatusRemark',
   '/tender/coveraitemsreports.aspx': '/reports/cover-a-items-reports',
   '/tender/tender_details_not_found.aspx': '/tender/plan',
   '/tender/tender_details_itemsexcel.aspx': '/TenderCoverAitems',
@@ -381,25 +387,25 @@ const ROUTE_MAP: Record<string, string> = {
   '/tender/tendercoverbshortlisting.aspx': '/tender/evaluation',
   '/tender/tender_details_items.aspx': '/TenderCoverAitems',
   '/tender/tendercovera.aspx': '/TenderCoverA',
-  '/tender/tender_details_priceentry.aspx': '/TenderDetailsPriceEntryGEM',
-  '/tender/addexcel.aspx': '/tender/plan',
+  '/tender/tender_details_priceentry.aspx': '/TenderDetailsPriceEntry',
+  '/tender/addexcel.aspx': '/AddExcel',
   '/tender/tender_details_1.aspx': '/tender/plan',
-  '/tender/tendercoveraobclaimafterb.aspx': '/TenderCoverAObClaim',
-  '/tender/covaitemsentry.aspx': '/TenderCoverAitems',
-  '/tender/tendercoveraobclaimafter.aspx': '/TenderCoverAObClaim',
+  '/tender/tendercoveraobclaimafterb.aspx': '/TenderCoverAObClaimAfterB',
+  '/tender/covaitemsentry.aspx': '/CovAItemsEntry',
+  '/tender/tendercoveraobclaimafter.aspx': '/TenderCoverAObClaimAfter',
   '/tender/tendercoveraitems.aspx': '/TenderCoverAitems',
   '/tender/tenderitemspricegem.aspx': '/TenderItemsPriceGEM',
-  '/tender/addleavy.aspx': '/tender/plan',
-  '/tender/tender_details_priceentryonly.aspx': '/TenderDetailsPriceEntryGEM',
+  '/tender/addleavy.aspx': '/AddLeavy',
+  '/tender/tender_details_priceentryonly.aspx': '/TenderDetailsPriceEntry',
   '/tender/rdlctendersummary.aspx': '/RDLCTenderSummary',
-  '/tender/tenderitemspricear.aspx': '/TenderItemsPriceGEM',
+  '/tender/tenderitemspricear.aspx': '/TenderItemsPriceAR',
 
   '/contract/emsnewrc.aspx': '/contracts/new-rc',
   '/contract/applied_po_extension.aspx': '/AppliedPoExtension',
   '/contract/rcdetailreportcmho.aspx': '/contracts/rc-detail-report',
   '/contract/emsrcdashboard.aspx': '/contracts/dashboard',
   '/contract/rcdetailreportfacility.aspx': '/contracts/rc-detail-report',
-  '/contract/acceptedreport.aspx': '/contracts/accepted-report-supplier',
+  '/contract/acceptedreport.aspx': '/AcceptedReort',
   '/contract/emsrcdashboardfin.aspx': '/contracts/dashboard',
 
   '/complain/complainreportbme.aspx': '/reports/complain-report-bme',
@@ -409,18 +415,18 @@ const ROUTE_MAP: Record<string, string> = {
   '/complain/complainreportdhs.aspx': '/reports/complain-report-bme',
 
   '/transaction/facility_installationreportsup.aspx': '/transaction/po-supply-installation-report',
-  '/transaction/po_supply_edit.aspx': '/orders/purchase-order-receipts',
-  '/transaction/facilitypo_receipt1_sup.aspx': '/orders/po-receipt-entry',
+  '/transaction/po_supply_edit.aspx': '/transaction/po-supply-dispatch-edit',
+  '/transaction/facilitypo_receipt1_sup.aspx': '/transaction/po-supply-receipt-entry',
   '/transaction/po_supplydispatch.aspx': '/transaction/po-supply-dispatch',
   '/transaction/facilitypo_supply_receiptsup_underconstruction.aspx': '/transaction/po-supply-receipt',
-  '/transaction/po_supply_details.aspx': '/orders/po-supply-sd-detail',
-  '/transaction/po_supply_details_reagent.aspx': '/orders/po-supply-sd-detail',
+  '/transaction/po_supply_details.aspx': '/transaction/po-supply-dispatch-entry',
+  '/transaction/po_supply_details_reagent.aspx': '/transaction/po-supply-dispatch-entry',
   '/transaction/rptdispatchdetails.aspx': '/transaction/po-supply-dispatch-report',
   '/transaction/facilitypo_supply_receiptsup.aspx': '/transaction/po-supply-receipt',
 
   '/it/masfacilityusers.aspx': '/MasFacilityUsers',
-  '/filemovement/installationdetailsdeo.aspx': '/PendingInstallDrillDown',
-  '/filemovement/installationdetailsdeonew.aspx': '/PendingInstallDrillDown',
+  '/filemovement/installationdetailsdeo.aspx': '/InstallationDetailsDEO',
+  '/filemovement/installationdetailsdeonew.aspx': '/InstallationDetailsDEONew',
 
   // --- 21. Health Facility & CMHO Indent / Order Mappings ---
   '/indent/cmhofacindentapproval.aspx': '/indents/annual-indent-report',
@@ -442,19 +448,19 @@ const ROUTE_MAP: Record<string, string> = {
   '/indent/rdldmeaireport.aspx': '/indents/annual-indent-report',
   '/order/facilitypo_receipt1_baklog.aspx': '/orders/po-receipt-entry',
   '/order/facility_installationreportbaklog.aspx': '/orders/po-installation-report',
-  '/order/instalationreport.aspx': '/orders/po-installation-report',
-  '/order/po_supextapproval.aspx': '/AppliedPoExtension',
+  '/order/instalationreport.aspx': '/transaction/po-supply-installation-print',
+  '/order/po_supextapproval.aspx': '/orders/po-extension-requests',
   '/order/accofficer_po_supply_edit.aspx': '/orders/purchase-order-receipts',
   '/order/emspodashboardimprovement.aspx': '/orders/purchase-order-dashboard',
-  '/order/applyforextension.aspx': '/AppliedPoExtension',
+  '/order/applyforextension.aspx': '/orders/po-supply-apply-extension',
   '/eelsubmission.aspx': '/masters/cme-eel-suggestion',
   '/facility_home.aspx': '/masters/store-home',
   '/storehome.aspx': '/masters/store-home',
   '/cmho.aspx': '/home',
   '/home.aspx': '/home',
   '/default.aspx': '/home',
-  '/changepasswordforcefully.aspx': '/home',
-  '/forcechangepwd.aspx': '/home',
+  '/changepasswordforcefully.aspx': '/change-password',
+  '/forcechangepwd.aspx': '/change-password',
   '/master/updated report_specification.aspx': '/masters/report-specification',
   '/master/associateeqpreagent.aspx.aspx': '/masters/map-items',
   '/master/associateeqpreagent.aspx': '/masters/map-items',
@@ -585,7 +591,23 @@ export class RoleMenuService {
   private readonly api = `${environment.apiUrl}/IT`;
   private sidebarTreeCache = new Map<number, Observable<any>>();
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly router: Router,
+  ) {}
+
+  // Fallback routes from mapLegacyRoute are lower-cased (e.g. /generationfilenonasti) but Angular paths are
+  // case-sensitive (GenerationFileNonasti), so match them against the router config ignoring case.
+  private resolveRoute(route: string): string {
+    const mapped = mapLegacyRoute(route);
+    if (!mapped) return mapped;
+    const [pathPart, rest] = mapped.split(/(?=[?#])/);
+    const path = pathPart.replace(/^\/+/, '');
+    const configPaths = this.router.config.map((r) => r.path ?? '');
+    if (configPaths.includes(path)) return mapped;
+    const match = configPaths.find((p) => p.toLowerCase() === path.toLowerCase());
+    return match !== undefined ? '/' + match + (rest || '') : mapped;
+  }
 
   clearSidebarCache(): void {
     this.sidebarTreeCache.clear();
@@ -671,14 +693,17 @@ export class RoleMenuService {
               ? rawSubmenu
                   .map((sub: any) => ({
                     label: sub.label || sub.Label || '',
-                    route: mapLegacyRoute(sub.route || sub.Route || ''),
+                    route: this.resolveRoute(sub.route || sub.Route || ''),
                   }))
                   .filter((sub) => sub.route !== '/home' && sub.route !== '/' && sub.route !== '/welcome')
+                  // Several legacy links can map to one Angular page (e.g. PO-Cell "Extension Entry" and
+                  // "Extension Entry - HO" both → /POSupplyHO); keep only the first so the page is listed once.
+                  .filter((sub, idx, all) => all.findIndex((s) => s.route === sub.route) === idx)
               : undefined;
 
             return {
               label,
-              route: mapLegacyRoute(rawRoute),
+              route: this.resolveRoute(rawRoute),
               submenu: submenu && submenu.length > 0 ? submenu : undefined,
             };
           })
