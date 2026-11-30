@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
@@ -64,7 +65,7 @@ interface CartRow {
 @Component({
   selector: 'app-dme-fac-add-indent',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatAutocompleteModule],
   templateUrl: './dme-fac-add-indent.component.html',
   styleUrls: ['./dme-fac-add-indent.component.css'],
 })
@@ -133,6 +134,45 @@ export class DmeFacAddIndentComponent implements OnInit {
         e.ItemCode.toLowerCase().includes(q) ||
         e.ItemName.toLowerCase().includes(q),
     );
+  }
+
+  /** Suggestions under the equipment search box (capped so a long list stays fast). */
+  get equipmentSuggestions(): EquipmentOption[] {
+    const selected = this.equipment.find((e) => e.ItemId === this.selectedItemId);
+    // Text still equals the picked item → show the full list again so the user can switch.
+    const list = selected && this.equipmentFilter === selected.ItemNameDisplay ? this.equipment : this.filteredEquipment;
+    return list.slice(0, 100);
+  }
+
+  /**
+   * Runs on every text change, including when a suggestion is picked (the autocomplete writes the
+   * option's ItemNameDisplay into the box). Exact match → that equipment is selected; else none.
+   */
+  onEquipmentTyping(): void {
+    const text = String(this.equipmentFilter ?? '');
+    const match = this.equipment.find((e) => e.ItemNameDisplay === text);
+    const nextId = match ? match.ItemId : 0;
+    if (nextId !== this.selectedItemId) {
+      this.selectedItemId = nextId;
+      this.onEquipmentChange();
+    }
+  }
+
+  /** ▾ button: open/close the equipment list like a normal select. */
+  toggleEquipmentList(event: MouseEvent, trigger: MatAutocompleteTrigger, input: HTMLInputElement): void {
+    event.stopPropagation();
+    if (trigger.panelOpen) {
+      trigger.closePanel();
+      return;
+    }
+    input.focus();
+    trigger.openPanel();
+  }
+
+  clearEquipment(): void {
+    this.equipmentFilter = '';
+    this.selectedItemId = 0;
+    this.onEquipmentChange();
   }
 
   get selectedCount(): number {

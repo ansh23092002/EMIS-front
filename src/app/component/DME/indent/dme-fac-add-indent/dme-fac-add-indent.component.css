@@ -247,6 +247,88 @@
   padding: 0 16px 12px;
 }
 
+.equip-search {
+  position: relative;
+  display: flex;
+  flex: 2 1 320px;
+  min-width: 260px;
+}
+
+.equip-search .search-input {
+  flex: 1 1 auto;
+  width: 100%;
+  padding-right: 54px;
+  cursor: pointer;
+}
+
+.equip-search .search-input:focus {
+  cursor: text;
+  border-color: #f97316;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+}
+
+.equip-search.has-value .search-input {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.equip-caret {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.equip-caret:hover {
+  color: #f97316;
+}
+
+.equip-clear {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.equip-clear:hover {
+  color: #f97316;
+}
+
+.equip-opt-code {
+  display: inline-block;
+  min-width: 70px;
+  margin-right: 8px;
+  font-weight: 700;
+  color: #f97316;
+}
+
+.equip-opt-name {
+  font-size: 13px;
+}
+
+/* Panel is rendered in the overlay container, outside this component's view. */
+::ng-deep .equip-autocomplete .mat-mdc-option.equip-opt-selected {
+  background: rgba(249, 115, 22, 0.1);
+}
+
+:host-context(html[data-theme='dark']) .equip-search.has-value .search-input {
+  color: #f8fafc;
+}
+
 .search-input,
 .equip-toolbar select {
   min-height: 34px;
