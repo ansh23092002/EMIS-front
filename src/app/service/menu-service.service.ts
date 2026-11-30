@@ -567,16 +567,12 @@ export class MenuServiceService {
               route: '/HealthFacilityDetails',
             },
             {
-              label: 'Report Specification',
+              label: 'Specification Upload',
               route: '/masters/report-specification',
             },
             {
               label: 'CME EEL Suggestion',
               route: '/masters/cme-eel-suggestion',
-            },
-            {
-              label: 'Specification Upload',
-              route: '/reports/eel-specification',
             },
             {
               label: 'Generation of File No/Nasti No',
@@ -671,7 +667,7 @@ export class MenuServiceService {
           submenu: [
             { label: 'CMC Detail', route: '/reports/cmc-detail' },
             {
-              label: 'Specification Upload',
+              label: 'Specification Report',
               route: '/reports/eel-specification',
             },
             { label: 'Indent/PO/Tender Status', route: '/reports/indent-po-tender-status' },

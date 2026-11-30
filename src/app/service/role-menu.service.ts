@@ -471,6 +471,28 @@ const ROUTE_MAP: Record<string, string> = {
   '/reports/popaidreport_pocell.aspx': '/reports/po-wise-payment',
 };
 
+/**
+ * Pages that exist under both Masters and Reports. The DB menu can store the same legacy link
+ * under both parents, so pick the Angular route by the parent menu instead of by the link alone.
+ */
+const PARENT_MENU_ROUTES: { masters: string; reports: string }[] = [
+  // Masters → upload; Reports → view/download only (route data readOnly).
+  { masters: '/masters/report-specification', reports: '/reports/eel-specification' },
+];
+
+function routeForParentMenu(route: string, parentLabel: string): string {
+  const parent = (parentLabel || '').trim().toLowerCase();
+  const isReports = parent.startsWith('report');
+  const isMasters = parent.startsWith('master');
+  if (!isReports && !isMasters) return route;
+  const path = route.split(/[?#]/)[0].toLowerCase();
+  const pair = PARENT_MENU_ROUTES.find(
+    (p) => p.masters.toLowerCase() === path || p.reports.toLowerCase() === path,
+  );
+  if (!pair) return route;
+  return isReports ? pair.reports : pair.masters;
+}
+
 function mapLegacyRoute(route: string): string {
   // debugger
   if (!route) return '';
@@ -693,7 +715,7 @@ export class RoleMenuService {
               ? rawSubmenu
                   .map((sub: any) => ({
                     label: sub.label || sub.Label || '',
-                    route: this.resolveRoute(sub.route || sub.Route || ''),
+                    route: routeForParentMenu(this.resolveRoute(sub.route || sub.Route || ''), label),
                   }))
                   .filter((sub) => sub.route !== '/home' && sub.route !== '/' && sub.route !== '/welcome')
                   // Several legacy links can map to one Angular page (e.g. PO-Cell "Extension Entry" and

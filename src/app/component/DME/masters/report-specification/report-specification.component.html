@@ -35,7 +35,7 @@
       </div>
 
       <div class="summary-bar" *ngIf="summary">
-        <div class="summary-title">Specification Upload Summary</div>
+        <div class="summary-title">{{ readOnly ? 'Specification Summary' : 'Specification Upload Summary' }}</div>
         <div class="summary-pills">
           <button
             type="button"
@@ -92,7 +92,7 @@
                     PDF
                   </button>
                   <span *ngIf="!row.HasSpecification" class="status-pill status-missing">Not Uploaded</span>
-                  <button type="button" class="edit-btn" title="Upload specification" (click)="startEdit(row.ItemId)">
+                  <button *ngIf="!readOnly" type="button" class="edit-btn" title="Upload specification" (click)="startEdit(row.ItemId)">
                     Upload
                   </button>
                 </div>

@@ -93,6 +93,11 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   newAsDateIso = '';
   saving = false;
 
+  /** New Annual Indent may only be raised for the latest two financial years. */
+  get newIndentFinancialYears(): FinancialYearOption[] {
+    return this.financialYears.filter((y) => y.FinancialYearId > 0).slice(0, 2);
+  }
+
   constructor(
     private readonly http: HttpClient,
     private readonly toastr: ToastrService,
@@ -168,7 +173,10 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   }
 
   openNewIndent(): void {
-    this.newFinancialYearId = this.selectedFinancialYearId || this.financialYears[0]?.FinancialYearId || 0;
+    const allowed = this.newIndentFinancialYears;
+    this.newFinancialYearId = allowed.some((y) => y.FinancialYearId === this.selectedFinancialYearId)
+      ? this.selectedFinancialYearId
+      : allowed[0]?.FinancialYearId || 0;
     this.newBudgetId = 0;
     this.newIndentDateIso = this.todayIso();
     this.newAsLetterNo = '';

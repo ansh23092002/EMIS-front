@@ -47,7 +47,7 @@
     <app-dme-page-skeleton
       *ngIf="loading"
       type="table"
-      [rows]="6"
+      [rows]="12"
       [cols]="11"
     />
 
@@ -211,7 +211,7 @@
             [(ngModel)]="newFinancialYearId"
             name="newFinancialYearId">
             <option [ngValue]="0" disabled>Select Financial Year</option>
-            <option *ngFor="let y of financialYears" [ngValue]="y.FinancialYearId">{{ y.Year }}</option>
+            <option *ngFor="let y of newIndentFinancialYears" [ngValue]="y.FinancialYearId">{{ y.Year }}</option>
           </select>
         </div>
 

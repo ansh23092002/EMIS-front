@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
@@ -62,13 +63,17 @@ export class ReportSpecificationComponent implements OnInit {
   editingItemId: number | null = null;
   selectedFile: File | null = null;
   uploading = false;
+  /** True on the Reports menu route (/reports/eel-specification): view/download only, no upload. */
+  readOnly = false;
 
   constructor(
     private readonly http: HttpClient,
     private readonly toastr: ToastrService,
+    private readonly route: ActivatedRoute,
   ) { }
 
   ngOnInit(): void {
+    this.readOnly = this.route.snapshot.data?.['readOnly'] === true;
     this.activeSummaryKey = 'ALL';
     this.loadCategories();
     this.loadSearchOptions();
@@ -216,6 +221,7 @@ export class ReportSpecificationComponent implements OnInit {
   }
 
   startEdit(itemId: number): void {
+    if (this.readOnly) return;
     this.editingItemId = itemId;
     this.selectedFile = null;
   }

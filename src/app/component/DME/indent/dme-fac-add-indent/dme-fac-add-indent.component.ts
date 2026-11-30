@@ -189,8 +189,8 @@ export class DmeFacAddIndentComponent implements OnInit {
       this.toastr.warning('Indent qty should be greater than zero.');
       return;
     }
-    if (!rate || rate <= 0) {
-      this.toastr.warning('Price should not be empty.');
+    if (rate < 0) {
+      this.toastr.warning('Approx rate cannot be negative.');
       return;
     }
 
