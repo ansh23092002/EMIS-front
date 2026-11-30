@@ -1,13 +1,14 @@
-<section class="container-fluid bg-light min-vh-100 py-4 px-3">
+<div class="supplier-po-page">
+  <h2 class="page-title wide">Fund Receipt Entry</h2>
 
-    <div class="card p-4 mb-4 shadow-sm text-center bg-gradient bg-light border-0 rounded-4">
-        <h2 class="fw-bold text-primary mb-1 tracking-tight">
-            <i class="bi bi-wallet2 me-2"></i>Fund Receipt Entry
-        </h2>
-        <p class="text-muted mb-0 fs-6">Manage ledger statements, allocate fund categories, and archive authorization document directories.</p>
+  <div class="emis-modal-backdrop" *ngIf="showEntryForm" (click)="closeEntryForm()"></div>
+  <div class="emis-modal" *ngIf="showEntryForm" role="dialog" aria-modal="true" aria-label="Add Received Funds">
+    <div class="emis-modal-header">
+      <h5>Add Received Funds</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeEntryForm()"></button>
     </div>
-
-    <div class="card shadow-sm border-0 rounded-4 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
+    <div class="emis-modal-body">
+<div class="card shadow-sm border-0 rounded-4 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
         <div class="card-body p-4 bg-white">
             <form #receiptEntryForm="ngForm" (ngSubmit)="onSubmitFundReceipt(receiptEntryForm)" novalidate>
                 <div class="row g-4">
@@ -20,11 +21,8 @@
                            placeholder="-- Choose Target Directorate --"  [(ngModel)]="formModel.directorateId" appendTo="body"
                          class="rounded shadow-sm bg-white form-control" [clearable]="false" (change)="onDirectorateSelectedChange()" name="directorateId" #directorateId="ngModel" required>
                 </ng-select>
-                                <!-- <ng-select [items]="directorateList" bindLabel="FacilityAutName" bindValue="FacilityAutId" appendTo="body" 
-                                           placeholder="-- Choose Directorate --" [(ngModel)]="formModel.directorateId"
-                                           (change)="onDirectorateSelectedChange()" name="directorateId" #directorateId="ngModel" required
-                                           [ngClass]="{'is-invalid': directorateId.invalid && (directorateId.dirty || directorateId.touched)}" class="rounded shadow-sm bg-white form-control"></ng-select> -->
-                                <!-- <div class="invalid-feedback small fw-bold" *ngIf="directorateId.invalid && (directorateId.dirty || directorateId.touched)">Directorate alignment required.</div> -->
+                                
+                                
                             </div>
                         </div>
 
@@ -36,7 +34,7 @@
                                            placeholder="-- Choose Affiliated Institute --" [(ngModel)]="formModel.facilityId"
                                            (change)="onInstituteSelectedChange()" name="facilityId" #facilityId="ngModel" required
                                          class="rounded shadow-sm border-success bg-white form-control"></ng-select>
-                                            <!-- [ngClass]="{'is-invalid': facilityId.invalid && (facilityId.dirty || facilityId.touched)}" -->
+                                            
                                 <div class="invalid-feedback small fw-bold" *ngIf="facilityId.invalid && (facilityId.dirty || facilityId.touched)">Institute choice required for DME allocation branch.</div>
                             </div>
                         </div>
@@ -48,7 +46,7 @@
                                            placeholder="-- Choose Mapped Allotment Scheme --" [(ngModel)]="formModel.budgetId"
                                            (change)="onFundHeadSelectedChange()" name="budgetId" #budgetId="ngModel" required
                                           class="rounded shadow-sm bg-white form-control"></ng-select>
-                                           <!-- [ngClass]="{'is-invalid': budgetId.invalid && (budgetId.dirty || budgetId.touched)}"  -->
+                                           
                                 <div class="invalid-feedback small fw-bold" *ngIf="budgetId.invalid && (budgetId.dirty || budgetId.touched)">Fund scheme linkage layout missing.</div>
                             </div>
                         </div>
@@ -60,7 +58,7 @@
                                            placeholder="-- Choose Credit Account No --" [(ngModel)]="formModel.bankId" appendTo="body" 
                                            name="bankId" #bankId="ngModel" required
                                             class="rounded shadow-sm bg-white form-control"></ng-select>
-                                            <!-- [ngClass]="{'is-invalid': bankId.invalid && (bankId.dirty || bankId.touched)}" -->
+                                            
                                 <div class="invalid-feedback small fw-bold" *ngIf="bankId.invalid && (bankId.dirty || bankId.touched)">Credit ledger node path selection required.</div>
                             </div>
                         </div>
@@ -138,20 +136,18 @@
             </form>
         </div>
     </div>
+  
+    </div>
+  </div>
 
-    <div class="card shadow-sm border-0 rounded-4 overflow-hidden m-1">
-        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center border-bottom gap-3 px-4">
-            <h6 class="mb-0 fw-bold text-dark d-flex align-items-center fs-6">
-                <i class="bi bi-layers-half text-success me-2 fs-5"></i> Historic Fund Allocation Streams Ledgers
-            </h6>
-            <div class="input-group input-group-sm" style="max-width: 250px;">
-                <span class="input-group-text bg-light border-end-0 text-muted shadow-none"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-start-0 shadow-none bg-light" placeholder="Search entries metrics..." (keyup)="applyTextFilter($event)">
-            </div>
-        </div>
+  <div class="datagrid">
+    <div class="table-toolbar filters">
+      <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
+      <button type="button" class="add-btn" (click)="openEntryForm()">+ Add Received Funds</button>
+    </div>
 
-        <div class="table-responsive style-scrollbar w-100" style="max-height: 45vh; overflow-y: auto;">
-            <table class="table align-middle mb-0 text-nowrap w-100 border-0" mat-table [dataSource]="dataSource" matSort #sort="matSort">
+    <div class="table-wrap">
+      <table class="po-grid" mat-table [dataSource]="dataSource" matSort #sort="matSort">
                 
                 <ng-container matColumnDef="sno">
                     <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 70px;"> S.No </th>
@@ -213,7 +209,7 @@
                     <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 200px;"> Operations Workflow </th>
                     <td mat-cell *matCellDef="let element" class="text-center py-2 gap-1">
                         <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2.5 py-1 font-size-11 border shadow-none me-1" 
-                                *ngIf="element.fileName" (click)="onDownloadFileStream(element.Bgid)">
+                                *ngIf="element.fileName" (click)="onDownloadFileStream(element.FilePath)">
                             <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> PDF File
                         </button>
                         <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1 font-size-11 border shadow-none btn-transition text-nowrap"
@@ -236,10 +232,7 @@
                     </td>
                 </tr>
             </table>
-        </div>
-
-        <div class="card-footer bg-white border-top p-0 px-3">
-            <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
-        </div>
     </div>
-</section>
+    <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
+  </div>
+</div>

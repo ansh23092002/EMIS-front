@@ -1,8 +1,57 @@
 <div class="supplier-po-page">
-
   <div class="datagrid">
-    <div class="table-toolbar filters filters--compact">
-      <!-- Export Excel -->
+    <!-- Frequently used controls stay on top; status filter, legend and refresh sit under "Filters" -->
+    <div class="table-toolbar filters filters--compact plan-toolbar">
+      <!-- Search (legacy Panel1: Search By Code / Name / Tender) - searches while typing -->
+      <input
+        type="text"
+        class="toolbar-input"
+        aria-label="Type to Search"
+        placeholder="Type to Search"
+        [(ngModel)]="filterData.searchText"
+        name="SearchText"
+        (ngModelChange)="onSearchInput($event)"
+        (keyup.enter)="onSubmitFilter()">
+      <div class="status-radios" role="radiogroup" aria-label="Search By">
+        <span class="search-label">Search By</span>
+        <label *ngFor="let c of Category" class="status-radio">
+          <input type="radio" name="searchBy" [value]="c.Value" [(ngModel)]="filterData.categoryId" (ngModelChange)="onSearchByChange()">
+          {{ c.C_name }}
+        </label>
+      </div>
+
+      <!-- Financial Year -->
+      <select
+        aria-label="Financial Year"
+        class="year-select"
+        [(ngModel)]="filterData.financialYearId"
+        (ngModelChange)="onSubmitFilter()"
+        name="FinancialYearId">
+        <option [ngValue]="0">Select Fin Year</option>
+        <option *ngFor="let y of yearlist" [ngValue]="y.financial_year_id">{{ y.year }}</option>
+      </select>
+
+
+      <button
+        type="button"
+        class="show-btn new-tender-btn"
+        data-bs-toggle="modal"
+        data-bs-target="#SendModall">
+        Generate New Tender
+      </button>
+
+
+      <button
+        type="button"
+        class="show-btn clear-btn filter-toggle"
+        [class.active]="showFilters"
+        [attr.aria-expanded]="showFilters"
+        aria-controls="planFilterPanel"
+        (click)="showFilters = !showFilters">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Filters
+        <span class="filter-count" *ngIf="filterData.typeId" aria-label="1 filter active">1</span>
+      </button>
+
       <button
         *ngIf="dispatchData.length"
         type="button"
@@ -10,82 +59,32 @@
         (click)="exportToExcel()">
         Export Excel
       </button>
+    </div>
 
-      <!-- Financial Year Select -->
-      <select
-        aria-label="Financial Year"
-        class="year-select"
-        [(ngModel)]="filterData.financialYearId"
-        name="FinancialYearId"
-        (change)="onFilterChange()">
-        <option *ngFor="let y of yearlist" [ngValue]="y.financial_year_id">{{ y.year }}</option>
-      </select>
-
-      <!-- Type Select -->
-      <select
-        aria-label="Select Type"
-        class="type-select"
-        [(ngModel)]="filterData.typeId"
-        name="TypeId"
-        (change)="onFilterChange()">
-        <option *ngFor="let t of Type" [ngValue]="t.Value">{{ t.T_name }}</option>
-      </select>
-
-      <!-- Category Select (conditional) -->
-      <select
-        *ngIf="filterData.typeId && filterData.typeId !== 0"
-        aria-label="Category"
-        class="category-select"
-        [(ngModel)]="filterData.categoryId"
-        name="CategoryId">
-        <option [ngValue]="null">Select Category</option>
-        <option *ngFor="let c of Category" [ngValue]="c.Value">{{ c.C_name }}</option>
-      </select>
-
-      <!-- Filter Search Input (conditional) -->
-      <input
-        *ngIf="filterData.typeId && filterData.typeId !== 0"
-        type="text"
-        class="toolbar-input"
-        placeholder="Type to search..."
-        [(ngModel)]="filterData.searchText"
-        name="SearchText"
-        (input)="applyFilter()">
-
-      <!-- Show Button -->
-      <button
-        type="button"
-        class="show-btn"
-        (click)="onSubmitFilter()"
-        [disabled]="loading">
-        {{ loading ? 'Loading…' : 'Show' }}
-      </button>
-
-      <!-- Reset Filter Button -->
-      <button
-        type="button"
-        class="show-btn clear-btn"
-        *ngIf="hasActiveFilters"
-        (click)="onResetFilter()"
-        [disabled]="loading">
-        Reset
-      </button>
-
-      <!-- Generate New Tender Button -->
-      <button
-        type="button"
-        class="show-btn new-tender-btn"
-        data-bs-toggle="modal"
-        data-bs-target="#SendModall">
-        + New Tender
-      </button>
-
-      <!-- Quick Filter for Table -->
-      <input
-        type="text"
-        class="toolbar-input quick-search"
-        placeholder="Quick search..."
-        (keyup)="applyTextFilter($event)">
+    <div class="plan-filter-panel" id="planFilterPanel" *ngIf="showFilters">
+      <div class="filter-row">
+        <span class="search-label">Status</span>
+        <!-- Legacy rbcheck: All = everything except Cancelled -->
+        <div class="status-radios" role="radiogroup" aria-label="Tender Status">
+          <label *ngFor="let t of Type" class="status-radio">
+            <input type="radio" name="statusCheck" [value]="t.Value" [(ngModel)]="filterData.typeId" (ngModelChange)="onSubmitFilter()">
+            {{ t.T_name }}
+          </label>
+        </div>
+      </div>
+      <div class="filter-row">
+        <span class="search-label">Row colours</span>
+        <!-- Legend (legacy tender_details_1.aspx row colours) -->
+        <div class="tender-legend">
+          <span class="legend-item"><span class="legend-swatch row-link-items"></span>Link Items in Tender</span>
+          <span class="legend-item"><span class="legend-swatch row-price-pending"></span>Price Not Entered</span>
+          <span class="legend-item"><span class="legend-swatch row-ar-pending"></span>Pending Accept/Reject</span>
+          <span class="legend-item"><span class="legend-swatch row-completed"></span>Tender Completed</span>
+        </div>
+      </div>
+      <div class="filter-row filter-row--actions">
+        <button type="button" class="show-btn small" (click)="onSubmitFilter()" [disabled]="loading">{{ loading ? 'Loading…' : 'Show Data' }}</button>
+      </div>
     </div>
 
     <!-- Skeleton Loader -->
@@ -96,155 +95,138 @@
       <table class="po-grid tender-grid" mat-table matTableExporter
         [dataSource]="dataSource" #exporter="matTableExporter" matSort #sort="matSort">
 
-        <!-- S.No Column -->
-        <ng-container matColumnDef="sno" sticky>
-          <th mat-header-cell *matHeaderCellDef class="text-center col-sn">S.No</th>
+        <ng-container matColumnDef="sno">
+          <th mat-header-cell *matHeaderCellDef class="text-center col-sn">S.no</th>
           <td mat-cell *matCellDef="let element" class="text-center col-sn font-medium">{{ element.sno }}</td>
         </ng-container>
 
-        <!-- Tender No Column -->
         <ng-container matColumnDef="TenderNo">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-start col-tender">Tender No.</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-start col-tender">Tender No</th>
           <td mat-cell *matCellDef="let element" class="text-start col-tender font-medium">
             <span class="tender-no-text">{{ element.TenderNo }}</span>
           </td>
         </ng-container>
 
-        <!-- Total Items Column -->
         <ng-container matColumnDef="TotalItems">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center col-items">Total Items</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center col-items">Tendered Items</th>
           <td mat-cell *matCellDef="let element" class="text-center col-items">
-            <span class="badge-count">{{ element.TotalItems }}</span>
+            <button type="button" class="link-count" (click)="openTenderedItems(element)">{{ element.TotalItems }}</button>
           </td>
         </ng-container>
 
-        <!-- Total Value Column -->
         <ng-container matColumnDef="TotalValue">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end col-value">Total Value</th>
-          <td mat-cell *matCellDef="let element" class="text-end col-value font-medium val-green">₹ {{ element.TotalValue | number:'1.2-2' }}</td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end col-value">Value(in Cr)</th>
+          <td mat-cell *matCellDef="let element" class="text-end col-value font-medium">{{ element.TotalValue }}</td>
         </ng-container>
 
-        <!-- Status Column -->
         <ng-container matColumnDef="CStatus">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center col-status">Status</th>
           <td mat-cell *matCellDef="let element" class="text-center col-status">
-            <span class="badge-status">{{ element.CStatus || 'N/A' }}</span>
+            <span class="badge-status" *ngIf="element.CStatus">{{ element.CStatus }}</span>
           </td>
         </ng-container>
 
-        <!-- Tender Date Column -->
         <ng-container matColumnDef="TenderDate">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center col-date">Tender Date</th>
-          <td mat-cell *matCellDef="let element" class="text-center col-date">{{ element.TenderDate || '—' }}</td>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-date">Date Live &amp;<br>Cover A/B/Dem/C</th>
+          <td mat-cell *matCellDef="let element" class="text-center col-date date-stack">
+            <div>{{ element.TenderDate }}</div>
+            <div>{{ element.CoverA }}</div>
+            <div>{{ element.CoverB }}</div>
+            <div>{{ element.CoverDemo }}</div>
+            <div>{{ element.CoverC }}</div>
+          </td>
         </ng-container>
 
-        <!-- Items Bid Column -->
         <ng-container matColumnDef="NosItemsBid">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center col-bid">Items Bid</th>
-          <td mat-cell *matCellDef="let element" class="text-center col-bid font-medium">{{ element.NosItemsBid }}</td>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-bid">Cov A Bidder<br>/No of items</th>
+          <td mat-cell *matCellDef="let element" class="text-center col-bid font-medium">
+            <div>{{ element.NosBidder }}</div>
+            <div>{{ element.NosItemsBid }}</div>
+          </td>
         </ng-container>
 
-        <!-- Description Column -->
-        <ng-container matColumnDef="TenderDescription">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-start col-desc">Description</th>
-          <td mat-cell *matCellDef="let element" class="text-start col-desc wrap-cell">{{ element.TenderDescription || '—' }}</td>
-        </ng-container>
-
-        <!-- Update Status Action -->
         <ng-container matColumnDef="UpdateStatus">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Update Status</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Update<br>Tender Status</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--blue" (click)="opennewpage(element.TenderId)">
-              Status
-            </button>
+            <button type="button" class="action-btn action-btn--blue icon-btn" title="Edit" aria-label="Edit tender status" (click)="opennewpage(element.TenderId)"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>
           </td>
         </ng-container>
 
-        <!-- Add Item Action -->
         <ng-container matColumnDef="AddTenderItem">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Item</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Tender<br>Item</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--indigo" (click)="openAddRTenderItems(element.TenderId)">
-              Add Item
-            </button>
+            <button type="button" class="action-btn action-btn--indigo add-btn" (click)="openAddRTenderItems(element.TenderId)">Add Item</button>
           </td>
         </ng-container>
 
-        <!-- Update Excel Action -->
         <ng-container matColumnDef="UpdateExcel">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Update Excel</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Upload Excel<br>(tender items)</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--green" (click)="openAddRExcel(element.TenderId)">
-              Excel
-            </button>
+            <button type="button" class="action-btn action-btn--green" (click)="openAddRExcel(element.TenderId)">Upload</button>
           </td>
         </ng-container>
 
-        <!-- Add Bidder Action -->
         <ng-container matColumnDef="AddBidder">
           <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Bidder</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--amber" (click)="openCovAaddRemuvie(element.TenderId)">
-              Bidder
-            </button>
+            <button type="button" class="action-btn action-btn--amber add-btn" (click)="openCovAaddRemuvie(element)">Add Participants</button>
           </td>
         </ng-container>
 
-        <!-- Add Bid Item Action -->
         <ng-container matColumnDef="AddBidItem">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Bid Item</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Bid Items</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--slate" (click)="OpenCovAItemsEntry(element.TenderId)">
-              Bid Item
-            </button>
+            <button type="button" class="action-btn action-btn--slate add-btn" (click)="OpenCovAItemsEntry(element)">Add Items</button>
           </td>
         </ng-container>
 
-        <!-- Add Leavy Action -->
         <ng-container matColumnDef="AddLeavy">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Penalty</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Leavy/<br>Penalty</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--rose" (click)="OpenAddLeavy(element.TenderId)">
-              Penalty
-            </button>
+            <button type="button" class="action-btn action-btn--rose add-btn" (click)="OpenAddLeavy(element.TenderId)">Add Leavy</button>
           </td>
         </ng-container>
 
-        <!-- Add HOD Action -->
+        <ng-container matColumnDef="TenderDescription">
+          <th mat-header-cell *matHeaderCellDef class="text-start col-desc">Description</th>
+          <td mat-cell *matCellDef="let element" class="text-start col-desc wrap-cell">
+            <button
+              type="button"
+              class="desc-preview"
+              *ngIf="element.TenderDescription"
+              title="Click to read the full description"
+              (click)="openDescription(element)">{{ element.TenderDescription }}</button>
+          </td>
+        </ng-container>
+
         <ng-container matColumnDef="AddnewHOD">
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add HOD</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Add Conversation<br>With HOD(DHS/<wbr>DME/<wbr>Ayush)</th>
           <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--purple" (click)="OpenAddTenderCon(element.TenderId)">
-              HOD
-            </button>
-          </td>
-        </ng-container>
-
-        <!-- Actions Column -->
-        <ng-container matColumnDef="actions" stickyEnd>
-          <th mat-header-cell *matHeaderCellDef class="text-center col-action">Tender Status</th>
-          <td mat-cell *matCellDef="let element" class="text-center col-action">
-            <button type="button" class="action-btn action-btn--slate">
-              Add Status
-            </button>
+            <button type="button" class="action-btn action-btn--purple add-btn" (click)="OpenAddTenderCon(element.TenderId)">Add New</button>
           </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns; let i = index" [class.alt-row]="i % 2 === 1"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [ngClass]="rowClass(row)"></tr>
 
         <tr class="mat-row" *matNoDataRow>
-          <td colspan="16" class="empty-row">
-            <div class="empty-state">
-              <div style="font-size: 32px; color: #cbd5e1; margin-bottom: 8px;">&#128522;</div>
-              <p>No records found. All clear!</p>
-            </div>
-          </td>
+          <td [attr.colspan]="displayedColumns.length" class="empty-row">No Record Found</td>
         </tr>
       </table>
     </div>
 
     <mat-paginator #paginator *ngIf="dataSource.data.length" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+  </div>
+</div>
+
+<!-- Full tender description (opened from the Description column) -->
+<div class="desc-popup-backdrop" *ngIf="descTender" (click)="closeDescription()">
+  <div class="desc-popup" role="dialog" aria-modal="true" aria-labelledby="descPopupTitle" (click)="$event.stopPropagation()">
+    <div class="desc-popup-header">
+      <h5 id="descPopupTitle">{{ descTender.TenderNo }}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeDescription()"></button>
+    </div>
+    <div class="desc-popup-body">{{ descTender.TenderDescription }}</div>
   </div>
 </div>
 
@@ -264,13 +246,21 @@
         <form #forwardForm="ngForm" (ngSubmit)="generateTender(forwardForm)" novalidate>
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="modal-form-label">Is Gem Tender</label>
+              <label class="modal-form-label">Tender Type</label>
               <div class="d-flex gap-3 mt-1">
                 <div class="form-check p-0 w-100">
                   <input class="btn-check" type="checkbox" name="isGem" id="sendAll"
-                    [(ngModel)]="newTender1.isGemTender">
+                    [(ngModel)]="newTender1.isGemTender" (ngModelChange)="$event && (newTender1.isDirectPurchase = false)">
                   <label class="btn btn-outline-success w-100 rounded-3 py-2 fw-semibold" for="sendAll">
                     <i class="bi bi-check-circle me-2"></i>Gem Tender
+                  </label>
+                </div>
+                <!-- GeM and Direct Purchase are exclusive: ticking one clears the other -->
+                <div class="form-check p-0 w-100">
+                  <input class="btn-check" type="checkbox" name="isDirectPurchase" id="directPurchase"
+                    [(ngModel)]="newTender1.isDirectPurchase" (ngModelChange)="$event && (newTender1.isGemTender = false)">
+                  <label class="btn btn-outline-success w-100 rounded-3 py-2 fw-semibold" for="directPurchase">
+                    <i class="bi bi-check-circle me-2"></i>Direct Purchase
                   </label>
                 </div>
               </div>
@@ -305,29 +295,30 @@
             </div>
 
             <div class="col-md-6">
-              <label class="modal-form-label">Tender Value (In Cr) <span class="text-danger">*</span></label>
-              <input type="number" class="form-control tp-modal-input"
-                placeholder="0.00" name="tenderValue" [(ngModel)]="newTender1.tenderValue"
-                #tValue="ngModel"
-                [ngClass]="{'is-invalid': tValue.invalid && (tValue.dirty || tValue.touched)}"
-                min="0.01" required>
-              <div class="invalid-feedback" *ngIf="tValue.errors?.['required'] && (tValue.dirty || tValue.touched)">Value is required.</div>
-              <div class="invalid-feedback" *ngIf="tValue.errors?.['min']">Value must be greater than 0.</div>
+              <label class="modal-form-label">Tender Value <span class="text-danger">*</span></label>
+              <div class="input-group has-validation">
+                <input type="number" class="form-control tp-modal-input"
+                  placeholder="0.00" name="tenderValue" [(ngModel)]="newTender1.tenderValue"
+                  #tValue="ngModel"
+                  [ngClass]="{'is-invalid': tValue.invalid && (tValue.dirty || tValue.touched)}"
+                  min="0.01" required>
+                <select class="form-select tp-modal-input flex-grow-0 w-auto" name="tenderValueUnit"
+                  [(ngModel)]="newTender1.tenderValueUnit" aria-label="Tender value unit">
+                  <option value="L">Lakh</option>
+                  <option value="Cr">Crore</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="tValue.errors?.['required'] && (tValue.dirty || tValue.touched)">Value is required.</div>
+                <div class="invalid-feedback" *ngIf="tValue.errors?.['min']">Value must be greater than 0.</div>
+              </div>
             </div>
 
             <div class="col-md-6">
-              <label class="modal-form-label">Tender Number <span class="text-danger">*</span></label>
+              <label class="modal-form-label">E-Proc Tender Number / GeM Bid No <span class="text-danger">*</span></label>
               <input type="text" class="form-control tp-modal-input" name="tenderNo"
                 [(ngModel)]="newTender1.tenderNo" #tNo="ngModel"
                 [ngClass]="{'is-invalid': tNo.invalid && (tNo.dirty || tNo.touched)}"
-                placeholder="Tender No" required>
-              <div class="invalid-feedback" *ngIf="tNo.invalid && (tNo.dirty || tNo.touched)">Tender number is required.</div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="modal-form-label">Gem Bid No (Optional)</label>
-              <input type="text" class="form-control tp-modal-input" name="gemBidNo"
-                [(ngModel)]="newTender1.gemBidNo" placeholder="Gem Bid No">
+                placeholder="E-Proc Tender No / GeM Bid No" required>
+              <div class="invalid-feedback" *ngIf="tNo.invalid && (tNo.dirty || tNo.touched)">E-Proc tender number / GeM bid no is required.</div>
             </div>
 
             <div class="col-md-12">

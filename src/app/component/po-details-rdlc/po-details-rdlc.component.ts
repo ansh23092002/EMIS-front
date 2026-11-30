@@ -8,6 +8,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ApiService } from '../../service/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ActivatedRoute } from '@angular/router';
+import { openPrintWindow } from 'src/app/helper/print-window';
 
 @Component({
   selector: 'app-po-details-rdlc',
@@ -17,11 +18,8 @@ import { ActivatedRoute } from '@angular/router';
 <div class="it-page" style="--page-accent:#059669">
   <h2 class="page-title">PO Details Report</h2>
   <div class="filters--compact">
-    <div class="filter-section">
-      <span class="filter-label">PO ID</span>
-      <input type="text" [(ngModel)]="poNoId" placeholder="Enter PO ID" style="min-width:180px">
-    </div>
-    <button type="button" class="show-btn" (click)="loadData()">Show</button>
+    <input placeholder="PO ID" aria-label="PO ID" type="text" [(ngModel)]="poNoId" style="min-width:180px">
+    <button type="button" class="show-btn" (click)="loadData()">Show Data</button>
     <button type="button" class="show-btn" style="background:#dc2626" (click)="downloadReport()" *ngIf="items.length">Download Report</button>
   </div>
   <div class="tabs-wrap" *ngIf="!loading">
@@ -134,7 +132,36 @@ export class PoDetailsRdlcComponent {
     });
   }
 
+  // FileMovement/PODetailsRDLC.aspx rendered an RDLC (Word) from the same two datasets shown here;
+  // there is no API download, so the report is printed from the loaded data.
   downloadReport() {
-    window.open(`/api/PODetailsRDLC/download?poNoId=${this.poNoId}`, '_blank');
+    const ok = openPrintWindow({
+      title: 'PO Details Report',
+      info: [['PO ID', this.poNoId]],
+      sections: [
+        {
+          heading: 'PO Items',
+          columns: [
+            { label: 'Item Code', key: 'itemCode' }, { label: 'Item Name', key: 'itemName' },
+            { label: 'Make', key: 'make' }, { label: 'Model', key: 'model' },
+            { label: 'PO Qty', key: 'poQty' }, { label: 'Rate', key: 'basicRate' },
+            { label: 'Value', key: 'poValue' }, { label: 'Received', key: 'receivedQty' },
+            { label: 'Installed', key: 'installedQty' }, { label: 'Balance', key: 'balanceQty' },
+          ],
+          rows: this.items,
+        },
+        {
+          heading: 'Receipt Details',
+          columns: [
+            { label: 'Location', key: 'locationName' }, { label: 'Invoice No', key: 'invoiceNo' },
+            { label: 'Invoice Date', key: 'invoiceDate' }, { label: 'Qty', key: 'invoiceAbsQty' },
+            { label: 'Received', key: 'recievedDate' }, { label: 'Install Date', key: 'installationDate' },
+            { label: 'Days', key: 'daystaken' }, { label: 'Logo', key: 'logo' },
+          ],
+          rows: this.receipts,
+        },
+      ],
+    });
+    if (!ok) this.toastr.warning('Please allow pop-ups to print the report.');
   }
 }

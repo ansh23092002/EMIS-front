@@ -51,7 +51,7 @@ import Swal from 'sweetalert2';
     MatTableExporterModule,
   ],
   templateUrl: './supplier-gstentry.component.html',
-  styleUrl: './supplier-gstentry.component.css',
+  styleUrls: ['../../component/Suppliers/supplier-po-pages.shared.css', './supplier-gstentry.component.css'],
 })
 export class SupplierGSTentryComponent {
 
@@ -93,7 +93,7 @@ isEditMode: boolean = false;
           this.loadGstRecordsGrid();
         } else {
           this.toastr.error('Invalid reference parameters context routing.');
-          this.router.navigate(['/Suppliers']);
+          this.router.navigate(['/Supplier']);
         }
       }
     });

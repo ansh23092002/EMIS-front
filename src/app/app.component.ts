@@ -2,12 +2,14 @@ import { Component, OnInit, HostListener, DoCheck, ChangeDetectorRef, OnDestroy 
 import { MatDrawerMode } from '@angular/material/sidenav';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart } from '@angular/router';
+import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { MenuServiceService } from './service/menu-service.service';
 import { BasicAuthenticationService } from './service/authentication/basic-authentication.service';
 import { broadcastLogout } from './service/authentication/session-sync';
 import { RoleMenuService } from './service/role-menu.service';
+import { MenuAccessService } from './service/menu-access.service';
 
 import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -30,6 +32,8 @@ import {
 
 export class AppComponent implements OnInit, DoCheck, OnDestroy {
   private readonly destroy$ = new Subject<void>();
+  /** Driven by NgxSpinnerService; shows the skeleton overlay instead of the old full-screen spinner. */
+  pageLoading = false;
   isMobile = false;
   drawerMode: MatDrawerMode = 'side';
   isDrawerOpen = true;
@@ -53,9 +57,9 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
 
   @HostListener('window:beforeinstallprompt', ['$event'])
   onbeforeinstallprompt(e: Event) {
-    // Prevent the mini-infobar from appearing on mobile
-    e.preventDefault();
-    // Stash the event so it can be triggered later.
+    // No in-app "Install" button is rendered, so let the browser show its own install banner
+    // (calling preventDefault() without a later prompt() just hides it and logs a console warning).
+    // Stash the event so addToHomeScreen() can still trigger it if a button is added later.
     this.deferredPrompt = e;
     // Update UI notify the user they can install the PWA
     this.showButton = true;
@@ -153,7 +157,15 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
     this.closeDrawerOnNavigate();
   }
 
-  menuItems: { label: string; route: string; submenu?: { label: string; route: string }[] }[] = [];
+  // Every assignment also updates MenuAccessService, so pages (home tiles / dashboard) only offer this role's routes
+  private _menuItems: { label: string; route: string; submenu?: { label: string; route: string }[] }[] = [];
+  get menuItems() {
+    return this._menuItems;
+  }
+  set menuItems(items: { label: string; route: string; submenu?: { label: string; route: string }[] }[]) {
+    this._menuItems = items;
+    this.menuAccess?.setMenu(items);
+  }
   expandedMenus: { [key: string]: boolean } = {}; // Track expanded state for each menu item
 
   toggleSubmenu(menuLabel: string): void {
@@ -181,8 +193,21 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
     public readonly themeService: ThemeService,
     private readonly notificationService: NotificationService,
     private readonly roleMenuService: RoleMenuService,
+    private readonly menuAccess: MenuAccessService,
+    private readonly spinner: NgxSpinnerService,
   ) {
     this.applyDrawerLayout(window.innerWidth <= 991.98, true);
+    this.spinner
+      .getSpinner('primary')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((s) => {
+        this.pageLoading = !!s.show;
+        this.cdr.markForCheck();
+      });
+    // A page that leaves without calling hide() must not keep the skeleton on the next page.
+    this.router.events.pipe(takeUntil(this.destroy$)).subscribe((e) => {
+      if (e instanceof NavigationStart && this.pageLoading) this.spinner.hide();
+    });
   }
 
   onSidebarCollapsedChange(collapsed: boolean): void {
@@ -484,6 +509,7 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
             this.menuItems.unshift({ label: 'Home', route: '/home' });
           }
 
+          this.menuAccess.setMenu(this.menuItems);
           this.expandActiveParentMenu();
           this.updatePageHeading(this.router.url);
           this.cdr.markForCheck();

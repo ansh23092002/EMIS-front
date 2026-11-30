@@ -1,64 +1,65 @@
 <div class="it-page">
-  <!-- <h2 class="page-title">Medical College Contact Details</h2> -->
+  <app-dme-page-skeleton *ngIf="loading" type="form" [rows]="9"></app-dme-page-skeleton>
 
-  <div class="datagrid">
-    <app-dme-page-skeleton *ngIf="loading"></app-dme-page-skeleton>
+  <ng-container *ngIf="!loading">
+    <form class="form-card" (ngSubmit)="save()">
+      <div class="section-head">
+        <h2 class="section-title">Medical College / Store Contact Details</h2>
+        <button type="button" class="ghost-btn" (click)="loadData()" [disabled]="saving">Refresh</button>
+      </div>
 
-    <ng-container *ngIf="!loading">
-      <div class="form-card">
-        <div class="form-grid">
-          <div class="field">
-            <label class="field-label">User Name</label>
-            <input type="text" [(ngModel)]="formData.UserName" placeholder="User Name" />
-          </div>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">User Name</label>
+          <input type="text" name="userName" [(ngModel)]="formData.UserName" placeholder="User Name" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Address</label>
-            <input type="text" [(ngModel)]="formData.Address" placeholder="Address" />
-          </div>
+        <div class="field">
+          <label class="field-label">Address</label>
+          <input type="text" name="address" [(ngModel)]="formData.Address" placeholder="Address" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Address 2</label>
-            <input type="text" [(ngModel)]="formData.Address2" placeholder="Address 2" />
-          </div>
+        <div class="field">
+          <label class="field-label">Address 2</label>
+          <input type="text" name="address2" [(ngModel)]="formData.Address2" placeholder="Address 2" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">HOD Name</label>
-            <input type="text" [(ngModel)]="formData.HODName" placeholder="HOD Name" />
-          </div>
+        <div class="field">
+          <label class="field-label">HOD Name</label>
+          <input type="text" name="hodName" [(ngModel)]="formData.HODName" placeholder="HOD Name" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">HOD No</label>
-            <input type="text" [(ngModel)]="formData.HODNo" placeholder="HOD No" />
-          </div>
+        <div class="field">
+          <label class="field-label">HOD No</label>
+          <input type="text" name="hodNo" [(ngModel)]="formData.HODNo" placeholder="HOD No" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Office Email</label>
-            <input type="email" [(ngModel)]="formData.EmailID" placeholder="Office Email" />
-          </div>
+        <div class="field">
+          <label class="field-label">Office Email</label>
+          <input type="email" name="emailId" [(ngModel)]="formData.EmailID" placeholder="Office Email" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Store Officer Name</label>
-            <input type="text" [(ngModel)]="formData.StoreOfficer" placeholder="Store Officer Name" />
-          </div>
+        <div class="field">
+          <label class="field-label">Store Officer Name</label>
+          <input type="text" name="storeOfficer" [(ngModel)]="formData.StoreOfficer" placeholder="Store Officer Name" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Store Officer Mobile</label>
-            <input type="text" [(ngModel)]="formData.StoreOfficerMob" placeholder="Store Officer Mobile" />
-          </div>
+        <div class="field">
+          <label class="field-label">Store Officer Mobile</label>
+          <input type="text" name="storeOfficerMob" [(ngModel)]="formData.StoreOfficerMob" placeholder="Store Officer Mobile" [disabled]="saving" />
+        </div>
 
-          <div class="field">
-            <label class="field-label">Store Landline</label>
-            <input type="text" [(ngModel)]="formData.StoreLandline" placeholder="Store Landline" />
-          </div>
+        <div class="field">
+          <label class="field-label">Store Landline</label>
+          <input type="text" name="storeLandline" [(ngModel)]="formData.StoreLandline" placeholder="Store Landline" [disabled]="saving" />
         </div>
       </div>
 
       <div class="actions-row">
-        <button class="primary-btn" [disabled]="saving" (click)="save()">
+        <button type="submit" class="primary-btn" [disabled]="saving">
           {{ saving ? 'Saving...' : 'Save' }}
         </button>
       </div>
-    </ng-container>
-  </div>
+    </form>
+  </ng-container>
 </div>

@@ -73,8 +73,7 @@ export class IndentEditDHSPOComponent {
   'FinalQty',
   'FinalQtyI',
   'add',
-  'delete',
-  'Action'
+  'delete'
 ];
  constructor(
     private spinner: NgxSpinnerService,
@@ -267,11 +266,34 @@ GetLinkedItems() {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
-  GetitemFulldetail(id:any){
-    
+  showSpecification(row: any) {
+    this.toastr.info(row?.ItemDesc || 'No custom specification details available', row?.ItemName || 'Specification');
   }
-  onDeleteRow(valu:any){
+  // Legacy gv_RowDeleting: only rows without a final qty (or status 'I') can be removed.
+  canDeleteRow(row: any): boolean {
+    return !Number(row?.FinalQty) || row?.Status === 'I';
+  }
 
+  onDeleteRow(row: any) {
+    if (!this.canDeleteRow(row)) return;
+    if (!confirm(`Remove ${row.ItemName || 'this item'} from the indent?`)) return;
+    this.spinner.show();
+    this.api
+      .post('POCell/DeleteIndentConsolidationItem', {
+        IndentConsolidationId: Number(this.IndentCId),
+        ItemId: row.ItemId,
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.spinner.hide();
+          this.toastr.success(res?.message || 'Item removed from indent.');
+          this.GetLinkedItems();
+        },
+        error: (err: any) => {
+          this.spinner.hide();
+          this.toastr.error(err?.error?.message || 'Delete not allowed, references found');
+        },
+      });
   }
 
   onAddRow(value: any) {

@@ -11,8 +11,30 @@ const EXTRA_ROUTE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/change-password': 'Change Password',
 
+  // Plan a Tender row actions (legacy page headings)
+  '/TenderStatusUpdate': 'Tender Status Update',
+  '/AddRTenderItems': 'Add/Remove Items from Tender',
+  '/AddExcel': 'Add Items In Tender',
+  '/CovAaddRemuvie': 'Add Bidder (Cover A Participants)',
+  '/CovAItemsEntry': 'Tender Participation Details',
+  '/AddLeavy': 'Add Leavy / Penalty',
+  '/AddTenderCon': 'Add Conversation With HOD (DHS/DME/Ayush)',
+  '/TenderStatusRemark': 'Tender Status',
+  '/TenderCoverAObClaimAfterB': 'Finalization of Cover B',
+  '/TenderCoverAitems': 'Cover A: Bid Items Entry',
+  '/CoverAitemsReports': 'List of Items Participated',
+  '/TenderDetailsPriceEntryGEM': 'Price Bid Entry',
+  '/TenderDetailsPriceEntry': 'Price Bid Entry',
+  '/IndentRCPOTenderStatus': 'Indent/RC/PO Tender Status',
+  '/TenderItemsPriceAR': 'Price Accept / Reject',
+
   // DME / Orders
   '/orders/po-supply': 'Purchase Orders Desk',
+  '/orders/supplier-dispatch-pending-ho': 'Supplier Dispatch Pending',
+  '/orders/supplier-dispatch-pending-cons-ho': 'Supplier Dispatch — Consignees',
+  '/orders/supplier-dispatch-pending-insta-ho': 'Supplier Dispatch — Installation',
+  '/orders/incomplete-dispatch': 'Incomplete Supplier Dispatch',
+  '/orders/incomplete-receipt-installation': 'Incomplete Receipt / Installation',
   '/orders/purchase-order-dashboard': 'Purchase Orders Desk',
   '/orders/purchase-order-receipts': 'Purchase Order Receipts Desk',
   '/orders/po-receipt-entry': 'Receipt / Installation Entry',
@@ -95,6 +117,14 @@ export function resolvePageTitle(path: string, menuItems: MenuTitleItem[] = []):
   const raw = path.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
   const withSlash = raw.startsWith('/') ? raw : `/${raw}`;
   const withoutSlash = raw.replace(/^\//, '');
+
+  // Legacy TenderCoverA.aspx heading depends on the role: 22 / 12 = Equipment Cell (technical), others = Finance
+  if (withSlash === '/TenderCoverA') {
+    const roleId = sessionStorage.getItem('roleId') || '';
+    return roleId === '22' || roleId === '12'
+      ? 'Equipment Cell: Cover A Evaluation/Clarification'
+      : 'CGMSC Finance : Cover A Evaluation/Clarification';
+  }
 
   if (EXTRA_ROUTE_TITLES[withSlash]) {
     return EXTRA_ROUTE_TITLES[withSlash];
