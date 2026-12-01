@@ -373,7 +373,8 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   }
 
   private loadFundHeads(): void {
-    this.http.get<unknown>(`${this.orderApi}fund-heads`).subscribe({
+    // Only the heads Finance has allotted to this DME login.
+    this.http.get<unknown>(`${this.orderApi}fund-heads?userId=${this.userId}`).subscribe({
       next: (res) => {
         this.fundHeads = mapFundHeads(res);
       },

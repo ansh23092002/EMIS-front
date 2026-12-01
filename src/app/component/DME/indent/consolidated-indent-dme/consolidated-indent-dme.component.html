@@ -224,7 +224,7 @@
             [(ngModel)]="newMainHeadId"
             (ngModelChange)="newSubHeadId = 0"
             name="newMainHeadId">
-            <option [ngValue]="0" disabled>{{ fundHeads.length ? 'Select Fund Head' : 'No heads created by Finance' }}</option>
+            <option [ngValue]="0" disabled>{{ fundHeads.length ? 'Select Fund Head' : 'No fund head allotted to your login' }}</option>
             <option *ngFor="let h of fundHeads" [ngValue]="h.MHID">{{ h.MainHead }}</option>
           </select>
         </div>

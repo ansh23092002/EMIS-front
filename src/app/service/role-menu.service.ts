@@ -481,6 +481,11 @@ const PARENT_MENU_ROUTES: { masters: string; reports: string }[] = [
   { masters: '/masters/report-specification', reports: '/reports/eel-specification' },
 ];
 
+/** Strips legacy suffixes from DB menu text, e.g. "Received Funds(Actual/Anticipatory)" → "Received Funds". */
+function cleanMenuLabel(label: string): string {
+  return (label || '').replace(/\s*\(\s*Actual\s*\/\s*Anticipatory\s*\)/gi, '').trim();
+}
+
 function routeForParentMenu(route: string, parentLabel: string): string {
   const parent = (parentLabel || '').trim().toLowerCase();
   const isReports = parent.startsWith('report');
@@ -708,14 +713,14 @@ export class RoleMenuService {
         if (!Array.isArray(rawItems)) return [];
         return rawItems
           .map((item) => {
-            const label = item.label || item.Label || '';
+            const label = cleanMenuLabel(item.label || item.Label || '');
             const rawRoute = item.route || item.Route || '';
             const rawSubmenu = item.submenu || item.Submenu || [];
 
             const submenu = Array.isArray(rawSubmenu)
               ? rawSubmenu
                   .map((sub: any) => ({
-                    label: sub.label || sub.Label || '',
+                    label: cleanMenuLabel(sub.label || sub.Label || ''),
                     route: routeForParentMenu(this.resolveRoute(sub.route || sub.Route || ''), label),
                   }))
                   .filter((sub) => sub.route !== '/home' && sub.route !== '/' && sub.route !== '/welcome')
