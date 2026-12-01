@@ -38,18 +38,25 @@
   color: #e2e8f0;
 }
 
-.datagrid {
+/*
+ * `.it-page > .datagrid` outranks the global styles.css rule
+ * (`.emis-page-content :is(.datagrid, ...)` → width: fit-content; flex: 0 1 auto),
+ * which shrank the grid — and the loading skeleton — to a small box.
+ */
+.it-page > .datagrid {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  max-height: none;
   width: 100%;
   overflow: hidden;
 }
 
+/* Loading skeleton fills the whole table area. */
 .datagrid > app-dme-page-skeleton {
-  display: block;
   flex: 1 1 auto;
+  width: 100%;
   min-height: 0;
 }
 
@@ -86,10 +93,11 @@
   max-width: 360px;
 }
 
-.table-wrap {
-  flex: 1 1 auto;
-  min-height: max(500px, calc(100vh - 220px));
-  height: 100%;
+/* Height follows the rows (no empty gap under a short list); scrolls when rows overflow. */
+.datagrid > .table-wrap {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
   width: 100%;
   overflow: auto;
   background: var(--table-cell-bg);

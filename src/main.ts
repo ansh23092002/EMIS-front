@@ -1,4 +1,5 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { NavigationError, Router } from '@angular/router';
 import { AppModule } from './app/app.module';
 
 // Globally suppress all console output across the entire application
@@ -112,6 +113,26 @@ async function hideSplash(): Promise<void> {
   splash.remove();
 }
 
+// A tab opened before a deploy still runs the old build; its lazy pages (chunk-XXXX.js) are gone from
+// the server. Reload once into the target URL so the new build loads (helper defined in index.html).
+const CHUNK_LOAD_ERROR =
+  /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|MIME type/i;
+
+function watchLazyChunkErrors(router: Router): void {
+  router.events.subscribe((event) => {
+    if (!(event instanceof NavigationError)) return;
+    const message = String((event.error as { message?: string } | undefined)?.message ?? event.error ?? '');
+    if (!CHUNK_LOAD_ERROR.test(message)) return;
+    const reload = (window as unknown as { __emsaReloadForNewBuild?: (url?: string) => boolean }).__emsaReloadForNewBuild;
+    const target = router.serializeUrl(router.parseUrl(event.url));
+    const base = document.querySelector('base')?.getAttribute('href') ?? '/';
+    reload?.(base.replace(/\/$/, '') + target);
+  });
+}
+
 platformBrowserDynamic().bootstrapModule(AppModule)
-  .then(hideSplash)
+  .then((moduleRef) => {
+    watchLazyChunkErrors(moduleRef.injector.get(Router));
+    return hideSplash();
+  })
   .catch(hideSplash);

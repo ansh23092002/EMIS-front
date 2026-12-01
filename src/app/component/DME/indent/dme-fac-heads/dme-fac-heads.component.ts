@@ -1,37 +1,62 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
-import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
+import { apiErrorMessage } from '../../shared/session.util';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
 
-interface BudgetHeadRow {
-  HeadId: number;
-  HeadNo: string;
-  HeadName: string;
+export interface FundSubHead {
+  SHID: number;
+  SubHead: string;
 }
 
+export interface FundHead {
+  MHID: number;
+  MainHead: string;
+  SubHeads: FundSubHead[];
+}
+
+/** One grid row: a main head with one of its sub heads (or none). */
+interface FundHeadRow {
+  MainHead: string;
+  SubHead: string;
+}
+
+/** Maps DMEOrder/fund-heads (camelCase or PascalCase JSON). */
+export function mapFundHeads(raw: unknown): FundHead[] {
+  const arr = Array.isArray(raw) ? raw : [];
+  return arr.map((h: Record<string, unknown>) => {
+    const subs = (h['SubHeads'] ?? h['subHeads'] ?? []) as Record<string, unknown>[];
+    return {
+      MHID: Number(h['MHID'] ?? h['mhid'] ?? 0),
+      MainHead: String(h['MainHead'] ?? h['mainHead'] ?? ''),
+      SubHeads: (Array.isArray(subs) ? subs : []).map((s) => ({
+        SHID: Number(s['SHID'] ?? s['shid'] ?? 0),
+        SubHead: String(s['SubHead'] ?? s['subHead'] ?? ''),
+      })),
+    };
+  });
+}
+
+/**
+ * DME view of budget (fund) heads. Read-only: heads and sub heads are created by Finance
+ * (Main Fund Head Entry) and DME only selects them on a New Annual Indent.
+ */
 @Component({
   selector: 'app-dme-fac-heads',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule],
+  imports: [MatPaginatorModule, CommonModule],
   templateUrl: './dme-fac-heads.component.html',
   styleUrls: ['./dme-fac-heads.component.css'],
 })
-export class DmeFacHeadsComponent implements OnInit, OnDestroy {
+export class DmeFacHeadsComponent implements OnInit {
   readonly pager = new ListPager();
   private readonly apiRoot = `${environment.apiUrl}/DMEOrder/`;
 
-  rows: BudgetHeadRow[] = [];
-  headNo = '';
-  headName = '';
+  rows: FundHeadRow[] = [];
   loading = false;
-  saving = false;
-  showAddModal = false;
-  userId = 0;
 
   constructor(
     private readonly http: HttpClient,
@@ -39,25 +64,19 @@ export class DmeFacHeadsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.userId = resolveLoginUserId();
     this.load();
   }
 
-  ngOnDestroy(): void {
-    document.body.classList.remove('emis-modal-open');
-  }
-
   load(): void {
-    if (!this.userId) {
-      this.toastr.warning('Please login again — user id missing.');
-      return;
-    }
-
     this.loading = true;
-    this.http.get<BudgetHeadRow[]>(`${this.apiRoot}budget-heads?userId=${this.userId}`).subscribe({
+    this.http.get<unknown>(`${this.apiRoot}fund-heads`).subscribe({
       next: (res) => {
         this.pager.reset();
-        this.rows = this.mapRows(res);
+        this.rows = mapFundHeads(res).flatMap((h) =>
+          h.SubHeads.length
+            ? h.SubHeads.map((s) => ({ MainHead: h.MainHead, SubHead: s.SubHead }))
+            : [{ MainHead: h.MainHead, SubHead: '' }],
+        );
         this.loading = false;
       },
       error: (e) => {
@@ -65,58 +84,5 @@ export class DmeFacHeadsComponent implements OnInit, OnDestroy {
         this.toastr.error(apiErrorMessage(e, 'Could not load budget heads.'));
       },
     });
-  }
-
-  openAddModal(): void {
-    this.headNo = '';
-    this.headName = '';
-    this.showAddModal = true;
-    document.body.classList.add('emis-modal-open');
-  }
-
-  closeAddModal(): void {
-    if (this.saving) {
-      return;
-    }
-    this.showAddModal = false;
-    document.body.classList.remove('emis-modal-open');
-  }
-
-  save(): void {
-    if (!this.headNo.trim() || !this.headName.trim()) {
-      this.toastr.warning('Please enter Head No and Head Name.');
-      return;
-    }
-
-    this.saving = true;
-    this.http
-      .post(`${this.apiRoot}budget-heads`, {
-        HeadNo: this.headNo.trim(),
-        HeadName: this.headName.trim(),
-        UserId: this.userId,
-      })
-      .subscribe({
-        next: (res: { message?: string }) => {
-          this.saving = false;
-          this.headNo = '';
-          this.headName = '';
-          this.closeAddModal();
-          this.toastr.success(res?.message ?? 'Budget Head Saved Successfully.');
-          this.load();
-        },
-        error: (e) => {
-          this.saving = false;
-          this.toastr.error(apiErrorMessage(e, 'Could not save budget head.'));
-        },
-      });
-  }
-
-  private mapRows(raw: unknown): BudgetHeadRow[] {
-    const arr = Array.isArray(raw) ? raw : [];
-    return arr.map((r: Record<string, unknown>) => ({
-      HeadId: Number(r['HeadId'] ?? r['headId'] ?? 0),
-      HeadNo: String(r['HeadNo'] ?? r['headNo'] ?? ''),
-      HeadName: String(r['HeadName'] ?? r['headName'] ?? ''),
-    }));
   }
 }

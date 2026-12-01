@@ -12,16 +12,11 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
 import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-page-skeleton.component';
+import { FundHead, FundSubHead, mapFundHeads } from '../dme-fac-heads/dme-fac-heads.component';
 
 export interface FinancialYearOption {
   FinancialYearId: number;
   Year: string;
-}
-
-export interface BudgetHeadOption {
-  HeadId: number;
-  HeadNo: string;
-  HeadName: string;
 }
 
 export interface FacilityIndentRow {
@@ -77,7 +72,8 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   allRows: FacilityIndentRow[] = [];
 
   financialYears: FinancialYearOption[] = [];
-  budgetHeads: BudgetHeadOption[] = [];
+  /** Finance fund heads with their sub heads (read-only for DME). */
+  fundHeads: FundHead[] = [];
 
   selectedFinancialYearId = 0;
   searchQuery = '';
@@ -87,11 +83,17 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   // New Indent Modal
   showNewModal = false;
   newFinancialYearId = 0;
-  newBudgetId = 0;
+  newMainHeadId = 0;
+  newSubHeadId = 0;
   newIndentDateIso = '';
   newAsLetterNo = '';
   newAsDateIso = '';
   saving = false;
+
+  /** New Annual Indent may only be raised for the latest two financial years. */
+  get newIndentFinancialYears(): FinancialYearOption[] {
+    return this.financialYears.filter((y) => y.FinancialYearId > 0).slice(0, 2);
+  }
 
   constructor(
     private readonly http: HttpClient,
@@ -102,7 +104,7 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.userId = resolveLoginUserId();
     this.loadFinancialYears();
-    this.loadBudgetHeads();
+    this.loadFundHeads();
     this.show();
   }
 
@@ -163,13 +165,21 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     this.show();
   }
 
+  get selectedSubHeads(): FundSubHead[] {
+    return this.fundHeads.find((h) => h.MHID === this.newMainHeadId)?.SubHeads ?? [];
+  }
+
   hasActiveFilters(): boolean {
     return !!this.searchQuery.trim() || this.selectedFinancialYearId > 0;
   }
 
   openNewIndent(): void {
-    this.newFinancialYearId = this.selectedFinancialYearId || this.financialYears[0]?.FinancialYearId || 0;
-    this.newBudgetId = 0;
+    const allowed = this.newIndentFinancialYears;
+    this.newFinancialYearId = allowed.some((y) => y.FinancialYearId === this.selectedFinancialYearId)
+      ? this.selectedFinancialYearId
+      : allowed[0]?.FinancialYearId || 0;
+    this.newMainHeadId = 0;
+    this.newSubHeadId = 0;
     this.newIndentDateIso = this.todayIso();
     this.newAsLetterNo = '';
     this.newAsDateIso = '';
@@ -183,8 +193,12 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   }
 
   saveNewIndent(): void {
-    if (!this.newBudgetId || !this.newFinancialYearId) {
-      this.toastr.warning('Select Financial Year and Fund/Budget.');
+    if (!this.newMainHeadId || !this.newFinancialYearId) {
+      this.toastr.warning('Select Financial Year and Fund/Budget Head.');
+      return;
+    }
+    if (this.selectedSubHeads.length && !this.newSubHeadId) {
+      this.toastr.warning('Select Sub Head.');
       return;
     }
     if (!this.newIndentDateIso || !this.newAsLetterNo.trim() || !this.newAsDateIso) {
@@ -196,7 +210,8 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     this.http
       .post(`${this.orderApi}facility-indents`, {
         UserId: this.userId,
-        BudgetId: this.newBudgetId,
+        MHID: this.newMainHeadId,
+        SHID: this.selectedSubHeads.length ? this.newSubHeadId : 0,
         FinancialYearId: this.newFinancialYearId,
         IndentDate: this.fromIsoDate(this.newIndentDateIso),
         AsLetterNo: this.newAsLetterNo.trim(),
@@ -357,19 +372,14 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadBudgetHeads(): void {
-    if (!this.userId) return;
-    this.http.get<unknown[]>(`${this.orderApi}budget-heads?userId=${this.userId}`).subscribe({
+  private loadFundHeads(): void {
+    // Only the heads Finance has allotted to this DME login.
+    this.http.get<unknown>(`${this.orderApi}fund-heads?userId=${this.userId}`).subscribe({
       next: (res) => {
-        const arr = Array.isArray(res) ? res : [];
-        this.budgetHeads = arr.map((item: any) => ({
-          HeadId: Number(item.headId ?? item.HeadId ?? 0),
-          HeadNo: String(item.headNo ?? item.HeadNo ?? ''),
-          HeadName: String(item.headName ?? item.HeadName ?? ''),
-        }));
+        this.fundHeads = mapFundHeads(res);
       },
       error: () => {
-        this.budgetHeads = [];
+        this.fundHeads = [];
       },
     });
   }

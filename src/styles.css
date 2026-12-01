@@ -470,6 +470,18 @@ canvas {
   width: 100%;
 }
 
+/* Empty table (no-data row, no rows, or only a message): fill the page width instead of shrinking to the headers */
+.page-outlet-wrapper
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ):is(:has(.mat-mdc-no-data-row), :has(table):not(:has(tbody tr)), :not(:has(table))),
+.emis-page-content
+  :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
+    :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) *
+  ):is(:has(.mat-mdc-no-data-row), :has(table):not(:has(tbody tr)), :not(:has(table))) {
+  width: 100%;
+}
+
 .page-outlet-wrapper :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table,
 .emis-page-content :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container) table {
   width: auto !important;

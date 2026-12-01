@@ -434,7 +434,8 @@ const ROUTE_MAP: Record<string, string> = {
   '/indent/consolidatedindent.aspx': '/indents/annual-indent',
   '/indent/consolidatedindentdhsfac.aspx': '/indents/annual-indent',
   '/indent/consolidatedindentdhs_po.aspx': '/ConsolidatedIndentDHSPO',
-  '/indent/consolidatedindentdme_app.aspx': '/indents/annual-indent',
+  // Director (DME HO) view of indents from DME institutes — not the MC's own Annual Indent page.
+  '/indent/consolidatedindentdme_app.aspx': '/indents/from-facilities',
   '/indent/dhsfacaddindent.aspx': '/indents/annual-indent-items',
   '/indent/dhsindent_addbulkconsigneepo.aspx': '/DHSindentAddBulkConsigneePO',
   '/indent/dmefacapprove.aspx': '/indents/annual-indent',
@@ -471,6 +472,33 @@ const ROUTE_MAP: Record<string, string> = {
   '/order/po_supply.aspx': '/orders/po-supply',
   '/reports/popaidreport_pocell.aspx': '/reports/po-wise-payment',
 };
+
+/**
+ * Pages that exist under both Masters and Reports. The DB menu can store the same legacy link
+ * under both parents, so pick the Angular route by the parent menu instead of by the link alone.
+ */
+const PARENT_MENU_ROUTES: { masters: string; reports: string }[] = [
+  // Masters → upload; Reports → view/download only (route data readOnly).
+  { masters: '/masters/report-specification', reports: '/reports/eel-specification' },
+];
+
+/** Strips legacy suffixes from DB menu text, e.g. "Received Funds(Actual/Anticipatory)" → "Received Funds". */
+function cleanMenuLabel(label: string): string {
+  return (label || '').replace(/\s*\(\s*Actual\s*\/\s*Anticipatory\s*\)/gi, '').trim();
+}
+
+function routeForParentMenu(route: string, parentLabel: string): string {
+  const parent = (parentLabel || '').trim().toLowerCase();
+  const isReports = parent.startsWith('report');
+  const isMasters = parent.startsWith('master');
+  if (!isReports && !isMasters) return route;
+  const path = route.split(/[?#]/)[0].toLowerCase();
+  const pair = PARENT_MENU_ROUTES.find(
+    (p) => p.masters.toLowerCase() === path || p.reports.toLowerCase() === path,
+  );
+  if (!pair) return route;
+  return isReports ? pair.reports : pair.masters;
+}
 
 function mapLegacyRoute(route: string): string {
   // debugger
@@ -686,15 +714,15 @@ export class RoleMenuService {
         if (!Array.isArray(rawItems)) return [];
         return rawItems
           .map((item) => {
-            const label = item.label || item.Label || '';
+            const label = cleanMenuLabel(item.label || item.Label || '');
             const rawRoute = item.route || item.Route || '';
             const rawSubmenu = item.submenu || item.Submenu || [];
 
             const submenu = Array.isArray(rawSubmenu)
               ? rawSubmenu
                   .map((sub: any) => ({
-                    label: sub.label || sub.Label || '',
-                    route: this.resolveRoute(sub.route || sub.Route || ''),
+                    label: cleanMenuLabel(sub.label || sub.Label || ''),
+                    route: routeForParentMenu(this.resolveRoute(sub.route || sub.Route || ''), label),
                   }))
                   .filter((sub) => sub.route !== '/home' && sub.route !== '/' && sub.route !== '/welcome')
                   // Several legacy links can map to one Angular page (e.g. PO-Cell "Extension Entry" and

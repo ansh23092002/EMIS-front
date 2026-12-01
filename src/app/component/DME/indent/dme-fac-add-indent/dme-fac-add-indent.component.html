@@ -57,16 +57,48 @@
     <div class="detail-form-card add-panel" *ngIf="!header.IsCompleted">
       <h3 class="section-title">Add Indent Item (EEL)</h3>
       <div class="equip-toolbar">
-        <input
-          type="text"
-          class="search-input"
-          [(ngModel)]="equipmentFilter"
-          name="equipmentFilter"
-          placeholder="Search equipment…" />
-        <select [(ngModel)]="selectedItemId" name="selectedItemId" (ngModelChange)="onEquipmentChange()">
-          <option [ngValue]="0">{{ equipmentLoading ? 'Loading…' : 'Select Equipment' }}</option>
-          <option *ngFor="let eq of filteredEquipment" [ngValue]="eq.ItemId">{{ eq.ItemNameDisplay }}</option>
-        </select>
+        <!-- Searchable select: click to open the list, or type a code/name to filter it. -->
+        <div class="equip-search" [class.has-value]="!!selectedItemId">
+          <input
+            #equipInput
+            type="text"
+            class="search-input equip-select"
+            [(ngModel)]="equipmentFilter"
+            (ngModelChange)="onEquipmentTyping()"
+            (focus)="equipInput.select()"
+            (click)="equipTrigger.openPanel()"
+            name="equipmentFilter"
+            [matAutocomplete]="equipAuto"
+            #equipTrigger="matAutocompleteTrigger"
+            [placeholder]="equipmentLoading ? 'Loading equipment…' : 'Select Equipment (type to search)'"
+            [disabled]="equipmentLoading"
+            autocomplete="off"
+            role="combobox"
+            aria-label="Select equipment" />
+          <button
+            *ngIf="equipmentFilter"
+            type="button"
+            class="equip-clear"
+            (click)="clearEquipment(); equipInput.focus()"
+            aria-label="Clear equipment">&times;</button>
+          <button
+            type="button"
+            class="equip-caret"
+            tabindex="-1"
+            [disabled]="equipmentLoading"
+            (click)="toggleEquipmentList($event, equipTrigger, equipInput)"
+            aria-label="Show equipment list">&#9662;</button>
+        </div>
+        <mat-autocomplete #equipAuto="matAutocomplete" class="equip-autocomplete">
+          <mat-option
+            *ngFor="let eq of equipmentSuggestions"
+            [value]="eq.ItemNameDisplay"
+            [class.equip-opt-selected]="eq.ItemId === selectedItemId">
+            <span class="equip-opt-code">{{ eq.ItemCode }}</span>
+            <span class="equip-opt-name">{{ eq.ItemName || eq.ItemNameDisplay }}</span>
+          </mat-option>
+          <mat-option *ngIf="!equipmentSuggestions.length" disabled>No equipment found</mat-option>
+        </mat-autocomplete>
         <button type="button" class="show-btn" (click)="showDepartments()" [disabled]="deptLoading || !selectedItemId">
           {{ deptLoading ? 'Loading…' : 'Show Items' }}
         </button>
@@ -93,7 +125,7 @@
               <td class="text-center">{{ row.CurrentStock }}</td>
               <td class="text-center">{{ row.Pipeline }}</td>
               <td class="text-center">
-                <input type="number" min="0" step="0.01" [(ngModel)]="row.rate" [name]="'rate' + row.LocationId" />
+                <input type="number" min="0" step="0.01" [(ngModel)]="row.rate" [name]="'rate' + row.LocationId" placeholder="Optional" />
               </td>
               <td class="text-center">
                 <input type="number" min="1" step="1" [(ngModel)]="row.qty" [name]="'qty' + row.LocationId" />

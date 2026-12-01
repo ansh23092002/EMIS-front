@@ -2,6 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- "/" for ng serve; production build sets /EMSA/ via angular.json baseHref -->
+  <base href="/">
+  <script>
+    // After a new deploy, a page loaded from an old copy asks for bundle files that no longer exist
+    // (main-XXXX.js, styles-XXXX.css, chunk-XXXX.js). Reload once to fetch the new index.html instead of
+    // showing a blank page. Guarded so a broken deploy cannot reload in a loop.
+    (function () {
+      var BUNDLE = /\/(main|polyfills|scripts|styles|chunk)-[A-Z0-9]{8}\.(js|css)(\?|$)/;
+      window.__emsaReloadForNewBuild = function (url) {
+        try {
+          var last = Number(sessionStorage.getItem('emsaBuildReloadAt') || 0);
+          if (Date.now() - last < 15000) return false;
+          sessionStorage.setItem('emsaBuildReloadAt', String(Date.now()));
+        } catch (e) { /* storage blocked: still reload once for this page */ }
+        if (url) location.assign(url); else location.reload();
+        return true;
+      };
+      window.addEventListener('error', function (e) {
+        var el = e.target;
+        if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+        var src = el.src || el.href || '';
+        if (src.indexOf(location.origin) === 0 && BUNDLE.test(src)) window.__emsaReloadForNewBuild();
+      }, true);
+    })();
+  </script>
   <script>
     // Splash helpers. First thing in <head> so no stylesheet download can delay it.
     (function () {
@@ -9,10 +34,10 @@
       // The flag is a cookie (set in main.ts) because login/logout call localStorage.clear(), which used to replay it.
       var seen = /(?:^|;\s*)splashShown=1/.test(document.cookie);
       try { seen = seen || !!localStorage.getItem('splashShown'); } catch (e) {}
-      // only on the login entry URL (`/`, `/login`): deep links and new tabs (e.g. PO print) open straight away
+      // only on the login entry URL (`/EMSA/`, `/EMSA/login`): deep links and new tabs (e.g. PO print) open straight away
       if (!/\/(login\/?)?$/i.test(location.pathname)) seen = true;
       // weak network: skip the splash entirely and open login directly.
-      // ponytail: relies on the Network Information API (Chrome/Edge/Android); Safari/Firefox don't expose it, so there the splash always plays
+      // relies on the Network Information API (Chrome/Edge/Android); Safari/Firefox don't expose it, so there the splash always plays
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       var slowNet = !!conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '') || (conn.downlink && conn.downlink < 1.5));
       if (slowNet) seen = true;
@@ -32,8 +57,6 @@
     })();
   </script>
   <title>EMSA</title>
-  <base href="/">
-   <!-- <base href="/EMSA/"> -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -41,7 +64,6 @@
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1976d2">
-  <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC5hW2eQFDDSAYfngDFdtVp4TFa47SKwjM"></script> -->
   <style>
     /* The splash is removed immediately after video playback and app startup. */
     #app-splash { position: fixed; inset: 0; z-index: 99999; pointer-events: none; font-family: 'Segoe UI', Roboto, sans-serif; }
@@ -114,5 +136,3 @@
   <noscript>Please enable JavaScript to continue using this application.</noscript>
 </body>
 </html>
-
-  <!-- <base href="./"> -->

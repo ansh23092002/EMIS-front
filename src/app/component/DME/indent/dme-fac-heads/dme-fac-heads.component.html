@@ -4,7 +4,7 @@
       <button type="button" class="show-btn" (click)="load()" [disabled]="loading">
         {{ loading ? 'Loading…' : 'Refresh' }}
       </button>
-      <button type="button" class="add-btn" (click)="openAddModal()">Add Budget Head</button>
+      <span class="finance-note">Budget heads are created by Finance. Contact Finance to add a new head.</span>
     </div>
 
     <div class="table-wrap">
@@ -17,15 +17,15 @@
         <thead>
           <tr>
             <th class="text-center">S.No</th>
-            <th>Head No</th>
-            <th>Head Name</th>
+            <th>Main Head</th>
+            <th>Sub Head</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let row of rows | slice: pager.start : pager.end; let i = index" [class.alt-row]="i % 2 === 1">
             <td class="text-center">{{ pager.start + i + 1 }}</td>
-            <td>{{ row.HeadNo || '—' }}</td>
-            <td>{{ row.HeadName || '—' }}</td>
+            <td>{{ row.MainHead || '—' }}</td>
+            <td>{{ row.SubHead || '—' }}</td>
           </tr>
           <tr *ngIf="loading">
             <td colspan="3" class="empty-row">Loading…</td>
@@ -33,7 +33,7 @@
           <tr *ngIf="!loading && !rows.length">
             <td colspan="3" class="empty-row">
               <div class="empty-state">
-                <p>No budget heads found. Click Add Budget Head to create one.</p>
+                <p>No budget heads yet. Finance has not created any active heads.</p>
               </div>
             </td>
           </tr>
@@ -41,62 +41,6 @@
       </table>
       <mat-paginator *ngIf="rows.length" [length]="rows.length" [pageIndex]="pager.index" [pageSize]="pager.size"
         [pageSizeOptions]="pager.sizes" (page)="pager.onPage($event)" showFirstLastButtons></mat-paginator>
-    </div>
-  </div>
-
-  <div class="heads-modal-backdrop" *ngIf="showAddModal" (click)="closeAddModal()">
-    <div class="heads-modal-card" (click)="$event.stopPropagation()">
-      <div class="heads-modal-head">
-        <h3 class="section-title">Add Budget Head</h3>
-        <button
-          type="button"
-          class="heads-close-btn"
-          aria-label="Close"
-          title="Close"
-          (click)="closeAddModal()"
-          [disabled]="saving">
-          &times;
-        </button>
-      </div>
-
-      <table class="heads-form-table">
-        <tbody>
-          <tr>
-            <td class="label-col">Head No</td>
-            <td class="value-col">
-              <input
-                type="text"
-                [(ngModel)]="headNo"
-                name="headNo"
-                maxlength="500"
-                placeholder="Enter head no"
-                [disabled]="saving" />
-            </td>
-          </tr>
-          <tr>
-            <td class="label-col">Head Name</td>
-            <td class="value-col">
-              <input
-                type="text"
-                [(ngModel)]="headName"
-                name="headName"
-                maxlength="500"
-                placeholder="Enter head name"
-                [disabled]="saving" />
-            </td>
-          </tr>
-          <tr class="form-actions-row">
-            <td colspan="2">
-              <button type="button" class="show-btn" (click)="save()" [disabled]="saving">
-                {{ saving ? 'Saving…' : 'Save' }}
-              </button>
-              <button type="button" class="ghost-btn" (click)="closeAddModal()" [disabled]="saving">
-                Cancel
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
 </div>

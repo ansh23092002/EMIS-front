@@ -1013,6 +1013,8 @@ const routes: Routes = [
     path: 'reports/eel-specification',
     loadComponent: () => import('./component/DME/masters/report-specification/report-specification.component').then(m => m.ReportSpecificationComponent),
     canActivate: [RouteGuardService],
+    // Reports menu: view/download only. Upload stays on /masters/report-specification.
+    data: { readOnly: true },
   },
   {
     path: 'reports/po-summary',

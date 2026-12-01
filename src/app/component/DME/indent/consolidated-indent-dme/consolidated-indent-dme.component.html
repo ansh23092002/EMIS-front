@@ -47,7 +47,7 @@
     <app-dme-page-skeleton
       *ngIf="loading"
       type="table"
-      [rows]="6"
+      [rows]="12"
       [cols]="11"
     />
 
@@ -211,21 +211,33 @@
             [(ngModel)]="newFinancialYearId"
             name="newFinancialYearId">
             <option [ngValue]="0" disabled>Select Financial Year</option>
-            <option *ngFor="let y of financialYears" [ngValue]="y.FinancialYearId">{{ y.Year }}</option>
+            <option *ngFor="let y of newIndentFinancialYears" [ngValue]="y.FinancialYearId">{{ y.Year }}</option>
           </select>
         </div>
 
+        <!-- Heads come from Finance (Main Fund Head Entry); DME cannot create them. -->
         <div class="field-row">
-          <label for="modalBudget" class="field-label">Fund / Budget Head <span class="req">*</span></label>
+          <label for="modalMainHead" class="field-label">Fund / Budget Head <span class="req">*</span></label>
           <select
-            id="modalBudget"
+            id="modalMainHead"
             class="field-input"
-            [(ngModel)]="newBudgetId"
-            name="newBudgetId">
-            <option [ngValue]="0" disabled>Select Budget Head</option>
-            <option *ngFor="let b of budgetHeads" [ngValue]="b.HeadId">
-              {{ b.HeadNo }} - {{ b.HeadName }}
-            </option>
+            [(ngModel)]="newMainHeadId"
+            (ngModelChange)="newSubHeadId = 0"
+            name="newMainHeadId">
+            <option [ngValue]="0" disabled>{{ fundHeads.length ? 'Select Fund Head' : 'No fund head allotted to your login' }}</option>
+            <option *ngFor="let h of fundHeads" [ngValue]="h.MHID">{{ h.MainHead }}</option>
+          </select>
+        </div>
+
+        <div class="field-row" *ngIf="selectedSubHeads.length">
+          <label for="modalSubHead" class="field-label">Sub Head <span class="req">*</span></label>
+          <select
+            id="modalSubHead"
+            class="field-input"
+            [(ngModel)]="newSubHeadId"
+            name="newSubHeadId">
+            <option [ngValue]="0" disabled>Select Sub Head</option>
+            <option *ngFor="let s of selectedSubHeads" [ngValue]="s.SHID">{{ s.SubHead }}</option>
           </select>
         </div>
 

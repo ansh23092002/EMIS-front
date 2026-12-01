@@ -315,3 +315,12 @@
   text-align: center;
   padding-top: 16px !important;
 }
+
+.finance-note {
+  font-size: 12px;
+  color: #64748b;
+}
+
+:host-context(html[data-theme='dark']) .finance-note {
+  color: #94a3b8;
+}
