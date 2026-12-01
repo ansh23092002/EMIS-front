@@ -56,6 +56,7 @@ import { firstValueFrom } from 'rxjs';
 })
 export class MainFundHeadEnComponent {
 @ViewChild('closeModalBtn') closeModalBtn!: ElementRef;
+@ViewChild('closeMainModalBtn') closeMainModalBtn!: ElementRef;
   // Selection dropdown matrices caches arrays
   directorateList: any[] = [];
   instituteList: any[] = [];
@@ -126,7 +127,7 @@ toggleRow(element: any) {
     this.api.get(`GMFI/GetSubHeadById/${element.MHID}`).subscribe({ 
       next: (res: any) => {
        
-        element.subHeads = Array.isArray(res) ? res : [res]; 
+        element.subHeads = (Array.isArray(res) ? res : [res]).sort((a: any, b: any) => Number(a.SHID) - Number(b.SHID));
         element.isLoadingSubHeads = false;
       },
       error: (err: any) => {
@@ -149,6 +150,7 @@ onSaveMainHead(form: any) {
           this.toastr.success('Main Head Updated Successfully');
           console.log(res);
           this.resetForm(form); // Form reset aur MHID clear karne ke liye
+          this.closeMainModalBtn?.nativeElement.click();
           this.loadReceiptRecordsGrid(0); // Grid reload
         },
         error: (err) => {
@@ -163,6 +165,7 @@ onSaveMainHead(form: any) {
           this.toastr.success('Main Head Saved Successfully');
           console.log(res);
           this.resetForm(form);
+          this.closeMainModalBtn?.nativeElement.click();
           this.loadReceiptRecordsGrid(0); // Grid reload
         },
         
@@ -371,8 +374,9 @@ onEnglishChange(text: string) {
   loadReceiptRecordsGrid(id:any) {
     this.api.get(`GMFI/GetMainHeadById/${id}`).subscribe({
       next: (res: any) => {
-    
-        this.dataSource.data = Array.isArray(res) ? res : (res ? [res] : []);
+        const rows = Array.isArray(res) ? res : (res ? [res] : []);
+        // Show heads in order 1, 2, 3… (oldest first)
+        this.dataSource.data = [...rows].sort((a: any, b: any) => Number(a.MHID) - Number(b.MHID));
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
       },
@@ -416,6 +420,10 @@ onEnglishChange(text: string) {
             MainHead_Hindi: res.MainHead_Hindi,
             IsActive: res.IsActive
           };
+          const modalElement = document.getElementById('mainHeadModal');
+          if (modalElement) {
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+          }
         }
       },
       error: (err) => {

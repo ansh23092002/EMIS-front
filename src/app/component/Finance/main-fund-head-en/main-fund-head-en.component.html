@@ -7,98 +7,76 @@
         <!-- <p class="text-muted mb-0 fs-6">Manage ledger statements, allocate fund categories, and archive authorization document directories.</p> -->
     </div>
 
-    <div
-        class="card shadow-sm border-0 rounded-4 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
-        <div class="card-body p-4 bg-white">
-            <form #mainHeadForm="ngForm" (ngSubmit)="onSaveMainHead(mainHeadForm)" novalidate>
-                <div class="row border p-4 rounded-3 shadow-sm bg-white m-1">
-
-                    <!-- Header / Title (Dynamic) -->
-                    <div class="col-12 mb-4 border-bottom pb-2 d-flex justify-content-between align-items-center">
-                        <h5 class="text-primary fw-bold mb-0">
-                            <i class="bi" [ngClass]="formModel.MHID ? 'bi-pencil-square' : 'bi-file-earmark-plus'"></i>
-                            {{ formModel.MHID ? 'Update Main Head' : 'Add New Main Head' }}
-                        </h5>
-
-                        <button type="button" class="btn btn-sm fw-bold px-3 rounded-pill shadow-sm add-btn"
-                            data-bs-toggle="modal" data-bs-target="#subHeadModal">
-                            <i class="bi bi-plus-circle me-1"></i> Add SubHead
-                        </button>
-                    </div>
-
-                    <div class="col-12 col-md-8 mx-auto">
-                        <!-- 1. Main Head (English) Input -->
-                        <div class="row mb-4 align-items-start">
-                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">
-                                Main Head (English) <span class="text-danger">*</span>:
-                            </label>
-                            <div class="col-sm-8">
-                                <input type="text" class="form-control shadow-sm border-primary"
-                                    placeholder="Enter Main Head in English" [(ngModel)]="formModel.MainHead_Eng"
-                                    name="MainHead_Eng" #mainHeadEng="ngModel" required
-                                    (ngModelChange)="onEnglishChange($event)"
-                                    [ngClass]="{'is-invalid': mainHeadEng.invalid && (mainHeadEng.dirty || mainHeadEng.touched)}">
-                                <div class="invalid-feedback small fw-bold"
-                                    *ngIf="mainHeadEng.invalid && (mainHeadEng.dirty || mainHeadEng.touched)">
-                                    Main Head (English) is required.
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 2. Main Head (Hindi) Input -->
-                        <div class="row mb-4 align-items-start">
-                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">
-                                Main Head (Hindi) :
-                            </label>
-                            <div class="col-sm-8">
-                                <input type="text" class="form-control shadow-sm" placeholder="Enter Main Head in Hindi"
-                                    [(ngModel)]="formModel.MainHead_Hindi" name="MainHead_Hindi"
-                                    #mainHeadHindi="ngModel" autocomplete="off">
-                            </div>
-                        </div>
-
-                        <!-- 3. IsActive Radio Buttons -->
-                        <div class="row mb-4 align-items-center">
-                            <label class="col-sm-4 col-form-label text-muted fw-semibold small">Status <span
-                                    class="text-danger">*</span>:</label>
-                            <div class="col-sm-8 d-flex gap-4">
-                                <div class="form-check">
-                                    <input class="form-check-input border-secondary cursor-pointer" type="radio"
-                                        value="Active" id="statusActive" [(ngModel)]="formModel.IsActive"
-                                        name="IsActive" required>
-                                    <label class="form-check-label fw-bold small text-success cursor-pointer"
-                                        for="statusActive">Active</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input border-secondary cursor-pointer" type="radio"
-                                        value="Inactive" id="statusInactive" [(ngModel)]="formModel.IsActive"
-                                        name="IsActive" required>
-                                    <label class="form-check-label fw-bold small text-danger cursor-pointer"
-                                        for="statusInactive">Inactive</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Buttons (Dynamic Save / Update & Reset) -->
-                    <div class="col-12 mt-3 border-top pt-4 d-flex justify-content-center gap-3">
-                        <button type="submit"
-                            class="btn px-5 py-2 rounded-pill shadow-sm fw-bold d-inline-flex align-items-center"
-                            [ngClass]="formModel.MHID ? 'btn-success' : 'btn-primary'"
-                            [disabled]="mainHeadForm.invalid">
-                            <i class="bi me-1.5" [ngClass]="formModel.MHID ? 'bi-check2-circle' : 'bi-save'"></i>
-                            {{ formModel.MHID ? 'Update Main Head' : 'Save Main Head' }}
-                        </button>
-                        <button type="button"
-                            class="btn btn-secondary px-4 py-2 rounded-pill shadow-sm fw-medium d-inline-flex align-items-center"
-                            (click)="resetForm(mainHeadForm)">
-                            <i class="bi bi-arrow-counterclockwise me-1.5"></i> Reset Form
-                        </button>
-                    </div>
-
+    <!-- ========================================== -->
+    <!-- MAIN HEAD MODAL POPUP (Add / Update)       -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="mainHeadModal" tabindex="-1" aria-labelledby="mainHeadModalLabel" aria-hidden="true"
+        data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-light border-bottom-0 rounded-top-4">
+                    <h5 class="modal-title fw-bold text-primary" id="mainHeadModalLabel">
+                        <i class="bi" [ngClass]="formModel.MHID ? 'bi-pencil-square' : 'bi-file-earmark-plus'"></i>
+                        {{ formModel.MHID ? 'Update Main Head' : 'Add New Main Head' }}
+                    </h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"
+                        #closeMainModalBtn (click)="resetForm(mainHeadForm)"></button>
                 </div>
-            </form>
 
+                <div class="modal-body p-4">
+                    <form #mainHeadForm="ngForm" (ngSubmit)="onSaveMainHead(mainHeadForm)" novalidate>
+                        <!-- 1. Main Head (English) -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">Main Head (English) <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" class="form-control shadow-sm"
+                                placeholder="Enter Main Head in English" [(ngModel)]="formModel.MainHead_Eng"
+                                name="MainHead_Eng" #mainHeadEng="ngModel" required
+                                (ngModelChange)="onEnglishChange($event)"
+                                [ngClass]="{'is-invalid': mainHeadEng.invalid && (mainHeadEng.dirty || mainHeadEng.touched)}">
+                            <div class="invalid-feedback small fw-bold"
+                                *ngIf="mainHeadEng.invalid && (mainHeadEng.dirty || mainHeadEng.touched)">
+                                Main Head (English) is required.
+                            </div>
+                        </div>
+
+                        <!-- 2. Main Head (Hindi) -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">Main Head (Hindi)</label>
+                            <input type="text" class="form-control shadow-sm" placeholder="Enter Main Head in Hindi"
+                                [(ngModel)]="formModel.MainHead_Hindi" name="MainHead_Hindi" autocomplete="off">
+                        </div>
+
+                        <!-- 3. Status -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted fw-semibold small d-block">Status <span
+                                    class="text-danger">*</span></label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input border-secondary" type="radio" value="Active"
+                                    id="statusActive" [(ngModel)]="formModel.IsActive" name="IsActive" required>
+                                <label class="form-check-label fw-bold small text-success" for="statusActive">Active</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input border-secondary" type="radio" value="Inactive"
+                                    id="statusInactive" [(ngModel)]="formModel.IsActive" name="IsActive" required>
+                                <label class="form-check-label fw-bold small text-danger" for="statusInactive">Inactive</label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                            <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold"
+                                data-bs-dismiss="modal" (click)="resetForm(mainHeadForm)">Cancel</button>
+                            <button type="submit"
+                                class="btn rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center"
+                                [ngClass]="formModel.MHID ? 'btn-success' : 'btn-primary'"
+                                [disabled]="mainHeadForm.invalid">
+                                <i class="bi me-1.5" [ngClass]="formModel.MHID ? 'bi-check2-circle' : 'bi-save'"></i>
+                                {{ formModel.MHID ? 'Update Main Head' : 'Save Main Head' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -220,11 +198,21 @@
             <h6 class="mb-0 fw-bold text-dark d-flex align-items-center fs-6">
                 <i class="bi bi-layers-half text-success me-2 fs-5"></i>Main Head and Sub Head Reports
             </h6>
-            <div class="input-group input-group-sm" style="max-width: 250px;">
-                <span class="input-group-text bg-light border-end-0 text-muted shadow-none"><i
-                        class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-start-0 shadow-none bg-light"
-                    placeholder="Search entries metrics..." (keyup)="applyTextFilter($event)">
+            <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+                <div class="input-group input-group-sm" style="max-width: 250px;">
+                    <span class="input-group-text bg-light border-end-0 text-muted shadow-none"><i
+                            class="bi bi-search"></i></span>
+                    <input type="text" class="form-control border-start-0 shadow-none bg-light"
+                        placeholder="Search entries metrics..." (keyup)="applyTextFilter($event)">
+                </div>
+                <button type="button" class="btn btn-sm fw-bold px-3 rounded-pill shadow-sm add-btn"
+                    data-bs-toggle="modal" data-bs-target="#mainHeadModal">
+                    <i class="bi bi-plus-circle me-1"></i> Add Main Head
+                </button>
+                <button type="button" class="btn btn-sm fw-bold px-3 rounded-pill shadow-sm add-btn"
+                    data-bs-toggle="modal" data-bs-target="#subHeadModal">
+                    <i class="bi bi-plus-circle me-1"></i> Add Sub Head
+                </button>
             </div>
         </div>
 
