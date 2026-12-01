@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <base href="/EMSA/">
+  <!-- "/" for ng serve; production build sets /EMSA/ via angular.json baseHref -->
+  <base href="/">
   <script>
     // After a new deploy, a page loaded from an old copy asks for bundle files that no longer exist
     // (main-XXXX.js, styles-XXXX.css, chunk-XXXX.js). Reload once to fetch the new index.html instead of
