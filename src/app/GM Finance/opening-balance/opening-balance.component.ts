@@ -29,7 +29,7 @@ import Swal from 'sweetalert2';
     MatOptionModule, MatTableExporterModule,
   ],
   templateUrl: './opening-balance.component.html',
-  styleUrls: ['../../component/Suppliers/supplier-po-pages.shared.css', './opening-balance.component.css'],
+  styleUrl: './opening-balance.component.css',
 })
 export class OpeningBalanceComponent implements OnInit {
 

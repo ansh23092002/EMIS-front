@@ -256,6 +256,7 @@ constructor(
       this.dataSource.data = res || [];
       this.dataSource.paginator = this.paginator;
       this.dataSource.sort = this.sort;
+      console .log('Grid data loaded successfully:', this.dataSource.data);
       },
            
         
