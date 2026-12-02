@@ -29,7 +29,7 @@ import Swal from 'sweetalert2';
     MatOptionModule, MatTableExporterModule,
   ],
   templateUrl: './opening-balance.component.html',
-  styleUrls: ['../../component/Suppliers/supplier-po-pages.shared.css', './opening-balance.component.css'],
+  styleUrl: './opening-balance.component.css',
 })
 export class OpeningBalanceComponent implements OnInit, OnDestroy {
 
@@ -42,7 +42,7 @@ export class OpeningBalanceComponent implements OnInit, OnDestroy {
   Mainfundhead: any[] = [];
   subheadfund: any[] = [];
   
-  displayedColumns: string[] = ['sno', 'UserName', 'FacName', 'BudgetName', 'RecDate', 'Amount', 'Remarks', 'RecType', 'ActualAmountReceived','download'];//, 'actions'
+  displayedColumns: string[] = ['sno', 'UserName', 'FacName', 'BudgetName', 'RecDate', 'Amount', 'Remarks', 'RecType', 'ActualAmountReceived','download'];//, , 'Action''actions'
   dataSource = new MatTableDataSource<any>([]);
   @ViewChild('paginator') paginator!: MatPaginator;
   @ViewChild('sort') sort!: MatSort;
@@ -83,6 +83,11 @@ minAllowedDate: string = '2026-04-01'; // Minimum Fixed Date
 maxAllowedDate: string = '';
   // isDateInputLocked: boolean = false;
 
+
+isEditMode: boolean = false;
+editBgid: number | null = null;
+existingFilePath: string = '';
+
   constructor(
     private spinner: NgxSpinnerService, private api: ApiService, public toastr: ToastrService,
     private fb: FormBuilder, private cdr: ChangeDetectorRef, private router: Router, private route: ActivatedRoute
@@ -97,7 +102,7 @@ const today = new Date();
 
     this.loadDirectoratesDropdown();
     this.loadBankAccountsDropdown();
-    this.loadReceiptRecordsGrid(0);
+    this.loadReceiptRecordsGrid(0,0);
     this.loadMainfund(0);
     this.onFundTypeChange(); // Page load par default condition
   }
@@ -155,9 +160,9 @@ const today = new Date();
         error: (err) => console.error(err)
       });
     } else {
-      this.loadMappedFundsDropdown(this.formModel.directorateId, 0);
+      // this.loadMappedFundsDropdown(this.formModel.directorateId, 0);
     }
-    this.loadReceiptRecordsGrid(this.formModel.directorateId);
+    // this.loadReceiptRecordsGrid(this.formModel.directorateId,0);
   }
 
   onInstituteSelectedChange() {
@@ -270,18 +275,31 @@ onBankAccountSelectedChange() {
     }
   }
 
+// https://localhost:7036/api/GMFI/GetFundReceiptsGridSummary/5/2
+loadReceiptRecordsGrid(dirId: number, id: number) {
+  // debugger;
 
-
-  loadReceiptRecordsGrid(dirId: number) {
-    this.api.get(`GMFI/GetFundReceiptsGridSummary/${dirId}`).subscribe({
-      next: (res:any) => {
-        this.dataSource.data = res || [];
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
-      },
-      error: (err) => console.error(err)
-    });
-  }
+  this.api.get(`GMFI/GetFundReceiptsGridSummary/${dirId}/${id}`).subscribe({
+    next: (res: any) => {
+      this.dataSource.data = res || [];
+      this.dataSource.paginator = this.paginator;
+      this.dataSource.sort = this.sort;
+    },
+    error: (err) => console.error(err)
+  });
+}
+  // loadReceiptRecordsGrid(dirId: number) {
+  //   debugger;
+   
+  //   this.api.get(`GMFI/GetFundReceiptsGridSummary/${dirId}`).subscribe({
+  //     next: (res:any) => {
+  //       this.dataSource.data = res || [];
+  //       this.dataSource.paginator = this.paginator;
+  //       this.dataSource.sort = this.sort;
+  //     },
+  //     error: (err) => console.error(err)
+  //   });
+  // }
 
     
   
@@ -319,24 +337,116 @@ onBankAccountSelectedChange() {
     }
 
     this.spinner.show();
+// API Payload
+const payload: any = {
+  Bgid: this.isEditMode ? this.editBgid : 0,
 
+  BudgetId: this.formModel.budgetId
+    ? Number(this.formModel.budgetId) : null,
+
+  Amount: this.formModel.amount
+    ? Number(this.formModel.amount) : null,
+
+  ReceivedDate: this.formModel.receivedDate || null,
+
+  DirectorateId: this.formModel.directorateId
+    ? Number(this.formModel.directorateId) : null,
+
+  FacilityId: this.formModel.facilityId
+    ? Number(this.formModel.facilityId) : null,
+
+  BankId: this.formModel.bankId
+    ? Number(this.formModel.bankId) : null,
+
+  Remarks: this.formModel.remarks || '',
+
+  IsOp: this.formModel.fundType === 'A'
+    ? 'Y'
+    : (this.formModel.fundType === 'U' ? 'U' : 'N'),
+
+  IsProvisional: null,
+  FundType: this.formModel.fundType,
+  FileBase64: this.formModel.fileBase64 || '',
+
+  MHID: this.subHeadFormModel.MHID
+    ? Number(this.subHeadFormModel.MHID) : null,
+
+  SHID: this.subHeadFormModel.SHID
+    ? Number(this.subHeadFormModel.SHID) : null,
+
+  UTRNO: this.formModel.utrNo || ''
+};
+
+// Add या Update API
+const apiUrl = this.isEditMode
+  ? 'GMFI/UpdateOpeningBalanceRecord'
+  : 'GMFI/SaveOpeningBalanceRecord';
+
+this.api.post1(apiUrl, payload).subscribe({
+  next: (res: any) => {
+    this.spinner.hide();
+
+    Swal.fire(
+      this.isEditMode ? 'Updated!' : 'Saved!',
+      res.message || (this.isEditMode
+        ? 'Updated Successfully'
+        : 'Saved Successfully'),
+      'success'
+    );
+
+    this.isEditMode = false;
+    this.editBgid = null;
+    this.existingFilePath = '';
+
+    this.onCancelClearForm(form);
+
+    this.loadReceiptRecordsGrid(
+      this.formModel.directorateId
+        ? this.formModel.directorateId
+        : 0,
+      0
+    );
+  },
+  error: (err: any) => {
+    this.spinner.hide();
+
+    Swal.fire(
+      'Error',
+      err.error?.message || 'Failed to save the record.',
+      'error'
+    );
+  }
+});
     // API Payload
-    const payload = {
-      BudgetId: this.formModel.budgetId ? Number(this.formModel.budgetId) : null,
-      Amount: this.formModel.amount ? Number(this.formModel.amount) : null,
-      ReceivedDate: this.formModel.receivedDate || null,
-      DirectorateId: this.formModel.directorateId ? Number(this.formModel.directorateId) : null,
-      FacilityId: this.formModel.facilityId ? Number(this.formModel.facilityId) : null,
-      BankId: this.formModel.bankId ? Number(this.formModel.bankId) : null, 
-      Remarks: this.formModel.remarks || '',
-      IsOp: this.formModel.fundType === 'A' ? 'Y' : (this.formModel.fundType === 'U' ? 'U' : 'N'),
-      IsProvisional: null, 
-      FundType: this.formModel.fundType, 
-      FileBase64: this.formModel.fileBase64 || '',
-      MHID: this.subHeadFormModel.MHID ? Number(this.subHeadFormModel.MHID) : null,
-      SHID: this.subHeadFormModel.SHID ? Number(this.subHeadFormModel.SHID) : null,
-      UTRNO: this.formModel.utrNo || '' 
-    };
+    // const payload = {
+    //   BudgetId: this.formModel.budgetId ? Number(this.formModel.budgetId) : null,
+    //   Amount: this.formModel.amount ? Number(this.formModel.amount) : null,
+    //   ReceivedDate: this.formModel.receivedDate || null,
+    //   DirectorateId: this.formModel.directorateId ? Number(this.formModel.directorateId) : null,
+    //   FacilityId: this.formModel.facilityId ? Number(this.formModel.facilityId) : null,
+    //   BankId: this.formModel.bankId ? Number(this.formModel.bankId) : null, 
+    //   Remarks: this.formModel.remarks || '',
+    //   IsOp: this.formModel.fundType === 'A' ? 'Y' : (this.formModel.fundType === 'U' ? 'U' : 'N'),
+    //   IsProvisional: null, 
+    //   FundType: this.formModel.fundType, 
+    //   FileBase64: this.formModel.fileBase64 || '',
+    //   MHID: this.subHeadFormModel.MHID ? Number(this.subHeadFormModel.MHID) : null,
+    //   SHID: this.subHeadFormModel.SHID ? Number(this.subHeadFormModel.SHID) : null,
+    //   UTRNO: this.formModel.utrNo || '' 
+    // };
+
+    // this.api.post1('GMFI/SaveOpeningBalanceRecord', payload).subscribe({
+    //   next: (res: any) => {
+    //     this.spinner.hide();
+    //     Swal.fire('Saved!', res.message || 'Saved Successfully', 'success');
+    //     this.onCancelClearForm(form);
+    //     this.loadReceiptRecordsGrid(this.formModel.directorateId ? this.formModel.directorateId : 0,0);
+    //   },
+    //   error: (err: any) => {
+    //     this.spinner.hide();
+    //     Swal.fire('Error', err.error?.message || 'Failed to save the record. Please try again.', 'error');
+    //   }
+    // });
 
     this.api.post1('GMFI/SaveOpeningBalanceRecord', payload).subscribe({
       next: (res: any) => {
@@ -367,6 +477,10 @@ onBankAccountSelectedChange() {
     this.subHeadFormModel = { MHID: null, SHID: null, SubHead_Eng: '', SubHead_Hindi: '', IsActive: 'Active' };
     this.onFundTypeChange(); 
     this.isDateInputLocked = false;
+
+     this.isEditMode = false;
+  this.editBgid = null;
+  this.existingFilePath = '';
   }
 
   applyTextFilter(event: Event) {
@@ -516,6 +630,75 @@ formatDateDDMMYYYY(dateValue: string | Date | null | undefined): string {
 
   return `${day}-${month}-${year}`;
 }
+
+editRecord(row: any) {
+  debugger;
+
+  this.isEditMode = true;
+  this.editBgid = Number(row.Bgid);
+
+  // RecType के अनुसार Fund Type
+  let fundType = 'Y';
+
+  if (row.RecType === 'Opening Balance') {
+    fundType = 'A';
+  }
+  else if (row.RecType === 'Unidentified Fund') {
+    fundType = 'U';
+  }
+  else if (row.RecType === 'Received from Directorate') {
+    fundType = 'Y';
+  }
+
+  // Date DD-MM-YYYY से YYYY-MM-DD
+  let receivedDate = '';
+
+  if (row.RecDate) {
+    const parts = row.RecDate.split('-');
+    if (parts.length === 3) {
+      receivedDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+  }
+
+  this.formModel = {
+    ...this.formModel,
+    fundType: fundType,
+    budgetId: row.Budgetid || null,
+    amount: row.Amount || null,
+    receivedDate: receivedDate,
+    remarks: row.Remarks || '',
+    directorateId: row.DirectorateId || null,
+    facilityId: row.FacilityId || null,
+    bankId: row.BankId || null,
+    utrNo: row.UTRNO || '',
+    fileBase64: '',
+    isOp: fundType === 'A'
+  };
+
+  this.subHeadFormModel = {
+    MHID: row.MHID || null,     
+    SHID: null,
+    SubHead_Eng: '',
+    SubHead_Hindi: '',
+    IsActive: ''
+  };
+
+  this.existingFilePath = row.FilePath || '';
+
+  // Main Head select होने के बाद Sub Head list load करें
+  if (row.MHID) {
+    this.onMainFundHeadSelectedChange();
+
+    // यदि subheadfund API से asynchronously load होता है,
+    // तो उसके response के बाद SHID set करें।
+  }
+
+  this.isDateInputLocked = fundType === 'A';
+
+  // Form को ऊपर scroll करें
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
   // PDF Download Logic
   // onDownloadFileStream(filePath: string) {
   //   if (!filePath || filePath.trim() === '') {

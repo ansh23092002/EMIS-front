@@ -1,0 +1,95 @@
+<section class="container-fluid bg-light min-vh-100 py-4 px-3">
+  <div class="card shadow-sm border rounded-3 overflow-hidden w-100" *ngIf="indentFacility">
+    <div class="card-header bg-dark text-dark py-2 px-3 d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Indent Summary</span>
+      <span class="badge bg-warning text-dark fw-semibold" *ngIf="indentFacility.Year">
+        FY: {{ indentFacility.Year }}
+      </span>
+    </div>
+
+    <div class="w-100 border rounded-2 bg-white shadow-sm overflow-hidden">
+      <div class="row g-0">
+        <!-- 1. Indent Number -->
+        <div class="col-12 col-md-4 d-flex align-items-stretch border-bottom border-md-bottom-0 border-md-end">
+          <div class="bg-light text-secondary fw-semibold px-3 py-2 border-end d-flex align-items-center text-nowrap" style="min-width: 130px; width: 130px;">
+            Indent Number:
+          </div>
+          <div class="px-3 py-2 fw-bold text-primary flex-grow-1 d-flex align-items-center">
+            <span class="border-2 border-primary pb-1">
+              {{ indentFacility.IndentNo || indentFacility.DispatchNo || '-' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Indent Date -->
+        <div class="col-12 col-md-4 d-flex align-items-stretch border-bottom border-md-bottom-0 border-md-end">
+          <div class="bg-light text-secondary fw-semibold px-3 py-2 border-end d-flex align-items-center text-nowrap" style="min-width: 130px; width: 130px;">
+            Indent Date:
+          </div>
+          <div class="px-3 py-2 fw-semibold text-primary flex-grow-1 d-flex align-items-center">
+            <span class="border-2 border-primary pb-1">
+              {{ indentFacility.ConsolidatedDate || '-' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 3. Indent From -->
+        <div class="col-12 col-md-4 d-flex align-items-stretch">
+          <div class="bg-light text-secondary fw-semibold px-3 py-2 border-end d-flex align-items-center text-nowrap" style="min-width: 130px; width: 130px;">
+            Indent From:
+          </div>
+          <div class="px-3 py-2 fw-bold text-primary flex-grow-1 d-flex align-items-center">
+            <span class="border-2 border-primary pb-1">
+              {{ indentFacility.UserName || '-' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Updation Radio & Freeze Action Row -->
+    <div class="row g-0 border-top bg-white  border rounded-2  shadow-sm overflow-hidden">
+      <div class="col-12 col-md-5 px-3 py-2 border-bottom border-md-bottom-0 border-md-end d-flex align-items-center text-secondary fw-semibold">
+        If any updation reqd. for Indent forwarded by Facility; click 'Yes' else 'No':
+      </div>
+
+      <div class="col-12 col-md-3 px-3 py-2 border-bottom border-md-bottom-0 border-md-end d-flex align-items-center justify-content-center gap-4">
+        <div class="form-check mb-0">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="updationReqd"
+            id="updationYes"
+            value="Y"
+            [checked]="updationRequired === 'Y'"
+            (change)="onUpdationChange('Y')"
+          />
+          <label class="form-check-label fw-semibold" for="updationYes">Yes</label>
+        </div>
+
+        <div class="form-check mb-0">
+          <input
+            class="form-check-input"
+            type="radio"
+            name="updationReqd"
+            id="updationNo"
+            value="N"
+            [checked]="updationRequired === 'N'"
+            (change)="onUpdationChange('N')"
+          />
+          <label class="form-check-label fw-semibold" for="updationNo">No</label>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4 px-3 py-2 d-flex align-items-center justify-content-md-end justify-content-center">
+        <button
+          type="button"
+          class="btn btn-secondary text-dark fw-semibold border px-3 py-2"
+          (click)="freezeAndSendToCGMSC()"
+        >
+          Freez Indent &amp; Send to CGMSC
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

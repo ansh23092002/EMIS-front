@@ -4,6 +4,7 @@ import { LoginComponent } from './component/auth/login/login.component';
 import { LogoutComponent } from './component/auth/logout/logout.component';
 import { RouteGuardService } from './service/authentication/route-guard.service';
 import { Registration } from './component/auth/registration/registration';
+import { DMEFACAPPROVEComponent } from './component/DME/dmefacapprove/dmefacapprove.component';
 // import { POSupplyHOComponent } from './component/PO-Cell/po-supply-ho/po-supply-ho.component';
 
 const routes: Routes = [
@@ -584,6 +585,11 @@ const routes: Routes = [
     loadComponent: () => import('./component/BME/consolidated-indent-pocell/consolidated-indent-pocell.component').then(m => m.ConsolidatedIndentPOCellComponent),
     canActivate: [RouteGuardService],
   },
+  {
+    path: 'ConsolidatedIndentDMEApp',
+    loadComponent: () => import('./component/DME/consolidated-indent-dme-app/consolidated-indent-dme-app.component').then(m => m.ConsolidatedIndentDMEAppComponent),
+    canActivate: [RouteGuardService],
+  },
   // POCell
   // {path:'MasFacilityUsers',component:MasFacilityUsersComponent, canActivate:[RouteGuardService], data:{ }},
   {
@@ -904,6 +910,20 @@ const routes: Routes = [
     redirectTo: 'indents/annual-indent-items',
     pathMatch: 'full',
   },
+  // {
+  //   path: 'DMEFACAPPROVE',
+  //     redirectTo: '/DMEFACAPPROVEComponent',
+  //   pathMatch: 'full',
+  // },
+ {
+  path: 'DMEFACAPPROVE-old',
+  redirectTo: '/DMEFACAPPROVE',
+  pathMatch: 'full',
+},
+{
+  path: 'DMEFACAPPROVE',
+  component: DMEFACAPPROVEComponent,
+},
   {
     path: 'Indent_ReportDME_MCwise',
     redirectTo: 'indents/annual-indent-report',
@@ -1557,10 +1577,18 @@ const routes: Routes = [
     canActivate: [RouteGuardService],
   },
   {
+    path: 'OpeningBalanceReport',
+    loadComponent: () => import('./GM Finance/opening-balance-rpo/opening-balance-rpo.component').then(m => m.OpeningBalanceRpoComponent),
+    canActivate: [RouteGuardService],
+    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF'] },
+  },
+  {
     path: 'openingbalance',
     redirectTo: 'OpeningBalance',
     pathMatch: 'full',
   },
+  
+
   {
     // Report menu (~/Reports/OpeningBalanceRport.aspx): dedicated report component (Lomesh, lomesh branch).
     path: 'OpeningBalanceReport',

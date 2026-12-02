@@ -1,76 +1,85 @@
-<div class="supplier-po-page">
-  <h2 class="page-title wide">Opening Balance / Received Fund</h2>
+<section class="container-fluid bg-light min-vh-100 py-4 px-3">
 
-  <!-- Entry form opens as a popup from this top-right button -->
-  <div class="ob-topbar">
-    <button type="button" class="btn btn-sm btn-dark rounded-pill shadow-sm fw-semibold d-inline-flex align-items-center gap-1"
-            aria-haspopup="dialog" aria-controls="obEntryCard"
-            (click)="openEntryForm()">
-      <i class="bi bi-plus-lg"></i> Add Opening Balance / Fund
-    </button>
-  </div>
-
-  <!-- Entry form popup. [hidden] (not *ngIf) keeps loaded dropdowns + form state between opens. -->
-  <div class="ob-modal-backdrop" [hidden]="!showEntryForm" (click)="closeEntryForm()">
-  <div class="entry-card ob-modal-card" id="obEntryCard" role="dialog" aria-modal="true" aria-labelledby="obModalTitle"
-       (click)="$event.stopPropagation()">
-    <div class="ob-modal-header">
-      <h3 id="obModalTitle" class="ob-modal-title">Opening Balance / Received Fund Entry</h3>
-      <button type="button" class="btn-close" aria-label="Close" (click)="closeEntryForm()"></button>
+    <div class="card p-4 mb-4 shadow-sm text-center bg-gradient bg-light border-0 rounded-4">
+        <h2 class="fw-bold text-primary mb-1 tracking-tight">
+            <i class="bi bi-wallet2 me-2"></i>Opening Balance and Received / Unidentified fund Entry
+        </h2>
     </div>
-    <form #receiptEntryForm="ngForm" (ngSubmit)="onSubmitFundReceipt(receiptEntryForm)" novalidate>
-            <div class="row g-4">
-                <!-- FIRST COLUMN -->
-                <div class="col-12 col-md-6">
-                    <!-- Fund Type Variant -->    
-                    <div class="row mb-3 align-items-center">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small">Fund Type Variant <span class="text-danger">*</span>:</label>
-                        <div class="col-sm-8 d-flex gap-4">
-                            <div class="form-check">
-                                <input class="form-check-input border-secondary cursor-pointer" type="radio" value="A" id="typeActual" [(ngModel)]="formModel.fundType" name="fundType" (change)="onFundTypeChange()">
-                                <label class="form-check-label fw-bold small text-dark cursor-pointer" for="typeActual">Opening Balance</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input border-secondary cursor-pointer" type="radio" value="Y" id="typeProvisional" [(ngModel)]="formModel.fundType" name="fundType" (change)="onFundTypeChange()">
-                                <label class="form-check-label fw-bold small text-dark cursor-pointer" for="typeProvisional">Received Fund</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input border-secondary cursor-pointer" type="radio" value="U" id="Unidentified" [(ngModel)]="formModel.fundType" name="fundType" (change)="onFundTypeChange()">
-                                <label class="form-check-label fw-bold small text-dark cursor-pointer" for="Unidentified">Unidentified fund</label>
+    <!-- <a routerLink="/MainFundHead" class="text-primary fw-bold">
+<i class="bi bi-link-45deg me-1"></i> Go to Main Fund Head OpeningBalance
+</a> -->
+
+    <div
+        class="card shadow-sm border-0 rounded-4 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
+        <div class="card-body p-4 bg-white">
+            <form #receiptEntryForm="ngForm" (ngSubmit)="onSubmitFundReceipt(receiptEntryForm)" novalidate>
+                <div class="row g-4">
+                    <!-- FIRST COLUMN -->
+                    <div class="col-12 col-md-6">
+                        <!-- Fund Type Variant -->
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small">Fund Type Variant <span
+                                    class="text-danger">*</span>:</label>
+                            <div class="col-sm-8 d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input border-secondary cursor-pointer" type="radio"
+                                        value="A" id="typeActual" [(ngModel)]="formModel.fundType" name="fundType"
+                                        (change)="onFundTypeChange()">
+                                    <label class="form-check-label fw-bold small text-dark cursor-pointer"
+                                        for="typeActual">Opening Balance</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input border-secondary cursor-pointer" type="radio"
+                                        value="Y" id="typeProvisional" [(ngModel)]="formModel.fundType" name="fundType"
+                                        (change)="onFundTypeChange()">
+                                    <label class="form-check-label fw-bold small text-dark cursor-pointer"
+                                        for="typeProvisional">Received Fund</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input border-secondary cursor-pointer" type="radio"
+                                        value="U" id="Unidentified" [(ngModel)]="formModel.fundType" name="fundType"
+                                        (change)="onFundTypeChange()">
+                                    <label class="form-check-label fw-bold small text-dark cursor-pointer"
+                                        for="Unidentified">Unidentified fund</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Select Directorate -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Directorate <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-                        <div class="col-sm-8">
-                            <ng-select [items]="directorateList" bindLabel="FacilityAutName" bindValue="FacilityAutId" 
-                                placeholder="-- Choose Target Directorate --" [(ngModel)]="formModel.directorateId" appendTo="body"
-                                class="rounded shadow-sm bg-white form-control" [clearable]="false" (change)="onDirectorateSelectedChange()" name="directorateId" #directorateId="ngModel" 
-                                [required]="formModel.fundType === 'Y'">
-                            </ng-select>
+                        <!-- Select Directorate -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Directorate
+                                <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+                                <ng-select [items]="directorateList" bindLabel="FacilityAutName"
+                                    bindValue="FacilityAutId" placeholder="-- Choose Target Directorate --"
+                                    [(ngModel)]="formModel.directorateId" appendTo="body"
+                                    class="rounded shadow-sm bg-white form-control" [clearable]="false"
+                                    (change)="onDirectorateSelectedChange()" name="directorateId"
+                                    #directorateId="ngModel" [required]="formModel.fundType === 'Y'">
+                                </ng-select>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Medical College (If Directorate === 12) -->
-                    <div class="row mb-3 align-items-start animate__animated animate__fadeIn" *ngIf="formModel.directorateId === 12">
-                        <label class="col-sm-4 col-form-label text-muted  fw-semibold small pt-2">College / Institute <span
-                                *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-                        <div class="col-sm-8">
-                            <ng-select [items]="instituteList" bindLabel="Username" bindValue="UserId" appendTo="body"
-                                placeholder="-- Choose Affiliated Institute --" [(ngModel)]="formModel.facilityId"
-                                (change)="onInstituteSelectedChange()" name="facilityId" #facilityId="ngModel"
-                                [required]="formModel.fundType === 'Y'" [disabled]="formModel.fundType === 'U'"
-                                class="rounded shadow-sm form-control" [ngStyle]="{
+                        <!-- Medical College (If Directorate === 12) -->
+                        <div class="row mb-3 align-items-start animate__animated animate__fadeIn"
+                            *ngIf="formModel.directorateId === 12">
+                            <label class="col-sm-4 col-form-label text-muted  fw-semibold small pt-2">College /
+                                Institute <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+                                <ng-select [items]="instituteList" bindLabel="Username" bindValue="UserId"
+                                    appendTo="body" placeholder="-- Choose Affiliated Institute --"
+                                    [(ngModel)]="formModel.facilityId" (change)="onInstituteSelectedChange()"
+                                    name="facilityId" #facilityId="ngModel" [required]="formModel.fundType === 'Y'"
+                                    [disabled]="formModel.fundType === 'U'" class="rounded shadow-sm form-control"
+                                    [ngStyle]="{
                                             'background-color': formModel.fundType === 'U' ? '#e9ecef' : '#ffffff',
                                             'border-color': formModel.fundType === 'U' ? '#6c757d' : '#198754',
                                             'opacity': formModel.fundType === 'U' ? '0.75' : '1'
                                         }">
-                            </ng-select>
+                                </ng-select>
+                            </div>
                         </div>
-                    </div>
-                    <!-- <div class="row mb-3 align-items-start animate__animated animate__fadeIn" *ngIf="formModel.directorateId === 12">
+                        <!-- <div class="row mb-3 align-items-start animate__animated animate__fadeIn" *ngIf="formModel.directorateId === 12">
                         <label class="col-sm-4 col-form-label fw-bold small pt-2">College / Institute <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
                         <div class="col-sm-8">
                             <ng-select [items]="instituteList" bindLabel="Username" bindValue="UserId" appendTo="body" 
@@ -80,35 +89,40 @@
                                 class="rounded shadow-sm border-success bg-white form-control"></ng-select>
                         </div>
                     </div> -->
-                    <!-- Select Main Head -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Main Head <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-                        <div class="col-sm-8">
-                            <select class="form-select shadow-sm" [(ngModel)]="subHeadFormModel.MHID" name="MHID" #mhid="ngModel" 
-                                [required]="formModel.fundType === 'Y'"
-                                [ngClass]="{'is-invalid': mhid.invalid && (mhid.dirty || mhid.touched)}"
-                                (change)="onMainFundHeadSelectedChange()">
-                                <option [ngValue]="null" disabled>-- Choose Main Head --</option>
-                                <option *ngFor="let head of Mainfundhead" [value]="head.MHID">{{head.MainHead_Eng}}</option>
-                            </select>
+                        <!-- Select Main Head -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Main Head
+                                <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+                                <select class="form-select shadow-sm" [(ngModel)]="subHeadFormModel.MHID" name="MHID"
+                                    #mhid="ngModel" [required]="formModel.fundType === 'Y'"
+                                    [ngClass]="{'is-invalid': mhid.invalid && (mhid.dirty || mhid.touched)}"
+                                    (change)="onMainFundHeadSelectedChange()">
+                                    <option [ngValue]="null" disabled>-- Choose Main Head --</option>
+                                    <option *ngFor="let head of Mainfundhead" [value]="head.MHID">{{head.MainHead_Eng}}
+                                    </option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Select Sub Head (Optional Hamesha) -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Sub Head :</label>
-                        <div class="col-sm-8">
-                            <!-- NAYA BADLAV: (change)="onSubHeadSelectedChange()" joda gaya -->
-                            <select class="form-select shadow-sm" [(ngModel)]="subHeadFormModel.SHID" name="SHID" #SHID="ngModel" 
-                                [disabled]="subheadfund.length === 0" [ngClass]="{'is-invalid': SHID.invalid && (SHID.dirty || SHID.touched)}"
-                               >
-                                <option [ngValue]="null" disabled>{{ subheadfund.length > 0 ? '-- Choose Sub Head --' : '-- Select Main Head First --' }}</option>
-                                <option *ngFor="let head of subheadfund" [value]="head.SHID">{{head.SubHead_Eng}}</option>
-                            </select>
+                        <!-- Select Sub Head (Optional Hamesha) -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Sub Head
+                                :</label>
+                            <div class="col-sm-8">
+                                <!-- NAYA BADLAV: (change)="onSubHeadSelectedChange()" joda gaya -->
+                                <select class="form-select shadow-sm" [(ngModel)]="subHeadFormModel.SHID" name="SHID"
+                                    #SHID="ngModel" [disabled]="subheadfund.length === 0"
+                                    [ngClass]="{'is-invalid': SHID.invalid && (SHID.dirty || SHID.touched)}">
+                                    <option [ngValue]="null" disabled>{{ subheadfund.length > 0 ? '-- Choose Sub Head
+                                        --' : '-- Select Main Head First --' }}</option>
+                                    <option *ngFor="let head of subheadfund" [value]="head.SHID">{{head.SubHead_Eng}}
+                                    </option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                    <!-- Select Fund Head (Optional Hamesha) -->
-                    <!-- <div class="row mb-3 align-items-start">
+                        <!-- Select Fund Head (Optional Hamesha) -->
+                        <!-- <div class="row mb-3 align-items-start">
                         <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Fund Head :</label>
                         <div class="col-sm-8">
                             <ng-select [items]="mappedFundsList" bindLabel="Budgetname" bindValue="Budgetid" appendTo="body" 
@@ -118,232 +132,426 @@
                         </div>
                     </div> -->
 
-                    <!-- Select Ac. No -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Ac. No <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-                        <div class="col-sm-8">
-                            <ng-select [items]="bankAccountsList" bindLabel="acName" bindValue="bankId"
-                                (change)="onBankAccountSelectedChange()" placeholder="-- Choose Credit Account No --" [(ngModel)]="formModel.bankId" appendTo="body" 
-                                name="bankId" #bankId="ngModel" [required]="formModel.fundType === 'Y'" class="rounded shadow-sm bg-white form-control"></ng-select>
+                        <!-- Select Ac. No -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Select Ac. No <span
+                                    *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+                                <ng-select [items]="bankAccountsList" bindLabel="acName" bindValue="bankId"
+                                    (change)="onBankAccountSelectedChange()"
+                                    placeholder="-- Choose Credit Account No --" [(ngModel)]="formModel.bankId"
+                                    appendTo="body" name="bankId" #bankId="ngModel"
+                                    [required]="formModel.fundType === 'Y'"
+                                    class="rounded shadow-sm bg-white form-control"></ng-select>
+                            </div>
                         </div>
-                    </div>
 
-                  
 
-                    <!-- Opening Balance Status -->
-                    <!-- <div class="row mb-3 align-items-center" *ngIf="formModel.isOp">
+
+                        <!-- Opening Balance Status -->
+                        <!-- <div class="row mb-3 align-items-center" *ngIf="formModel.isOp">
                         <label class="col-sm-4 col-form-label text-primary fw-bold small">Opening Balance Status:</label>
                         <div class="col-sm-8">
                             <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1.5 fw-bold"><i class="bi bi-info-circle-fill me-1.5"></i>First Time Opening Balance Mode Enabled Automatically</span>
                         </div>
                     </div> -->
-                <div class="row mb-3 align-items-center" *ngIf="formModel.isOp">
-                    <label class="col-sm-4 col-form-label text-muted fw-bold small">Opening Balance Status:</label>
-                    <div class="col-sm-8">
-                        <span class="badge bg-warning-subtle text-muted border border-warning px-3 py-2 fw-bold small">
-                            <i class="bi bi-info-circle-fill me-2"></i>Opening balance is already added for this Head
-                        </span>
-                    </div>
-                </div>
-                </div>
-
-                <!-- SECOND COLUMN -->
-                <div class="col-12 col-md-6">
-                    
-                    <!-- UTR No (Optional Hamesha) -->
-                    <div class="row mb-3 align-items-start" *ngIf="formModel.fundType === 'Y' || formModel.fundType === 'U'">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary" >UTR No / Ref No :</label>
-                        <div class="col-sm-8">
-                            <input type="text" class="form-control shadow-sm border-primary fw-bold text-uppercase" placeholder="Enter Bank UTR Number"
-                                   [(ngModel)]="formModel.utrNo" name="utrNo" #utrNo="ngModel"
-                                   [ngClass]="{'is-invalid': utrNo.invalid && (utrNo.dirty || utrNo.touched)}">
+                        <div class="row mb-3 align-items-center" *ngIf="formModel.isOp">
+                            <label class="col-sm-4 col-form-label text-muted fw-bold small">Opening Balance
+                                Status:</label>
+                            <div class="col-sm-8">
+                                <span
+                                    class="badge bg-warning-subtle text-muted border border-warning px-3 py-2 fw-bold small">
+                                    <i class="bi bi-info-circle-fill me-2"></i>Opening balance is already added for this
+                                    Head
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Amount -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
-                            {{ labelAmountCaption }}
-                            <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
-                        </label>
+                    <!-- SECOND COLUMN -->
+                    <div class="col-12 col-md-6">
 
-                        <div class="col-sm-8">
-                            <input type="number" class="form-control shadow-sm border-primary fw-bold"
-                                placeholder="0" [(ngModel)]="formModel.amount" name="amount" #amount="ngModel"
-                                [required]="formModel.fundType === 'Y'"
-                                [ngClass]="{'is-invalid': amount.invalid && (amount.dirty || amount.touched)}">
+                        <!-- UTR No (Optional Hamesha) -->
+                        <div class="row mb-3 align-items-start"
+                            *ngIf="formModel.fundType === 'Y' || formModel.fundType === 'U'">
+                            <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">UTR No /
+                                Ref No :</label>
+                            <div class="col-sm-8">
+                                <input type="text" class="form-control shadow-sm border-primary fw-bold text-uppercase"
+                                    placeholder="Enter Bank UTR Number" [(ngModel)]="formModel.utrNo" name="utrNo"
+                                    #utrNo="ngModel"
+                                    [ngClass]="{'is-invalid': utrNo.invalid && (utrNo.dirty || utrNo.touched)}">
+                            </div>
+                        </div>
 
-                            <!-- Amount in Words -->
-                            <div *ngIf="formModel.amount !== null && formModel.amount !== undefined && formModel.amount !== ''"
-                                class="mt-2 p-2 rounded bg-light border">
-                                <small class="text-muted fw-bold">Amount in Words:</small>
-                                <div class="text-primary fw-bold">
-                                    {{ amountInWords(formModel.amount) }}
+                        <!-- Amount -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
+                                {{ labelAmountCaption }}
+                                <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
+                            </label>
+
+                            <div class="col-sm-8">
+                                <input type="number" class="form-control shadow-sm border-primary fw-bold"
+                                    placeholder="0" [(ngModel)]="formModel.amount" name="amount" #amount="ngModel"
+                                    [required]="formModel.fundType === 'Y'"
+                                    [ngClass]="{'is-invalid': amount.invalid && (amount.dirty || amount.touched)}">
+
+                                <!-- Amount in Words -->
+                                <div *ngIf="formModel.amount !== null && formModel.amount !== undefined && formModel.amount !== ''"
+                                    class="mt-2 p-2 rounded bg-light border">
+                                    <small class="text-muted fw-bold">Amount in Words:</small>
+                                    <div class="text-primary fw-bold">
+                                        {{ amountInWords(formModel.amount) }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Date -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
-                            {{ labelDateCaption }}
-                            <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
-                        </label>
+                        <!-- <div class="row mb-3 align-items-start">
+                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelAmountCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
                         <div class="col-sm-8">
-                            <input *ngIf="isDateInputLocked" type="text"
-                                class="form-control shadow-sm border-primary bg-light"
-                                [value]="formatDateDDMMYYYY(formModel.receivedDate)" readonly>
-                            <div *ngIf="!isDateInputLocked" class="input-group">
-                                <input type="text" class="form-control shadow-sm border-primary"
-                                    [value]="formatDateDDMMYYYY(formModel.receivedDate)"
-                                    placeholder="DD-MM-YYYY" readonly>
-                                <input type="date" class="form-control shadow-sm border-primary"
-                                    style="max-width: 30px; padding: 5px;"
-                                    [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel"
-                                    [required]="formModel.fundType === 'Y'"
+                            <input type="number" class="form-control shadow-sm border-primary fw-bold" placeholder="0"
+                                   [(ngModel)]="formModel.amount" name="amount" #amount="ngModel" [required]="formModel.fundType === 'Y'"
+                                   [ngClass]="{'is-invalid': amount.invalid && (amount.dirty || amount.touched)}">
+                        </div>
+                    </div> -->
+
+                        <!-- Date -->
+                        <!-- <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{
+                                labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'"
+                                    class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+
+                                
+                                <input *ngIf="isDateInputLocked" type="text"
+                                    class="form-control shadow-sm border-primary bg-light"
+                                    [value]="formModel.receivedDate | date:'dd-MM-yyyy'" readonly disabled>
+
+                               
+                                <input *ngIf="!isDateInputLocked" type="date"
+                                    class="form-control shadow-sm border-primary" [(ngModel)]="formModel.receivedDate"
+                                    name="receivedDate" #receivedDate="ngModel" [required]="formModel.fundType === 'Y'"
                                     [min]="formModel.fundType === 'Y' ? minAllowedDate : null"
                                     [max]="formModel.fundType === 'Y' ? maxAllowedDate : null"
-                                    [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}"
-                                    aria-label="Select received date">
+                                    [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
+
+                            </div>
+                        </div> -->
+                      <div class="row mb-3 align-items-start">
+    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">
+        {{ labelDateCaption }}
+        <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:
+    </label>
+
+    <div class="col-sm-8">
+
+        <!-- Opening Fund: Locked Date -->
+        <input
+            *ngIf="isDateInputLocked"
+            type="text"
+            class="form-control shadow-sm border-primary bg-light"
+            [value]="formatDateDDMMYYYY(formModel.receivedDate)"
+            readonly>
+
+        <!-- Received / Unidentified Fund: Selectable Date -->
+        <div *ngIf="!isDateInputLocked">
+            <div class="input-group">
+                <input
+                    type="text"
+                    class="form-control shadow-sm border-primary"
+                    [value]="formatDateDDMMYYYY(formModel.receivedDate)"
+                    placeholder="DD-MM-YYYY"
+                    readonly>
+ <!-- style="max-width: 55px; padding: 5px;" -->
+                <input
+                    type="date"
+                    class="form-control shadow-sm border-primary"
+                    style="max-width: 30px; padding: 5px;"
+                   
+                    [(ngModel)]="formModel.receivedDate"
+                    name="receivedDate"
+                    #receivedDate="ngModel"
+                    [required]="formModel.fundType === 'Y'"
+                    [min]="formModel.fundType === 'Y' ? minAllowedDate : null"
+                    [max]="formModel.fundType === 'Y' ? maxAllowedDate : null"
+                    [ngClass]="{
+                        'is-invalid': receivedDate.invalid &&
+                        (receivedDate.dirty || receivedDate.touched)
+                    }"
+                    aria-label="Select received date">
+            </div>
+        </div>
+
+    </div>
+</div>
+                        <!-- Date -->
+                        <!-- <div class="row mb-3 align-items-start">
+                    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                                     <div class="col-sm-8">
+        
+       
+                                <input *ngIf="isDateInputLocked" 
+               type="text" 
+               class="form-control shadow-sm border-primary bg-light" 
+               [value]="formModel.receivedDate | date:'dd-MM-yyyy'" 
+               readonly disabled>
+
+
+        <input *ngIf="!isDateInputLocked" 
+               type="date" 
+               class="form-control shadow-sm border-primary" 
+               [(ngModel)]="formModel.receivedDate" 
+               name="receivedDate" #receivedDate="ngModel" 
+               [required]="formModel.fundType === 'Y'"
+               [min]="minAllowedDate" [max]="maxAllowedDate"
+               [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
+               
+    </div>
+</div> -->
+                        <!-- <div class="row mb-3 align-items-start">
+    <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+    <div class="col-sm-8">
+        <input type="date" class="form-control shadow-sm border-primary" 
+               [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel" 
+               [readonly]="isDateInputLocked" [disabled]="isDateInputLocked" [required]="formModel.fundType === 'Y'"
+               [min]="minAllowedDate" [max]="maxAllowedDate"
+               [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
+    </div>
+</div> -->
+                        <!-- <div class="row mb-3 align-items-start">
+                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-primary">{{ labelDateCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
+                        <div class="col-sm-8">
+                            <input type="date" class="form-control shadow-sm border-primary" 
+                                   [(ngModel)]="formModel.receivedDate" name="receivedDate" #receivedDate="ngModel" 
+                                   [readonly]="isDateInputLocked" [disabled]="isDateInputLocked" [required]="formModel.fundType === 'Y'"
+                                   [ngClass]="{'is-invalid': receivedDate.invalid && (receivedDate.dirty || receivedDate.touched)}">
+                        </div>
+                    </div> -->
+
+                        <!-- File Upload -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-success">{{
+                                labelFileUploadCaption }} <span *ngIf="formModel.fundType === 'Y'"
+                                    class="text-danger">*</span>:</label>
+                            <div class="col-sm-8">
+                            <input type="file" class="form-control shadow-sm border-success" accept=".pdf,application/pdf"
+                                (change)="handleFileInputEvent($event)" name="fileUpload" [required]="formModel.fundType === 'Y' && !isEditMode">
+                                <!-- <input type="file" class="form-control shadow-sm border-success"
+                                    accept=".pdf,application/pdf" (change)="handleFileInputEvent($event)"
+                                    name="fileUpload" [required]="formModel.fundType === 'Y'"> -->
+                            </div>
+                            <div *ngIf="isEditMode && existingFilePath" class="mt-2">
+                                <a [href]="existingFilePath" target="_blank" class="text-primary fw-bold">
+                                    <i class="bi bi-file-pdf"></i> View Existing PDF
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Remarks -->
+                        <div class="row mb-3 align-items-start">
+                            <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Remark:</label>
+                            <div class="col-sm-8">
+                                <textarea class="form-control shadow-sm style-scrollbar" rows="2"
+                                    placeholder="Supplementary log descriptions..." [(ngModel)]="formModel.remarks"
+                                    name="remarks"></textarea>
                             </div>
                         </div>
                     </div>
-
-                    <!-- File Upload -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-bold small pt-2 text-success">{{ labelFileUploadCaption }} <span *ngIf="formModel.fundType === 'Y'" class="text-danger">*</span>:</label>
-                        <div class="col-sm-8">
-                            <input type="file" class="form-control shadow-sm border-success" accept=".pdf,application/pdf" (change)="handleFileInputEvent($event)" name="fileUpload" [required]="formModel.fundType === 'Y'">
-                        </div>
-                    </div>
-
-                    <!-- Remarks -->
-                    <div class="row mb-3 align-items-start">
-                        <label class="col-sm-4 col-form-label text-muted fw-semibold small pt-2">Remark:</label>
-                        <div class="col-sm-8">
-                            <textarea class="form-control shadow-sm style-scrollbar" rows="2" placeholder="Supplementary log descriptions..." [(ngModel)]="formModel.remarks" name="remarks"></textarea>
-                        </div>
-                    </div>
                 </div>
-            </div>
 
-            <!-- Buttons -->
-            <div class="row mt-3 border-top pt-3">
-                <div class="col-12 d-flex justify-content-center gap-2">
-                    <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold d-inline-flex align-items-center" 
+                <!-- Buttons -->
+                <div class="row mt-3 border-top pt-3">
+                    <div class="col-12 d-flex justify-content-center gap-2">
+                        <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold"
                             [disabled]="receiptEntryForm.invalid && formModel.fundType === 'Y'">
-                        <i class="bi bi-save me-1.5"></i> Save
-                    </button>
-                    <button type="button" class="btn btn-secondary px-4 py-2 rounded-pill shadow-sm fw-medium d-inline-flex align-items-center" (click)="onCancelClearForm(receiptEntryForm)">
-                        <i class="bi bi-arrow-counterclockwise me-1.5"></i> Reset
-                    </button>
+                        
+                            <i class="bi" [ngClass]="isEditMode ? 'bi-pencil-square' : 'bi-save'">
+                            </i>
+                        
+                            {{ isEditMode ? 'Update Record' : 'Save' }}
+                        </button>
+                        <!-- <button type="submit"
+                            class="btn btn-primary px-5 py-2 rounded-pill shadow-sm fw-bold d-inline-flex align-items-center"
+                            [disabled]="receiptEntryForm.invalid && formModel.fundType === 'Y'">
+                            <i class="bi bi-save me-1.5"></i> Save
+                        </button> -->
+                        <button type="button"
+                            class="btn btn-secondary px-4 py-2 rounded-pill shadow-sm fw-medium d-inline-flex align-items-center"
+                            (click)="onCancelClearForm(receiptEntryForm)">
+                            <i class="bi bi-arrow-counterclockwise me-1.5"></i> Reset
+                        </button>
+                    </div>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden m-1">
+        <div
+            class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center border-bottom gap-3 px-4">
+            <h6 class="mb-0 fw-bold text-dark d-flex align-items-center fs-6">
+                <i class="bi bi-layers-half text-success me-2 fs-5"></i>BUDGET DETAILS
+            </h6>
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+                <span class="input-group-text bg-light border-end-0 text-muted shadow-none"><i
+                        class="bi bi-search"></i></span>
+                <input type="text" class="form-control border-start-0 shadow-none bg-light"
+                    placeholder="Search entries metrics..." (keyup)="applyTextFilter($event)">
             </div>
+<<<<<<< HEAD
         </form>
   </div>
   </div>
+=======
+        </div>
+>>>>>>> main
 
-  <div class="datagrid">
-    <div class="table-toolbar filters">
-      <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Filter rows" (keyup)="applyTextFilter($event)" />
+        <div class="table-responsive style-scrollbar w-100" style="max-height: 45vh; overflow-y: auto;">
+            <table class="table align-middle mb-0 text-nowrap w-100 border-0" mat-table [dataSource]="dataSource"
+                matSort #sort="matSort">
+
+                <!-- S.No Column -->
+                <ng-container matColumnDef="sno">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 70px;"> S.No
+                    </th>
+                    <td mat-cell *matCellDef="let element; let i = index" class="text-center text-muted fw-bold small">
+                        {{ i + 1 }} </td>
+                </ng-container>
+
+                <!-- Directorate Column -->
+                <ng-container matColumnDef="UserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Directorate </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-semibold"> {{ element.UserName
+                        | uppercase }} </td>
+                </ng-container>
+
+                <!-- College / Institute Column -->
+                <ng-container matColumnDef="FacName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> College / Institute
+                    </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-secondary"> {{ element.FacName |
+                        titlecase }} </td>
+                </ng-container>
+
+                <!-- Fund Head Column -->
+                <ng-container matColumnDef="BudgetName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Fund Head </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-medium"> {{ element.BudgetName
+                        | uppercase }} </td>
+                </ng-container>
+
+                <!-- Received Date Column -->
+                <ng-container matColumnDef="RecDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Received Date
+                    </th>
+                    <td mat-cell *matCellDef="let element" class="text-center font-monospace small"> {{ element.RecDate
+                        }} </td>
+                </ng-container>
+
+                <!-- Amount Column -->
+                <ng-container matColumnDef="Amount">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Allotted Fund
+                    </th>
+                    <td mat-cell *matCellDef="let element" class="text-end fw-bold text-primary px-3 small"> {{
+                        element.Amount | currency:'INR':'symbol':'1.0-0' }} </td>
+                </ng-container>
+
+                <!-- Remarks Column -->
+                <ng-container matColumnDef="Remarks">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header px-3"> Remarks </th>
+                    <td mat-cell *matCellDef="let element" class="text-muted small text-truncate px-3"
+                        style="max-width: 140px;" title="{{element.Remarks}}"> {{ element.Remarks || '-' }} </td>
+                </ng-container>
+
+                <!-- RecType Column -->
+                <ng-container matColumnDef="RecType">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Allotment
+                        Category </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <span class="badge rounded-pill px-2.5 py-1 small fw-medium"
+                            [ngClass]="element.RecType === 'Opening Balance' ? 'bg-indigo-subtle text-indigo border border-indigo' : 'bg-success-subtle text-success border border-success'">
+                            {{ element.RecType }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Actual Amount Received Column -->
+                <ng-container matColumnDef="ActualAmountReceived">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Actual Received
+                    </th>
+                    <!-- Fixed: element.Amount (Capital A) -->
+                    <td mat-cell *matCellDef="let element" class="text-end fw-bold px-3 small"
+                        [ngClass]="element.ActualAmountReceived === element.Amount ? 'text-success' : 'text-danger'">
+                        {{ element.ActualAmountReceived | currency:'INR':'symbol':'1.0-0' }}
+                    </td>
+                </ng-container>
+
+                <!-- Download PDF Column -->
+                <ng-container matColumnDef="download">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header text-center"> Document </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <!-- If FilePath is present, show PDF button -->
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-none"
+                            *ngIf="element.FilePath || element.FileName"
+                            (click)="onDownloadFileStream(element.FilePath)">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                        </button>
+                        <!-- If no file is present, show a dash -->
+                        <span *ngIf="!(element.FilePath || element.FileName)" class="text-muted fw-bold small">-</span>
+                    </td>
+                </ng-container>
+                    <!-- Colún Edit Button -->
+                <ng-container matColumnDef="Action">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header px-3 text-center"> Edit </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-center">
+                        <button class="btn btn-sm btn-outline-primary rounded-circle shadow-sm"
+                            (click)="editRecord(element); $event.stopPropagation()" title="Edit Record">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </td>
+                </ng-container>
+           
+
+                <!-- Actions Column -->
+                <!-- <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 150px;">
+                        Operations Workflow </th>
+                    <td mat-cell *matCellDef="let element" class="text-center py-2 gap-1">
+                        <button type="button"
+                            class="btn btn-xs rounded-pill px-2.5 py-1 font-size-11 border shadow-none btn-transition text-nowrap"
+                            [ngClass]="(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ? 'btn-danger text-white border-danger animate__animated animate__pulse animate__infinite' : 'btn-light text-muted border-light-subtle'"
+                            [disabled]="!(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount)"
+                            (click)="onExecuteActionLink(element)">
+                            <i class="bi me-1"
+                                [ngClass]="(element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ? 'bi-plus-circle-fill' : 'bi-dash-circle-fill'"></i>
+                            {{ (element.Pentry === 'Provisional' && element.ActualAmountReceived !== element.Amount) ?
+                            'Add Fund' : 'Not Req' }}
+                        </button>
+                    </td>
+                </ng-container> -->
+
+                <!-- Table Rows Mapping -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-light border-bottom">
+                </tr>
+                <!-- Fixed: row.Pentry, row.ActualAmountReceived, row.Amount (Capitalized correctly) -->
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="grid-row-effect"
+                    [ngClass]="(row.Pentry === 'Provisional' && row.ActualAmountReceived !== row.Amount) ? 'pink-row-accent' : 'white-row-accent'">
+                </tr>
+
+                <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
+                        <div class="py-4"><i
+                                class="bi bi-card-checklist text-secondary opacity-25 fs-1 mb-2 d-block"></i> No budget
+                            allocation streams found inside master directories for current indices.</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-top p-0 px-3">
+            <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons
+                class="border-0 bg-transparent"></mat-paginator>
+        </div>
     </div>
-
-    <div class="table-wrap">
-                 <table class="po-grid" mat-table [dataSource]="dataSource" matSort #sort="matSort">
-
-          <!-- S.No Column -->
-          <ng-container matColumnDef="sno">
-              <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 70px;"> S.No </th>
-              <td mat-cell *matCellDef="let element; let i = index" class="text-center text-muted fw-bold small"> {{ i + 1 }} </td>
-          </ng-container>
-
-          <!-- Directorate Column -->
-          <ng-container matColumnDef="UserName">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Directorate </th>
-              <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-semibold"> {{ element.UserName | uppercase }} </td>
-          </ng-container>
-
-          <!-- College / Institute Column -->
-          <ng-container matColumnDef="FacName">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> College / Institute </th>
-              <td mat-cell *matCellDef="let element" class="px-3 small text-secondary"> {{ element.FacName | titlecase }} </td>
-          </ng-container>
-
-          <!-- Fund Head Column -->
-          <ng-container matColumnDef="BudgetName">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Fund Head </th>
-              <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-medium"> {{ element.BudgetName | uppercase }} </td>
-          </ng-container>
-
-          <!-- Received Date Column -->
-          <ng-container matColumnDef="RecDate">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Received Date </th>
-              <td mat-cell *matCellDef="let element" class="text-center font-monospace small"> {{ element.RecDate }} </td>
-          </ng-container>
-
-          <!-- Amount Column -->
-          <ng-container matColumnDef="Amount">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Allotted Fund </th>
-              <td mat-cell *matCellDef="let element" class="text-end fw-bold text-primary px-3 small"> {{ element.Amount | currency:'INR':'symbol':'1.0-0' }} </td>
-          </ng-container>
-
-          <!-- Remarks Column -->
-          <ng-container matColumnDef="Remarks">
-              <th mat-header-cell *matHeaderCellDef class="grid-header px-3"> Remarks </th>
-              <td mat-cell *matCellDef="let element" class="text-muted small text-truncate px-3" style="max-width: 140px;" title="{{element.Remarks}}"> {{ element.Remarks || '-' }} </td>
-          </ng-container>
-
-          <!-- RecType Column -->
-          <ng-container matColumnDef="RecType">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Allotment Category </th>
-              <td mat-cell *matCellDef="let element" class="text-center">
-                  <span class="badge rounded-pill px-2.5 py-1 small fw-medium" [ngClass]="element.RecType === 'Opening Balance' ? 'bg-indigo-subtle text-indigo border border-indigo' : 'bg-success-subtle text-success border border-success'">
-                      {{ element.RecType }}
-                  </span>
-              </td>
-          </ng-container>
-
-          <!-- Actual Amount Received Column -->
-          <ng-container matColumnDef="ActualAmountReceived">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Actual Received </th>
-              <!-- Fixed: element.Amount (Capital A) -->
-              <td mat-cell *matCellDef="let element" class="text-end fw-bold px-3 small" [ngClass]="element.ActualAmountReceived === element.Amount ? 'text-success' : 'text-danger'"> 
-                  {{ element.ActualAmountReceived | currency:'INR':'symbol':'1.0-0' }} 
-              </td>
-          </ng-container>
-
-          <!-- Download PDF Column -->
-          <ng-container matColumnDef="download">
-              <th mat-header-cell *matHeaderCellDef class="grid-header text-center"> Document </th>
-              <td mat-cell *matCellDef="let element" class="text-center">
-                  <!-- If FilePath is present, show PDF button -->
-                  <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-none" 
-                          *ngIf="element.FilePath || element.FileName" 
-                          (click)="onDownloadFileStream(element.FilePath)">
-                      <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
-                  </button>
-                  <!-- If no file is present, show a dash -->
-                  <span *ngIf="!(element.FilePath || element.FileName)" class="text-muted fw-bold small">-</span>
-              </td>
-          </ng-container>
-
-          <!-- Table Rows Mapping -->
-          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-light border-bottom"></tr>
-          <!-- Fixed: row.Pentry, row.ActualAmountReceived, row.Amount (Capitalized correctly) -->
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="grid-row-effect"
-              [ngClass]="(row.Pentry === 'Provisional' && row.ActualAmountReceived !== row.Amount) ? 'pink-row-accent' : 'white-row-accent'"></tr>
-
-          <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
-                  <div class="py-4"><i class="bi bi-card-checklist text-secondary opacity-25 fs-1 mb-2 d-block"></i> No budget allocation streams found inside master directories for current indices.</div>
-              </td>
-          </tr>
-      </table>
-              </div>
-
-              <div class="card-footer bg-white border-top p-0 px-3">
-                  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
-    </div>
-  </div>
-</div>
+</section>
