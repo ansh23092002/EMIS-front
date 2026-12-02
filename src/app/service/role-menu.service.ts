@@ -261,6 +261,12 @@ const ROUTE_MAP: Record<string, string> = {
   '/fund/openingbalance.aspx': '/OpeningBalance',
   '/openingbalance.aspx': '/OpeningBalance',
   '/openingbalance': '/OpeningBalance',
+  // Legacy/DB link "Reports/OpeningBalanceRport.aspx" → read-only report (Funds menu keeps /OpeningBalance entry page).
+  '/reports/openingbalancerport.aspx': '/OpeningBalanceReport',
+  '/reports/openingbalancerport': '/OpeningBalanceReport',
+  '/openingbalancerport.aspx': '/OpeningBalanceReport',
+  '/openingbalancerport': '/OpeningBalanceReport',
+  '/openingbalancereport': '/OpeningBalanceReport',
   '/funds/mainfundhead.aspx': '/MainFundHead',
   '/fund/mainfundhead.aspx': '/MainFundHead',
   '/mainfundhead.aspx': '/MainFundHead',

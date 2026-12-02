@@ -1,7 +1,23 @@
 <div class="supplier-po-page">
   <h2 class="page-title wide">Opening Balance / Received Fund</h2>
 
-  <div class="entry-card">
+  <!-- Entry form opens as a popup from this top-right button -->
+  <div class="ob-topbar">
+    <button type="button" class="btn btn-sm btn-dark rounded-pill shadow-sm fw-semibold d-inline-flex align-items-center gap-1"
+            aria-haspopup="dialog" aria-controls="obEntryCard"
+            (click)="openEntryForm()">
+      <i class="bi bi-plus-lg"></i> Add Opening Balance / Fund
+    </button>
+  </div>
+
+  <!-- Entry form popup. [hidden] (not *ngIf) keeps loaded dropdowns + form state between opens. -->
+  <div class="ob-modal-backdrop" [hidden]="!showEntryForm" (click)="closeEntryForm()">
+  <div class="entry-card ob-modal-card" id="obEntryCard" role="dialog" aria-modal="true" aria-labelledby="obModalTitle"
+       (click)="$event.stopPropagation()">
+    <div class="ob-modal-header">
+      <h3 id="obModalTitle" class="ob-modal-title">Opening Balance / Received Fund Entry</h3>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeEntryForm()"></button>
+    </div>
     <form #receiptEntryForm="ngForm" (ngSubmit)="onSubmitFundReceipt(receiptEntryForm)" novalidate>
             <div class="row g-4">
                 <!-- FIRST COLUMN -->
@@ -225,6 +241,7 @@
                 </div>
             </div>
         </form>
+  </div>
   </div>
 
   <div class="datagrid">

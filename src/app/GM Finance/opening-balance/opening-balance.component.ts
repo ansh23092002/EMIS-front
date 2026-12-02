@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, HostListener } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -31,7 +31,7 @@ import Swal from 'sweetalert2';
   templateUrl: './opening-balance.component.html',
   styleUrls: ['../../component/Suppliers/supplier-po-pages.shared.css', './opening-balance.component.css'],
 })
-export class OpeningBalanceComponent implements OnInit {
+export class OpeningBalanceComponent implements OnInit, OnDestroy {
 
   directorateList: any[] = [];
   instituteList: any[] = [];
@@ -55,6 +55,28 @@ export class OpeningBalanceComponent implements OnInit {
     directorateId: null, facilityId: null, budgetId: null, bankId: null,
     isOp: false, fundType: 'A', amount: null, receivedDate: '', remarks: '', fileBase64: '', utrNo: ''
   };
+
+  /** Entry form is hidden until the top-right "Add" button is clicked. */
+  showEntryForm = false;
+
+  openEntryForm(): void {
+    this.showEntryForm = true;
+    document.body.classList.add('emis-modal-open');
+  }
+
+  closeEntryForm(): void {
+    this.showEntryForm = false;
+    document.body.classList.remove('emis-modal-open');
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showEntryForm) this.closeEntryForm();
+  }
+
+  ngOnDestroy(): void {
+    document.body.classList.remove('emis-modal-open');
+  }
 
   isDateInputLocked: boolean = true;
 minAllowedDate: string = '2026-04-01'; // Minimum Fixed Date
@@ -321,6 +343,7 @@ onBankAccountSelectedChange() {
         this.spinner.hide();
         Swal.fire('Saved!', res.message || 'Saved Successfully', 'success');
         this.onCancelClearForm(form);
+        this.closeEntryForm();
         this.loadReceiptRecordsGrid(this.formModel.directorateId ? this.formModel.directorateId : 0);
       },
       error: (err: any) => {

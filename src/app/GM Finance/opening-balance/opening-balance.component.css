@@ -1,3 +1,96 @@
+/* Shared supplier CSS locks the page to viewport height (overflow: hidden) for table-only pages.
+   This page is a long form + grid, so let the host scroll instead of clipping the content. */
+:host {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.supplier-po-page {
+  flex: 0 0 auto;
+  height: auto;
+  overflow: visible;
+}
+
+.ob-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* Black Add button disappears on the dark theme background — invert it there. */
+:host-context(html[data-theme='dark']) .ob-topbar .btn-dark {
+  background-color: #e2e8f0;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Entry form popup (same pattern as supplier-emd-deposit refund modal). */
+.ob-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px 20px;
+  overflow-y: auto;
+}
+
+.ob-modal-backdrop[hidden] {
+  display: none;
+}
+
+.ob-modal-card {
+  width: min(1100px, 100%);
+  margin: 0;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #dbe3ef;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24);
+  padding: 12px 16px 16px;
+}
+
+.ob-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.ob-modal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+:host-context(html[data-theme='dark']) .ob-modal-backdrop {
+  background: rgba(2, 6, 23, 0.62);
+}
+
+:host-context(html[data-theme='dark']) .ob-modal-card {
+  background: #141820;
+  border-color: #262b36;
+}
+
+:host-context(html[data-theme='dark']) .ob-modal-header {
+  border-color: #262b36;
+}
+
+:host-context(html[data-theme='dark']) .ob-modal-header .btn-close {
+  filter: invert(1);
+}
+
+@media (max-width: 576px) {
+  .ob-modal-backdrop {
+    padding: 12px 8px;
+  }
+}
+
+
 .grid-header {
   background-color: #2b3035 !important;
   color: #ffffff !important;

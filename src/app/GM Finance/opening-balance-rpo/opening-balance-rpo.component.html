@@ -1,0 +1,226 @@
+<section class="container-fluid bg-light min-vh-100 py-4 px-3">
+
+    <div class="card p-4 mb-4 shadow-sm text-center bg-gradient bg-light border-0 rounded-4">
+        <h2 class="fw-bold text-primary mb-1 tracking-tight">
+            <i class="bi bi-wallet2 me-2"></i>Opening Balance and Received / Unidentified Fund Report
+        </h2>
+    </div>
+
+    <div class="card p-3 mb-4 shadow-sm border-0 rounded-4">
+        <div class="row g-3 align-items-end">
+            <!-- Directorate Filter -->
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold small">Select Directorate:</label>
+                <ng-select
+                    [items]="directorateList"
+                    bindLabel="FacilityAutName"
+                    bindValue="FacilityAutId"
+                    placeholder="-- All Directorates (0) --"
+                    [(ngModel)]="filterModel.directorateId"
+                    appendTo="body"
+                    [clearable]="true"
+                   
+                    name="directorateId">
+                </ng-select>
+            </div>
+
+            <!-- Main Head Filter -->
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold small">Select Main Head:</label>
+                <select
+                    class="form-select shadow-sm"
+                    [(ngModel)]="filterModel.mhid"
+                    name="mhid"
+                  >
+                    <option [ngValue]="null">-- All Main Heads (0) --</option>
+                    <option *ngFor="let head of mainFundHeadList" [ngValue]="head.MHID">
+                        {{ head.MainHead_Eng }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- BGID Filter -->
+            <!-- <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold small">Select BGID:</label>
+                <select
+                    class="form-select shadow-sm"
+                    [(ngModel)]="filterModel.bgid"
+                    name="bgid"
+                  >
+                    <option [ngValue]="null">-- All BGIDs (0) --</option>
+                    <option *ngFor="let item of bgidList" [ngValue]="item.Bgid">
+                        {{ item.Label }}
+                    </option>
+                </select>
+            </div> -->
+
+            <!-- Action Buttons -->
+            <div class="col-md-3 ">
+                <button type="button" class="btn btn-primary shadow-sm w-100" (click)="onShowReportClick()">
+                    Show
+                </button>
+            
+            </div>
+            <div class="col-md-3">
+            
+                <button type="button" class="btn btn-outline-secondary shadow-sm" (click)="onResetFilterClick()">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden m-1">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center border-bottom gap-3 px-4">
+            <h6 class="mb-0 fw-bold text-dark d-flex align-items-center fs-6">
+                <i class="bi bi-layers-half text-success me-2 fs-5"></i>BUDGET DETAILS
+            </h6>
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+                <span class="input-group-text bg-light border-end-0 text-muted shadow-none">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input
+                    type="text"
+                    class="form-control border-start-0 shadow-none bg-light"
+                    placeholder="Search entries metrics..."
+                    (keyup)="applyTextFilter($event)">
+            </div>
+        </div>
+
+        <div class="table-responsive style-scrollbar w-100" style="max-height: 45vh; overflow-y: auto;">
+            <table class="table align-middle mb-0 text-nowrap w-100 border-0" mat-table [dataSource]="dataSource"
+                matSort #sort="matSort">
+
+                <!-- S.No Column -->
+                <ng-container matColumnDef="sno">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header text-center" style="width: 70px;"> S.No </th>
+                    <td mat-cell *matCellDef="let element; let i = index" class="text-center text-muted fw-bold small">
+                        {{ i + 1 }}
+                    </td>
+                </ng-container>
+
+                <!-- Directorate Column -->
+                <ng-container matColumnDef="UserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Directorate </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-semibold">
+                        {{ element.UserName | uppercase }}
+                    </td>
+                </ng-container>
+
+                <!-- College / Institute Column -->
+                <ng-container matColumnDef="FacName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> College / Hospital </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-secondary">
+                        {{ element.FacName | titlecase }}
+                    </td>
+                </ng-container>
+
+                <!-- Fund Head Column -->
+                <!-- <ng-container matColumnDef="BudgetName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header px-3"> Fund Head </th>
+                    <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-medium">
+                        {{ element.BudgetName | uppercase }}
+                    </td>
+                </ng-container> -->
+
+                <!-- Received Date Column -->
+                <ng-container matColumnDef="RecDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Received Date </th>
+                    <td mat-cell *matCellDef="let element" class="text-center font-monospace small">
+                        {{ element.RecDate }}
+                    </td>
+                </ng-container>
+
+                <!-- Amount Column -->
+                <ng-container matColumnDef="Amount">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Allotted Fund </th>
+                    <td mat-cell *matCellDef="let element" class="text-end fw-bold text-primary px-3 small">
+                        {{ element.Amount | currency:'INR':'symbol':'1.0-0' }}
+                    </td>
+                </ng-container>
+
+                <!-- Remarks Column -->
+                <ng-container matColumnDef="Remarks">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header px-3"> Remarks </th>
+                    <td mat-cell *matCellDef="let element" class="text-muted small text-truncate px-3"
+                        style="max-width: 140px;" [attr.title]="element.Remarks">
+                        {{ element.Remarks || '-' }}
+                    </td>
+                </ng-container>
+
+                <!-- Main Head Column -->
+                <ng-container matColumnDef="MainHeadEng">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header px-3"> Main Head </th>
+                    <td mat-cell *matCellDef="let element" class="text-muted small text-truncate px-3"
+                        style="max-width: 180px;" [attr.title]="(element.MainHeadEng || '-') + ' / ' + (element.MainHeadHindi || '-')">
+                        {{ element.MainHeadEng || '-' }} / {{ element.MainHeadHindi || '-' }}
+                    </td>
+                </ng-container>
+
+                <!-- SubHead Column -->
+                <ng-container matColumnDef="SubHeadEng">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header px-3"> SubHead </th>
+                    <td mat-cell *matCellDef="let element" class="text-muted small text-truncate px-3"
+                        style="max-width: 180px;" [attr.title]="(element.SubHeadEng || '-') + ' / ' + (element.SubHeadHindi || '-')">
+                        {{ element.SubHeadEng || '-' }} / {{ element.SubHeadHindi || '-' }}
+                    </td>
+                </ng-container>
+
+                <!-- RecType Column -->
+   <ng-container matColumnDef="RecType">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-center"> Fund Acknowledgement </th>
+    <td mat-cell *matCellDef="let element" class="text-center">
+        <span class="bg-transparent px-2 py-1 small fw-semibold"
+            [ngStyle]="{
+                'color': element.RecType === 'Opening Balance' ? '#4f46e5' : '#198754'
+            }">
+            {{ element.RecType }}
+        </span>
+    </td>
+</ng-container>
+
+                <!-- Actual Amount Received Column -->
+                <ng-container matColumnDef="ActualAmountReceived">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="grid-header text-end"> Actual Received </th>
+                    <td mat-cell *matCellDef="let element" class="text-end fw-bold px-3 small"
+                        [ngClass]="element.ActualAmountReceived === element.Amount ? 'text-success' : 'text-danger'">
+                        {{ element.ActualAmountReceived | currency:'INR':'symbol':'1.0-0' }}
+                    </td>
+                </ng-container>
+
+                <!-- Download PDF Column -->
+                <ng-container matColumnDef="download">
+                    <th mat-header-cell *matHeaderCellDef class="grid-header text-center"> Document </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-none"
+                            *ngIf="element.FilePath || element.FileName"
+                            (click)="onDownloadFileStream(element.FilePath)">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                        </button>
+                        <span *ngIf="!(element.FilePath || element.FileName)" class="text-muted fw-bold small">-</span>
+                    </td>
+                </ng-container>
+
+                <!-- Table Rows Mapping -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="bg-light border-bottom"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="grid-row-effect"
+                    [ngClass]="(row.Pentry === 'Provisional' && row.ActualAmountReceived !== row.Amount) ? 'pink-row-accent' : 'white-row-accent'">
+                </tr>
+
+                <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
+                        <div class="py-4">
+                            <i class="bi bi-card-checklist text-secondary opacity-25 fs-1 mb-2 d-block"></i>
+                            No budget allocation streams found inside master directories for current indices.
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-top p-0 px-3">
+            <mat-paginator #paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons
+                class="border-0 bg-transparent"></mat-paginator>
+        </div>
+    </div>
+</section>
