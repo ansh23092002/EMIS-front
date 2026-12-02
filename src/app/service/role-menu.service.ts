@@ -435,7 +435,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/indent/consolidatedindentdhsfac.aspx': '/indents/annual-indent',
   '/indent/consolidatedindentdhs_po.aspx': '/ConsolidatedIndentDHSPO',
   // Director (DME HO) view of indents from DME institutes — not the MC's own Annual Indent page.
-  '/indent/consolidatedindentdme_app.aspx': '/indents/from-facilities',
+  '/indent/consolidatedindentdme_app.aspx': '/ConsolidatedIndentDMEApp',
   '/indent/dhsfacaddindent.aspx': '/indents/annual-indent-items',
   '/indent/dhsindent_addbulkconsigneepo.aspx': '/DHSindentAddBulkConsigneePO',
   '/indent/dmefacapprove.aspx': '/indents/annual-indent',
