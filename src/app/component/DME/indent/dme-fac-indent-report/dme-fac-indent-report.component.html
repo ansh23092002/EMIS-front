@@ -1,7 +1,7 @@
 <div class="indent-report-page">
   <div class="print-toolbar no-print">
     <div class="toolbar-left">
-      <button type="button" class="back-btn" (click)="goBack()">← Back to Indents</button>
+      <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Indents</button>
 
       <div class="indent-selector" *ngIf="availableIndents.length > 1">
         <label for="indentSelect" class="selector-label">Switch Indent:</label>
@@ -18,16 +18,14 @@
     </div>
 
     <div class="toolbar-right">
-      <button type="button" class="print-btn" (click)="printReport()" [disabled]="loading || !header">
-        🖨️ Print Report
-      </button>
+      <button type="button" class="print-btn" (click)="printReport()" [disabled]="loading || !header"><i class="bi bi-printer-fill" aria-hidden="true"></i> <span>Print</span></button>
     </div>
   </div>
 
   <div *ngIf="loading" class="empty-block">Loading indent report…</div>
   <div *ngIf="!loading && loadError" class="empty-block error">
     <p>{{ loadError }}</p>
-    <button type="button" class="back-btn mt-2" (click)="goBack()">View Annual Indent List</button>
+    <button type="button" class="back-btn mt-2" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> View Annual Indent List</button>
   </div>
 
   <div *ngIf="!loading && header && !loadError" id="indentReportPrint" class="report-card">
@@ -65,8 +63,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of lines | slice: pager.start : pager.end; let i = index" [class.alt-row]="i % 2 === 1">
-            <td class="text-center">{{ pager.start + i + 1 }}</td>
+          <tr *ngFor="let row of lines; let i = index" [class.alt-row]="i % 2 === 1">
+            <td class="text-center">{{ i + 1 }}</td>
             <td>{{ row.ItemCode || '—' }}</td>
             <td>{{ row.ItemName || '—' }}</td>
             <td>{{ row.LocationName || '—' }}</td>
@@ -89,8 +87,6 @@
           </tr>
         </tbody>
       </table>
-      <mat-paginator *ngIf="lines.length" [length]="lines.length" [pageIndex]="pager.index" [pageSize]="pager.size"
-        [pageSizeOptions]="pager.sizes" (page)="pager.onPage($event)" showFirstLastButtons></mat-paginator>
     </div>
   </div>
 </div>

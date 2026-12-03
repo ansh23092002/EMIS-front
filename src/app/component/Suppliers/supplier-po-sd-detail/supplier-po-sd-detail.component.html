@@ -1,7 +1,7 @@
 <div class="supplier-po-page sd-detail-page">
   <div class="page-toolbar sd-page-toolbar">
     <span *ngIf="isViewOnly" class="submitted-badge">Submitted</span>
-    <button type="button" class="back-btn" (click)="goBack()">Back to PO Supply</button>
+    <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to PO Supply</button>
   </div>
 
   <app-supplier-page-skeleton *ngIf="loading" type="form" [formFields]="8" />

@@ -15,7 +15,7 @@
       <button type="button" class="show-btn" (click)="downloadPdf()" [disabled]="loading || !sanctionId || !poNoId">
         {{ loading ? 'Generating...' : 'Download' }}
       </button>
-      <button type="button" class="export-btn" (click)="goBack()">Back</button>
+      <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
     </div>
 
     <div class="loading-container" *ngIf="loading">

@@ -10,10 +10,8 @@
     </div>
 
     <div class="action-row">
-      <button class="primary-btn" (click)="downloadPdf()" [disabled]="!poNoId || downloading">
-        {{ downloading ? 'Downloading…' : 'Download PDF' }}
-      </button>
-      <button class="show-btn" (click)="goBack()">Back</button>
+      <button type="button" class="print-btn pdf-btn" (click)="downloadPdf()" [disabled]="!poNoId || downloading"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> {{ downloading ? 'Downloading…' : 'Download PDF' }}</button>
+      <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
     </div>
   </div>
 </div>

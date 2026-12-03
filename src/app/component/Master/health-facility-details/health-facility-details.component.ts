@@ -309,6 +309,6 @@ export class HealthFacilityDetailsComponent implements OnInit {
     link.download = `Health_Facilities_Nodal_Officers_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(link.href);
-    this.toastr.info('Exported CSV file successfully.');
+    this.toastr.info('Exported successfully.');
   }
 }

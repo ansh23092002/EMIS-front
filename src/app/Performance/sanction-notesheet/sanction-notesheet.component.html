@@ -13,7 +13,7 @@
       <button class="primary-btn" (click)="generateNotesheet()" [disabled]="!paymentId || generating">
         {{ generating ? 'Generating…' : 'Generate Notesheet' }}
       </button>
-      <button class="show-btn" (click)="goBack()">Back</button>
+      <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
     </div>
   </div>
 </div>

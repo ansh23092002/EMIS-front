@@ -779,38 +779,6 @@ table.filter-panel .label-col {
   flex-shrink: 0;
 }
 
-.back-btn {
-  border: 1px solid var(--page-accent);
-  background: transparent;
-  color: var(--page-accent);
-  padding: 6px 16px;
-  min-height: 32px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.back-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
-}
-
-.back-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-:host-context(html[data-theme='dark']) .supplier-po-page .back-btn {
-  color: #e2e8f0;
-  border-color: #2563eb;
-}
-
-:host-context(html[data-theme='dark']) .supplier-po-page .back-btn:hover:not(:disabled) {
-  background: rgba(37, 99, 235, 0.2);
-}
-
 .back-link {
   display: inline-flex;
   align-items: center;

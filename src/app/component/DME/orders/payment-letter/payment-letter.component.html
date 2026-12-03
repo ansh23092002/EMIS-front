@@ -1,7 +1,7 @@
 <div class="letter-page">
   <div class="print-toolbar no-print">
-    <button type="button" class="btn btn--primary" (click)="print()">Print</button>
-    <button type="button" class="btn btn--ghost" (click)="goBack()">Back</button>
+    <button type="button" class="print-btn" (click)="print()"><i class="bi bi-printer-fill" aria-hidden="true"></i> Print</button>
+    <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
   </div>
 
   <div class="letter" *ngIf="data">

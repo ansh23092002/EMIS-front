@@ -643,15 +643,6 @@
   flex-direction: column;
 }
 
-.footer-wrap {
-  flex-shrink: 0;
-  margin: 0;
-  margin-top: auto;
-  padding: 0 16px 10px;
-  display: flex;
-  justify-content: flex-end;
-}
-
 /* ================= RESPONSIVE SIDEBAR ================= */
 @media (min-width: 992px) {
   mat-drawer.premium-drawer {
@@ -755,26 +746,6 @@ mat-drawer.premium-drawer.mat-drawer-over {
     width: 100% !important;
     max-width: 100% !important;
   }
-}
-
-.modern-footer {
-  background: transparent;
-  border-top: none;
-  color: #94a3b8;
-  text-align: right;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.modern-footer p {
-  margin: 0;
-}
-
-.highlight {
-  color: #cbd5e1;
-  font-weight: 700;
 }
 
 @media (max-width: 991.98px) {

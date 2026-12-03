@@ -144,15 +144,47 @@
   border-color: #334155;
 }
 
+.otp-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.otp-field > label {
+  font-weight: 600;
+}
+
 .otp-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.otp-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.otp-row .show-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+}
+
+/* Fixed width so the countdown text does not make the button jump. */
+.otp-row .otp-btn {
+  min-width: 120px;
+  font-variant-numeric: tabular-nums;
+}
+
+.otp-row .otp-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .facility-name {
-  font-size: 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
   color: #64748b;
 }
 
@@ -161,24 +193,6 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
-}
-
-.back-btn {
-  border: 1px solid #f97316;
-  background: #fff7ed;
-  color: #c2410c;
-  border-radius: 999px;
-  min-height: 34px;
-  padding: 6px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-:host-context(html[data-theme='dark']) .back-btn {
-  background: rgba(37, 99, 235, 0.14);
-  border-color: rgba(37, 99, 235, 0.5);
-  color: #dbeafe;
 }
 
 .empty-block {

@@ -1590,6 +1590,19 @@ const routes: Routes = [
   
 
   {
+    // Report menu (~/Reports/OpeningBalanceRport.aspx): dedicated report component (Lomesh, lomesh branch).
+    path: 'OpeningBalanceReport',
+    loadComponent: () => import('./GM Finance/opening-balance-rpo/opening-balance-rpo.component').then(m => m.OpeningBalanceRpoComponent),
+    canActivate: [RouteGuardService],
+    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF'] },
+  },
+  {
+    // Legacy/DB menu link (EMSA/reports/openingbalancerport) → Opening Balance report.
+    path: 'reports/openingbalancerport',
+    redirectTo: 'OpeningBalanceReport',
+    pathMatch: 'full',
+  },
+  {
     path: 'IndentRCPOTenderStatus',
     loadComponent: () => import('./Reports/indent-rc-po-tender-status/indent-rc-po-tender-status.component').then(m => m.IndentRCPOTenderStatusComponent),
     canActivate: [RouteGuardService],

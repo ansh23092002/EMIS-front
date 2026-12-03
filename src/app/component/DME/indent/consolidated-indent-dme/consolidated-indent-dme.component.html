@@ -39,7 +39,7 @@
         class="show-btn export-btn"
         (click)="exportCsv()"
         [disabled]="loading || !dataSource.filteredData.length && !dataSource.data.length">
-        Export CSV
+        Export
       </button>
     </div>
 
@@ -60,113 +60,103 @@
         matSort
         #sort="matSort"
       >
-        <!-- S.No Column -->
         <ng-container matColumnDef="sno">
-          <th mat-header-cell *matHeaderCellDef class="text-center">S.No</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center">S.no</th>
           <td mat-cell *matCellDef="let row; let i = index" class="text-center">
             {{ paginator ? paginator.pageIndex * paginator.pageSize + i + 1 : i + 1 }}
           </td>
         </ng-container>
 
-        <!-- Indent Id -->
-        <ng-container matColumnDef="indentId">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">Indent ID</th>
-          <td mat-cell *matCellDef="let row" class="text-center fw-bold">
-            #{{ row.IndentId }}
-          </td>
-        </ng-container>
-
-        <!-- MC Name -->
         <ng-container matColumnDef="mcName">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>MC / MCH Name</th>
-          <td mat-cell *matCellDef="let row">
-            <span class="mc-name">{{ row.McName || '—' }}</span>
-          </td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>MC/MCH Name</th>
+          <td mat-cell *matCellDef="let row">{{ row.McName || '—' }}</td>
         </ng-container>
 
-        <!-- Initiation Date -->
         <ng-container matColumnDef="consolidatedDate">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">Initiation Date</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">Indent Initiation Date</th>
           <td mat-cell *matCellDef="let row" class="text-center">{{ row.ConsolidatedDate || '—' }}</td>
         </ng-container>
 
-        <!-- AS Letter No -->
         <ng-container matColumnDef="asLetterNo">
           <th mat-header-cell *matHeaderCellDef>AS Letter No</th>
           <td mat-cell *matCellDef="let row">{{ row.AsLetterNo || '—' }}</td>
         </ng-container>
 
-        <!-- AS Date -->
         <ng-container matColumnDef="asDate">
-          <th mat-header-cell *matHeaderCellDef class="text-center">AS Date</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center">AS Letter Date</th>
           <td mat-cell *matCellDef="let row" class="text-center">{{ row.AsDate || '—' }}</td>
         </ng-container>
 
-        <!-- Dispatch No -->
         <ng-container matColumnDef="dispatchNo">
-          <th mat-header-cell *matHeaderCellDef>Dispatch No</th>
+          <th mat-header-cell *matHeaderCellDef>Letter No/Dispatch No</th>
           <td mat-cell *matCellDef="let row">{{ row.DispatchNo || '—' }}</td>
         </ng-container>
 
-        <!-- No of Items -->
-        <ng-container matColumnDef="nosIndentQty">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">Items Qty</th>
-          <td mat-cell *matCellDef="let row" class="text-center">
-            <span class="qty-badge">{{ row.NosIndentQty }}</span>
-          </td>
+        <ng-container matColumnDef="dispatchDate">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Dispatch Date</th>
+          <td mat-cell *matCellDef="let row" class="text-center">{{ row.DispatchDate || '—' }}</td>
         </ng-container>
 
-        <!-- Status -->
+        <ng-container matColumnDef="nosIndentQty">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">No of Items</th>
+          <td mat-cell *matCellDef="let row" class="text-center">{{ row.NosIndentQty }}</td>
+        </ng-container>
+
         <ng-container matColumnDef="eStatus">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-          <td mat-cell *matCellDef="let row">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center">Indent Status</th>
+          <td mat-cell *matCellDef="let row" class="text-center">
             <span class="status-pill" [class.status-done]="isCompleted(row.EStatus)">
               {{ row.EStatus || 'In Progress' }}
             </span>
           </td>
         </ng-container>
 
-        <!-- Upload Status -->
         <ng-container matColumnDef="uploadStatus">
-          <th mat-header-cell *matHeaderCellDef class="text-center">AI Letter</th>
+          <th mat-header-cell *matHeaderCellDef class="text-center">AI Letter Upload</th>
           <td mat-cell *matCellDef="let row" class="text-center">
-            <span
-              class="upload-pill"
-              [class.upload-yes]="row.UploadStatus === 'Uploaded'">
+            <span class="upload-pill" [class.upload-yes]="row.UploadStatus === 'Uploaded'">
               {{ row.UploadStatus || 'Pending' }}
             </span>
           </td>
         </ng-container>
 
-        <!-- Actions -->
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
-          <td mat-cell *matCellDef="let row" class="text-center action-col">
+        <ng-container matColumnDef="addIndent">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Add Indent</th>
+          <td mat-cell *matCellDef="let row" class="text-center">
             <button
               type="button"
               class="action-btn btn-add-item"
               [disabled]="isCompleted(row.EStatus)"
               (click)="onAddIndent(row)"
               matTooltip="Add / Edit Items">
-              + Items
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
             </button>
+          </td>
+        </ng-container>
 
+        <ng-container matColumnDef="indentReport">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Indent Report</th>
+          <td mat-cell *matCellDef="let row" class="text-center">
             <button
               type="button"
               class="action-btn btn-report"
               (click)="onShowIndent(row)"
               matTooltip="View & Print Indent Report">
-              📄 Report
+              <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Report
             </button>
+          </td>
+        </ng-container>
 
+        <ng-container matColumnDef="download">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Download</th>
+          <td mat-cell *matCellDef="let row" class="text-center">
             <button
-              *ngIf="row.UploadStatus === 'Uploaded'"
+              *ngIf="row.UploadStatus === 'Uploaded'; else noFile"
               type="button"
-              class="action-btn btn-dl"
+              class="print-btn pdf-btn print-btn-sm"
               (click)="onDownload(row)"
-              matTooltip="Download Uploaded PDF">
-              📥 PDF
-            </button>
+              matTooltip="Download Uploaded PDF"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
+            <ng-template #noFile>—</ng-template>
           </td>
         </ng-container>
 

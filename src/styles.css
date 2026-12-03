@@ -1589,3 +1589,8 @@ html[data-theme='dark'] .page-outlet-wrapper .clear-btn {
 html[data-theme='dark'] .page-outlet-wrapper .clear-btn:hover:not(:disabled) {
   background: rgba(96, 165, 250, 0.12) !important;
 }
+
+/* ng-select panels appended to body must sit above in-page popups (backdrop z-index 10050). */
+body.emis-modal-open .ng-dropdown-panel {
+  z-index: 10070 !important;
+}

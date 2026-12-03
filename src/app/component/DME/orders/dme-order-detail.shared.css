@@ -47,29 +47,6 @@
   flex-shrink: 0;
 }
 
-.back-btn {
-  border: 1px solid var(--page-accent);
-  background: transparent;
-  color: var(--page-accent);
-  padding: 6px 16px;
-  min-height: 32px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.back-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
-}
-
-:host-context(html[data-theme='dark']) .back-btn {
-  color: #e2e8f0;
-  border-color: #2563eb;
-}
-
 .header-grid {
   width: 100%;
   border-collapse: collapse;

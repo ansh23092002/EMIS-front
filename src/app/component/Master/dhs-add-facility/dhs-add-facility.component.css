@@ -198,37 +198,3 @@
   cursor: not-allowed;
 }
 
-.back-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 20px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.back-btn:hover:not(:disabled) {
-  background: #f1f5f9;
-}
-
-.back-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-:host-context(html[data-theme='dark']) .back-btn {
-  background: #1e293b;
-  border-color: #475569;
-  color: #e2e8f0;
-}
-
-:host-context(html[data-theme='dark']) .back-btn:hover:not(:disabled) {
-  background: #334155;
-}
