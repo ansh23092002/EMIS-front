@@ -32,6 +32,7 @@ interface EquipmentOption {
   ItemName: string;
   ItemNameDisplay: string;
   ApproxRate: number;
+  CategoryName: string;
 }
 
 interface DeptRow {
@@ -142,8 +143,14 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       (e) =>
         e.ItemNameDisplay.toLowerCase().includes(q) ||
         e.ItemCode.toLowerCase().includes(q) ||
-        e.ItemName.toLowerCase().includes(q),
+        e.ItemName.toLowerCase().includes(q) ||
+        e.CategoryName.toLowerCase().includes(q),
     );
+  }
+
+  /** Category of the equipment currently chosen in the search box (shown next to it). */
+  get selectedCategory(): string {
+    return this.equipment.find((e) => e.ItemId === this.selectedItemId)?.CategoryName ?? '';
   }
 
   /** Suggestions under the equipment search box (capped so a long list stays fast). */
@@ -602,13 +609,23 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
 
   private mapEquipment(raw: unknown): EquipmentOption[] {
     const arr = Array.isArray(raw) ? raw : [];
-    return arr.map((r: Record<string, unknown>) => ({
+    const list = arr.map((r: Record<string, unknown>) => ({
       ItemId: Number(r['itemId'] ?? r['ItemId'] ?? 0),
       ItemCode: String(r['itemCode'] ?? r['ItemCode'] ?? ''),
-      ItemName: String(r['itemName'] ?? r['ItemName'] ?? ''),
+      ItemName: String(r['itemName'] ?? r['ItemName'] ?? '').trim(),
       ItemNameDisplay: String(r['itemNameDisplay'] ?? r['ItemNameDisplay'] ?? ''),
       ApproxRate: Number(r['approxRate'] ?? r['ApproxRate'] ?? 0),
+      CategoryName: String(r['categoryName'] ?? r['CategoryName'] ?? '').trim(),
     }));
+    // Users pick by name, not code: show just the name. The text must stay unique because the box
+    // selects by exact text, so the code is added only when two items share the same name.
+    const nameCount = new Map<string, number>();
+    list.forEach((e) => nameCount.set(e.ItemName.toLowerCase(), (nameCount.get(e.ItemName.toLowerCase()) ?? 0) + 1));
+    list.forEach((e) => {
+      if (e.ItemName && nameCount.get(e.ItemName.toLowerCase()) === 1) e.ItemNameDisplay = e.ItemName;
+      else if (e.ItemName) e.ItemNameDisplay = `${e.ItemName} (${e.ItemCode})`;
+    });
+    return list;
   }
 
   private mapDepartments(raw: unknown): DeptRow[] {

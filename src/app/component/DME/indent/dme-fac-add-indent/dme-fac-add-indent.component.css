@@ -234,30 +234,103 @@
   border-color: #262b36;
 }
 
-.detail-header-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 28px;
-  padding: 16px 20px;
+/* Indent summary: name + status + id on one line, the rest as small label/value facts. Neutral colours only. */
+.indent-summary {
+  padding: 14px 18px;
 }
 
-.detail-header-grid.cols-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.detail-header-item {
+.indent-summary-top {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  align-items: baseline;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef2f6;
 }
 
-.detail-header-item .label {
+.indent-summary-title {
+  margin: 0;
+  font-size: 17px;
   font-weight: 700;
+  color: #0f172a;
 }
 
-.detail-header-item .label::after {
-  content: ' :-';
+.indent-summary-id {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.indent-summary-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 24px;
+  margin: 12px 0 0;
+}
+
+.indent-summary-facts dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.indent-summary-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+:host-context(html[data-theme='dark']) .indent-summary-top {
+  border-bottom-color: #262b36;
+}
+
+:host-context(html[data-theme='dark']) .indent-summary-title,
+:host-context(html[data-theme='dark']) .indent-summary-facts dd {
+  color: #f1f5f9;
+}
+
+:host-context(html[data-theme='dark']) .indent-summary-id,
+:host-context(html[data-theme='dark']) .indent-summary-facts dt {
+  color: #94a3b8;
+}
+
+/* Category (A / B / C): small grey tag on the right of each dropdown row, and next to the box once chosen. */
+.equip-opt-cat {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.equip-category {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.equip-category b {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+:host-context(html[data-theme='dark']) .equip-opt-cat {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+:host-context(html[data-theme='dark']) .equip-category {
+  color: #94a3b8;
+}
+
+:host-context(html[data-theme='dark']) .equip-category b {
+  color: #f1f5f9;
 }
 
 .section-title {
@@ -335,16 +408,28 @@
   color: #f97316;
 }
 
-.equip-opt-code {
-  display: inline-block;
-  min-width: 70px;
-  margin-right: 8px;
-  font-weight: 700;
-  color: #f97316;
+/* Dropdown row: equipment name first (what users search by), code small and grey on the right. */
+.equip-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 
 .equip-opt-name {
-  font-size: 13px;
+  flex: 1 1 auto;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+
+.equip-opt-tick {
+  flex: 0 0 auto;
+  color: #16a34a;
+  font-size: 15px;
+}
+
+:host-context(html[data-theme='dark']) .equip-opt-name {
+  color: #e2e8f0;
 }
 
 /* Panel is rendered in the overlay container, outside this component's view. */
@@ -519,6 +604,18 @@
   border-color: #86efac;
 }
 
+:host-context(html[data-theme='dark']) .status-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+:host-context(html[data-theme='dark']) .status-pill.status-done {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
 .empty-row {
   text-align: center;
   padding: 24px 8px !important;
@@ -526,9 +623,8 @@
 }
 
 @media (max-width: 767.98px) {
-  .detail-header-grid,
-  .detail-header-grid.cols-3 {
-    grid-template-columns: 1fr;
+  .indent-summary-id {
+    margin-left: 0;
   }
 
   .equip-toolbar select,

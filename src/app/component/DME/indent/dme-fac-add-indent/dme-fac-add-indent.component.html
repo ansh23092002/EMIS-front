@@ -19,43 +19,19 @@
   <div *ngIf="!loading && !header" class="empty-block error">Indent not found.</div>
 
   <ng-container *ngIf="!loading && header">
-    <div class="detail-header-card">
-      <div class="detail-header-grid cols-3">
-        <div class="detail-header-item">
-          <span class="label">MC / MCH</span>
-          <span class="value">{{ header.McName || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">Budget Head</span>
-          <span class="value">{{ header.BudgetName || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">Financial Year</span>
-          <span class="value">{{ header.Year || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">Indent Date</span>
-          <span class="value">{{ header.IndentDate || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">AS Letter No</span>
-          <span class="value">{{ header.AsLetterNo || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">AS Date</span>
-          <span class="value">{{ header.AsDate || '—' }}</span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">Status</span>
-          <span class="value">
-            <span class="status-pill" [class.status-done]="header.IsCompleted">{{ header.StatusLabel }}</span>
-          </span>
-        </div>
-        <div class="detail-header-item">
-          <span class="label">Indent Id</span>
-          <span class="value">{{ header.IndentId }}</span>
-        </div>
+    <div class="detail-header-card indent-summary">
+      <div class="indent-summary-top">
+        <h2 class="indent-summary-title">{{ header.McName || '—' }}</h2>
+        <span class="status-pill" [class.status-done]="header.IsCompleted">{{ header.StatusLabel }}</span>
+        <span class="indent-summary-id">Indent #{{ header.IndentId }}</span>
       </div>
+      <dl class="indent-summary-facts">
+        <div><dt>Budget Head</dt><dd>{{ header.BudgetName || '—' }}</dd></div>
+        <div><dt>Financial Year</dt><dd>{{ header.Year || '—' }}</dd></div>
+        <div><dt>Indent Date</dt><dd>{{ header.IndentDate || '—' }}</dd></div>
+        <div><dt>AS Letter No</dt><dd>{{ header.AsLetterNo || '—' }}</dd></div>
+        <div><dt>AS Date</dt><dd>{{ header.AsDate || '—' }}</dd></div>
+      </dl>
     </div>
 
     <div class="detail-form-card add-panel" *ngIf="!header.IsCompleted">
@@ -98,11 +74,17 @@
             *ngFor="let eq of equipmentSuggestions"
             [value]="eq.ItemNameDisplay"
             [class.equip-opt-selected]="eq.ItemId === selectedItemId">
-            <span class="equip-opt-code">{{ eq.ItemCode }}</span>
-            <span class="equip-opt-name">{{ eq.ItemName || eq.ItemNameDisplay }}</span>
+            <span class="equip-opt">
+              <span class="equip-opt-name">{{ eq.ItemNameDisplay }}</span>
+              <span *ngIf="eq.CategoryName" class="equip-opt-cat">Category {{ eq.CategoryName }}</span>
+              <i *ngIf="eq.ItemId === selectedItemId" class="bi bi-check-lg equip-opt-tick" aria-label="Selected"></i>
+            </span>
           </mat-option>
           <mat-option *ngIf="!equipmentSuggestions.length" disabled>No equipment found</mat-option>
         </mat-autocomplete>
+        <span class="equip-category" *ngIf="selectedItemId && selectedCategory">
+          Category <b>{{ selectedCategory }}</b>
+        </span>
         <button type="button" class="show-btn" (click)="showDepartments()" [disabled]="deptLoading || !selectedItemId">
           {{ deptLoading ? 'Loading…' : 'Show Items' }}
         </button>
