@@ -185,7 +185,9 @@ applyTextFilter(event: Event): void {
 
 
 onShowIndentReport(row: ConsolidatedIndentItem): void {
-  console.log('Show Indent Report:', row);
+   this.router.navigate(['/IndentReportDMEMCwise'], {
+    queryParams: { ICID: row.IndentId }
+  });
 }
 
 onDownloadFacilityLetter(row: ConsolidatedIndentItem): void {

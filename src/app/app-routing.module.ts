@@ -5,6 +5,7 @@ import { LogoutComponent } from './component/auth/logout/logout.component';
 import { RouteGuardService } from './service/authentication/route-guard.service';
 import { Registration } from './component/auth/registration/registration';
 import { DMEFACAPPROVEComponent } from './component/DME/dmefacapprove/dmefacapprove.component';
+import { IndentReportDMEMCwiseComponent } from './component/DME/indent-report-dme-mcwise/indent-report-dme-mcwise.component';
 // import { POSupplyHOComponent } from './component/PO-Cell/po-supply-ho/po-supply-ho.component';
 
 const routes: Routes = [
@@ -923,6 +924,15 @@ const routes: Routes = [
 {
   path: 'DMEFACAPPROVE',
   component: DMEFACAPPROVEComponent,
+},
+ {
+  path: 'IndentReportDMEMCwise-old',
+  redirectTo: '/IndentReportDMEMCwise',
+  pathMatch: 'full',
+},
+{
+  path: 'IndentReportDMEMCwise',
+  component: IndentReportDMEMCwiseComponent,
 },
   {
     path: 'Indent_ReportDME_MCwise',
