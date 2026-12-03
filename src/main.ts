@@ -130,9 +130,23 @@ function watchLazyChunkErrors(router: Router): void {
   });
 }
 
+// First open sometimes stayed blank until a manual refresh: when startup failed we only removed the
+// splash, leaving an empty page, and console output is silenced above so the cause was invisible.
+// Now: keep the reason in sessionStorage ('emsaBootError', readable in DevTools → Application) and
+// reload once (same 15 s guard as the new-build reload, so it can never loop); hide the splash otherwise.
+function onBootstrapError(err: unknown): Promise<void> {
+  try {
+    const e = err as { message?: string; stack?: string } | undefined;
+    sessionStorage.setItem('emsaBootError', `${new Date().toISOString()} ${e?.message ?? String(err)}\n${e?.stack ?? ''}`.slice(0, 2000));
+  } catch { /* storage blocked */ }
+  const reload = (window as unknown as { __emsaReloadForNewBuild?: (url?: string) => boolean }).__emsaReloadForNewBuild;
+  if (reload?.()) return Promise.resolve();
+  return hideSplash();
+}
+
 platformBrowserDynamic().bootstrapModule(AppModule)
   .then((moduleRef) => {
     watchLazyChunkErrors(moduleRef.injector.get(Router));
     return hideSplash();
   })
-  .catch(hideSplash);
+  .catch(onBootstrapError);
