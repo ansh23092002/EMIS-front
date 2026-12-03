@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -71,7 +71,7 @@ interface CartRow {
   templateUrl: './dme-fac-add-indent.component.html',
   styleUrls: ['./dme-fac-add-indent.component.css'],
 })
-export class DmeFacAddIndentComponent implements OnInit {
+export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   private readonly orderApi = `${environment.apiUrl}/DMEOrder/`;
 
   userId = 0;
@@ -93,6 +93,10 @@ export class DmeFacAddIndentComponent implements OnInit {
   finalizeLoading = false;
   otpSending = false;
   otpSent = false;
+  /** Seconds left before "Resend OTP" is allowed again. Kept when the modal is reopened. */
+  otpCooldown = 0;
+  private readonly otpCooldownSeconds = 60;
+  private otpCooldownTimer: ReturnType<typeof setInterval> | null = null;
   finalizeMobile = '';
   finalizeEmail = '';
   finalizeFacilityName = '';
@@ -354,6 +358,9 @@ export class DmeFacAddIndentComponent implements OnInit {
   }
 
   sendFinalizeOtp(): void {
+    if (this.otpSending || this.otpCooldown > 0) {
+      return;
+    }
     if (!this.finalizeMobile.trim()) {
       this.toastr.warning('Please Provide Mobile Number.');
       return;
@@ -374,6 +381,7 @@ export class DmeFacAddIndentComponent implements OnInit {
         next: (res) => {
           this.otpSending = false;
           this.otpSent = true;
+          this.startOtpCooldown();
           this.toastr.success(res?.message ?? 'OTP is sent to Your Mobile Number.');
         },
         error: (e) => {
@@ -454,6 +462,25 @@ export class DmeFacAddIndentComponent implements OnInit {
           this.toastr.error(apiErrorMessage(e, 'Failed to Upload ,Please Retry'));
         },
       });
+  }
+
+  ngOnDestroy(): void {
+    this.stopOtpCooldown();
+  }
+
+  private startOtpCooldown(): void {
+    this.stopOtpCooldown();
+    this.otpCooldown = this.otpCooldownSeconds;
+    this.otpCooldownTimer = setInterval(() => {
+      this.otpCooldown--;
+      if (this.otpCooldown <= 0) this.stopOtpCooldown();
+    }, 1000);
+  }
+
+  private stopOtpCooldown(): void {
+    if (this.otpCooldownTimer) clearInterval(this.otpCooldownTimer);
+    this.otpCooldownTimer = null;
+    this.otpCooldown = 0;
   }
 
   private resetFinalizeForm(): void {

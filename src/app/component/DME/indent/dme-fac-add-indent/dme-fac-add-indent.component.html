@@ -219,23 +219,34 @@
         and specification PDF (≤5&nbsp;MB).
       </p>
       <div class="finalize-grid">
+        <p class="facility-name" *ngIf="finalizeFacilityName">{{ finalizeFacilityName }}</p>
         <label>
           <span>Mobile :-</span>
           <input type="text" [(ngModel)]="finalizeMobile" name="finalizeMobile" maxlength="15" />
         </label>
+        <div class="otp-field">
+          <label for="finalizeOtp">Enter OTP :-</label>
+          <div class="otp-row">
+            <input
+              id="finalizeOtp"
+              type="text"
+              [(ngModel)]="finalizeOtp"
+              name="finalizeOtp"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="4 digit OTP" />
+            <button
+              type="button"
+              class="show-btn otp-btn"
+              (click)="sendFinalizeOtp()"
+              [disabled]="otpSending || finalizeLoading || otpCooldown > 0">
+              {{ otpSending ? 'Sending…' : otpCooldown > 0 ? 'Resend in ' + otpCooldown + 's' : otpSent ? 'Resend OTP' : 'Send OTP' }}
+            </button>
+          </div>
+        </div>
         <label>
           <span>Email :-</span>
           <input type="email" [(ngModel)]="finalizeEmail" name="finalizeEmail" maxlength="100" />
-        </label>
-        <div class="otp-row">
-          <button type="button" class="show-btn" (click)="sendFinalizeOtp()" [disabled]="otpSending || finalizeLoading">
-            {{ otpSending ? 'Sending…' : 'Send OTP' }}
-          </button>
-          <span class="facility-name" *ngIf="finalizeFacilityName">{{ finalizeFacilityName }}</span>
-        </div>
-        <label>
-          <span>Enter OTP :-</span>
-          <input type="text" [(ngModel)]="finalizeOtp" name="finalizeOtp" maxlength="4" inputmode="numeric" />
         </label>
         <label>
           <span>Dispatch No :-</span>

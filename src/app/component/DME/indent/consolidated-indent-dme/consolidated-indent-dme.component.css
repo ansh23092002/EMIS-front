@@ -123,13 +123,23 @@
 :host ::ng-deep .it-grid .mat-header-cell {
   background: var(--table-head-bg) !important;
   color: var(--table-head-text) !important;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  white-space: normal;
+  white-space: nowrap;
+  vertical-align: middle;
   border-bottom: none !important;
-  padding: 10px 12px;
+  padding: 9px 12px;
+}
+
+/* Sortable headers: Material's container is left-aligned, so .text-center alone does nothing. */
+:host ::ng-deep .it-grid th.text-center .mat-sort-header-container {
+  justify-content: center;
+}
+
+:host ::ng-deep .it-grid .mat-sort-header-container {
+  align-items: center;
 }
 
 :host ::ng-deep .it-grid .mat-sort-header-container {
@@ -163,30 +173,6 @@
 :host-context(html[data-theme='dark']) ::ng-deep .it-grid .mat-mdc-row:hover,
 :host-context(html[data-theme='dark']) ::ng-deep .it-grid .mat-row:hover {
   background: rgba(37, 99, 235, 0.12);
-}
-
-.mc-name {
-  font-weight: 600;
-  color: #0f172a;
-}
-
-:host-context(html[data-theme='dark']) .mc-name {
-  color: #f8fafc;
-}
-
-.qty-badge {
-  display: inline-block;
-  min-width: 24px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  font-weight: 700;
-  font-size: 12px;
-}
-
-:host-context(html[data-theme='dark']) .qty-badge {
-  background: #1e293b;
-  color: #e2e8f0;
 }
 
 .status-pill {
@@ -244,6 +230,9 @@
 }
 
 .action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   height: 26px;
   padding: 0 8px;
   font-size: 11px;

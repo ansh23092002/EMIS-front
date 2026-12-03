@@ -54,18 +54,21 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
 
   private readonly orderApi = `${environment.apiUrl}/DMEOrder/`;
 
+  /** Same columns/order as legacy ConsolidatedIndentDME_MC.aspx. */
   displayedColumns = [
     'sno',
-    'indentId',
     'mcName',
     'consolidatedDate',
     'asLetterNo',
     'asDate',
     'dispatchNo',
+    'dispatchDate',
     'nosIndentQty',
     'eStatus',
     'uploadStatus',
-    'actions',
+    'addIndent',
+    'indentReport',
+    'download',
   ];
 
   dataSource = new MatTableDataSource<FacilityIndentRow>([]);
@@ -317,26 +320,26 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     if (!data.length) return;
 
     const headers = [
-      'S.No',
-      'Indent Id',
+      'S.no',
       'MC/MCH Name',
-      'Indent Date',
+      'Indent Initiation Date',
       'AS Letter No',
-      'AS Date',
-      'Dispatch No',
+      'AS Letter Date',
+      'Letter No/Dispatch No',
+      'Dispatch Date',
       'No of Items',
-      'Status',
-      'Upload Status',
+      'Indent Status',
+      'AI Letter Upload',
     ];
 
     const rows = data.map((r, i) => [
       i + 1,
-      r.IndentId,
       `"${(r.McName || '').replace(/"/g, '""')}"`,
       `"${(r.ConsolidatedDate || '').replace(/"/g, '""')}"`,
       `"${(r.AsLetterNo || '').replace(/"/g, '""')}"`,
       `"${(r.AsDate || '').replace(/"/g, '""')}"`,
       `"${(r.DispatchNo || '').replace(/"/g, '""')}"`,
+      `"${(r.DispatchDate || '').replace(/"/g, '""')}"`,
       r.NosIndentQty,
       `"${(r.EStatus || '').replace(/"/g, '""')}"`,
       `"${(r.UploadStatus || '').replace(/"/g, '""')}"`,

@@ -144,8 +144,9 @@ html[data-theme='dark'] {
   background: var(--emis-head-bg) !important;
 }
 
-.emis-page-content:not(.content-area--login) .mat-sort-header-arrow {
-  color: var(--emis-head-text) !important;
+/* No sort arrows in table headers anywhere (headers stay clickable to sort). */
+.mat-sort-header-arrow {
+  display: none !important;
 }
 
 /* Body cells */
