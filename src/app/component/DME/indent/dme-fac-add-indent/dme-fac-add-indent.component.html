@@ -2,11 +2,13 @@
   <div class="page-toolbar">
     <button
       type="button"
-      class="show-btn finalize-btn"
+      class="finalize-btn"
       *ngIf="header && !header.IsCompleted"
       (click)="openFinalizeModal()"
-      [disabled]="!cart.length">
-      Finalize &amp; Upload Letter
+      [disabled]="!cart.length"
+      [title]="cart.length ? 'Verify OTP, upload covering letter + specification and send this indent to CME' : 'Add at least one item first'">
+      <i class="bi bi-send-check-fill" aria-hidden="true"></i>
+      <span>Finalize &amp; Upload Letter</span>
     </button>
     <!-- DMEFACADDIndent.aspx btnPrint (rdlDMEAIReport) — prints directly (always visible in legacy) -->
     <button type="button" class="print-btn" *ngIf="header" (click)="printIndent()" [disabled]="printLoading"><i class="bi bi-printer-fill" aria-hidden="true"></i> <span>{{ printLoading ? 'Preparing…' : 'Print Indented Items' }}</span></button>
@@ -296,7 +298,8 @@
         <button type="button" class="cancel-btn" (click)="closeFinalizeModal()" [disabled]="finalizeLoading">
           Close
         </button>
-        <button type="button" class="show-btn" (click)="submitFinalize()" [disabled]="finalizeLoading">
+        <button type="button" class="finalize-btn" (click)="submitFinalize()" [disabled]="finalizeLoading">
+          <i class="bi bi-send-check-fill" aria-hidden="true"></i>
           {{ finalizeLoading ? 'Uploading…' : 'Send to CME' }}
         </button>
       </div>

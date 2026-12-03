@@ -31,9 +31,13 @@
   flex-wrap: wrap;
 }
 
+/* Finalize = final submit to CME: green in both themes so it never looks like Print (accent) or Back (outline). */
 .finalize-btn {
-  border: none;
-  background: #f97316;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #16a34a;
+  background: #16a34a;
   color: #fff;
   border-radius: 999px;
   min-height: 34px;
@@ -41,15 +45,24 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
+  transition: background-color 0.15s ease;
+}
+
+.finalize-btn .bi {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.finalize-btn:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
 }
 
 .finalize-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
-}
-
-:host-context(html[data-theme='dark']) .finalize-btn {
-  background: #2563eb;
+  box-shadow: none;
 }
 
 .finalize-backdrop {
