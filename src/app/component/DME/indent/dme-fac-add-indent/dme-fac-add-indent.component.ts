@@ -73,6 +73,9 @@ interface CartRow {
 })
 export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   private readonly orderApi = `${environment.apiUrl}/DMEOrder/`;
+  private readonly specApi = `${environment.apiUrl}/ReportSpecification/`;
+  /** ItemId whose specification PDF is downloading (disables its buttons). */
+  specDownloadingId: number | null = null;
 
   userId = 0;
   indentId = 0;
@@ -188,6 +191,40 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
 
   goBack(): void {
     this.router.navigate(['/indents/annual-indent']);
+  }
+
+  /** DMEFACADDIndent.aspx imgBtnSpecFile / grid "Specification" — item spec PDF from masitems_upload. */
+  downloadSpecification(itemId: number): void {
+    if (!itemId || this.specDownloadingId) return;
+    this.specDownloadingId = itemId;
+    this.http.get(`${this.specApi}items/${itemId}/download`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        this.specDownloadingId = null;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Specification_${itemId}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: async (e) => {
+        this.specDownloadingId = null;
+        // Blob responses carry the API's JSON error as a Blob: read it so the reason is visible.
+        let apiMsg = '';
+        try {
+          apiMsg = e?.error instanceof Blob ? JSON.parse(await e.error.text())?.message ?? '' : '';
+        } catch {
+          apiMsg = '';
+        }
+        if (e?.status === 404 && /on disk/i.test(apiMsg)) {
+          this.toastr.warning('Specification is recorded for this item but the PDF is missing on the server.');
+        } else if (e?.status === 404) {
+          this.toastr.warning('There is no specification file in this item.');
+        } else {
+          this.toastr.error(apiMsg || 'Could not download specification.');
+        }
+      },
+    });
   }
 
   /** DMEFACADDIndent.aspx btnPrint — prints directly in the legacy rdlDMEAIReport layout, no report page. */

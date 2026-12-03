@@ -104,6 +104,17 @@
         <button type="button" class="show-btn" (click)="showDepartments()" [disabled]="deptLoading || !selectedItemId">
           {{ deptLoading ? 'Loading…' : 'Show Items' }}
         </button>
+        <!-- DMEFACADDIndent.aspx "Download Specification :" (imgBtnSpecFile) for the selected equipment -->
+        <button
+          *ngIf="selectedItemId"
+          type="button"
+          class="print-btn pdf-btn"
+          (click)="downloadSpecification(selectedItemId)"
+          [disabled]="specDownloadingId === selectedItemId"
+          title="Download specification of the selected equipment">
+          <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
+          {{ specDownloadingId === selectedItemId ? 'Downloading…' : 'Specification' }}
+        </button>
       </div>
 
       <div class="table-wrap dept-wrap" *ngIf="departments.length">
@@ -180,6 +191,7 @@
               <th class="text-center">Value</th>
               <th>Remarks</th>
               <th>RC Status</th>
+              <th class="text-center">Specification</th>
             </tr>
           </thead>
           <tbody>
@@ -198,9 +210,19 @@
               <td class="text-center">{{ row.Value }}</td>
               <td>{{ row.Remarks || '—' }}</td>
               <td>{{ row.RcStatus }}</td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="print-btn pdf-btn print-btn-sm"
+                  (click)="downloadSpecification(row.ItemId)"
+                  [disabled]="specDownloadingId === row.ItemId"
+                  title="Download specification">
+                  <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF
+                </button>
+              </td>
             </tr>
             <tr *ngIf="!cart.length">
-              <td [attr.colspan]="header.IsCompleted ? 11 : 12" class="empty-row">No indent items yet.</td>
+              <td [attr.colspan]="header.IsCompleted ? 12 : 13" class="empty-row">No indent items yet.</td>
             </tr>
           </tbody>
         </table>
