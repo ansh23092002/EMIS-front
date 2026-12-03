@@ -2,11 +2,9 @@
   <div class="print-toolbar no-print">
     <button
       type="button"
-      class="print-action-btn"
+      class="print-btn"
       (click)="printReport()"
-      [disabled]="!report || loading">
-      Print
-    </button>
+      [disabled]="!report || loading"><i class="bi bi-printer-fill" aria-hidden="true"></i> Print</button>
   </div>
 
   <app-supplier-page-skeleton *ngIf="loading" type="lines" [rows]="12" />

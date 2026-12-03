@@ -81,3 +81,27 @@ export function openPrintWindow(doc: PrintDocument): boolean {
   setTimeout(() => win.print(), 300);
   return true;
 }
+
+/**
+ * Prints a full HTML page from a hidden iframe (no popup, so it works after an async API call
+ * where window.open would be blocked). Used for legacy RDLC layouts built by the page.
+ */
+export function printHtmlInFrame(html: string): void {
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(iframe);
+  const win = iframe.contentWindow;
+  if (!win) {
+    iframe.remove();
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => {
+    win.focus();
+    win.print();
+    setTimeout(() => iframe.remove(), 1000);
+  }, 300);
+}

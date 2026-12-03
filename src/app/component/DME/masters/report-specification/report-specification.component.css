@@ -120,8 +120,7 @@
 
 .show-btn,
 .ghost-btn,
-.edit-btn,
-.pdf-btn {
+.edit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -321,16 +320,6 @@
   gap: 6px;
   align-items: center;
   justify-content: center;
-}
-
-.pdf-btn {
-  min-height: 28px;
-  padding: 4px 10px;
-  border: 1px solid #dc2626;
-  background: #fff;
-  color: #dc2626;
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .edit-btn {

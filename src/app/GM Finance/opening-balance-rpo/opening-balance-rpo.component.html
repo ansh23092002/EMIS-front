@@ -192,11 +192,9 @@
                 <ng-container matColumnDef="download">
                     <th mat-header-cell *matHeaderCellDef class="grid-header text-center"> Document </th>
                     <td mat-cell *matCellDef="let element" class="text-center">
-                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-none"
+                        <button type="button" class="print-btn pdf-btn print-btn-sm"
                             *ngIf="element.FilePath || element.FileName"
-                            (click)="onDownloadFileStream(element.FilePath)">
-                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
-                        </button>
+                            (click)="onDownloadFileStream(element.FilePath)"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
                         <span *ngIf="!(element.FilePath || element.FileName)" class="text-muted fw-bold small">-</span>
                     </td>
                 </ng-container>

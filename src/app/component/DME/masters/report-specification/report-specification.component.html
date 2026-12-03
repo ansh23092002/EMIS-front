@@ -86,11 +86,9 @@
                   <button
                     *ngIf="row.HasSpecification"
                     type="button"
-                    class="pdf-btn"
+                    class="print-btn pdf-btn print-btn-sm"
                     title="Download PDF"
-                    (click)="download(row.ItemId)">
-                    PDF
-                  </button>
+                    (click)="download(row.ItemId)"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
                   <span *ngIf="!row.HasSpecification" class="status-pill status-missing">Not Uploaded</span>
                   <button *ngIf="!readOnly" type="button" class="edit-btn" title="Upload specification" (click)="startEdit(row.ItemId)">
                     Upload

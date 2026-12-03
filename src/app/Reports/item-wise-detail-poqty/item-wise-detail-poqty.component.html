@@ -4,7 +4,7 @@
   <div class="datagrid">
     <div class="table-toolbar filters">
       <div class="filter-section">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goBack()">Back</button>
+        <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
       </div>
       <button type="button" class="export-btn" (click)="exportToExcel()" [disabled]="!reportData.length">Export Excel</button>
     </div>

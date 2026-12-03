@@ -2,7 +2,7 @@
   <h2 class="page-title">Pending PO — {{ supplierName || 'Supplier' }}</h2>
 
   <div class="filters--compact">
-    <button type="button" class="back-btn" (click)="goBack()">Back</button>
+    <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
     <button type="button" class="export-btn" (click)="exportToExcel()" [disabled]="!reportData.length">Export Excel</button>
   </div>
 

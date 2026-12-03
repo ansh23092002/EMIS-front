@@ -107,9 +107,7 @@
               <button type="button" class="plain-link" (click)="onApplyExtension(row)">Apply</button>
             </td>
             <td class="text-center">
-              <button type="button" class="plain-btn" title="Print PO" (click)="onPrint(row)">
-                Print
-              </button>
+              <button type="button" class="print-btn print-btn-sm" title="Print PO" (click)="onPrint(row)"><i class="bi bi-printer-fill" aria-hidden="true"></i> Print</button>
             </td>
           </tr>
           <tr *ngIf="!displayedRows.length">

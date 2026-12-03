@@ -163,24 +163,6 @@
   margin-top: 14px;
 }
 
-.back-btn {
-  border: 1px solid #f97316;
-  background: #fff7ed;
-  color: #c2410c;
-  border-radius: 999px;
-  min-height: 34px;
-  padding: 6px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-:host-context(html[data-theme='dark']) .back-btn {
-  background: rgba(37, 99, 235, 0.14);
-  border-color: rgba(37, 99, 235, 0.5);
-  color: #dbeafe;
-}
-
 .empty-block {
   text-align: center;
   padding: 32px 12px;

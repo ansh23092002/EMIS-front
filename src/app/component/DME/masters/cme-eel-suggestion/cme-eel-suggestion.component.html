@@ -33,28 +33,10 @@
                     <td>{{ row.SuggestionCondition }}</td>
                     <td class="center">{{ row.EntryDt }}</td>
                     <td class="center">
-                      <button
-                        type="button"
-                        class="icon-btn"
-                        [class.icon-pdf]="hasUpload(row.UploadLetter)"
-                        [disabled]="!hasUpload(row.UploadLetter)"
-                        (click)="onDownloadLetter(row)"
-                        title="Download uploaded letter"
-                      >
-                        {{ hasUpload(row.UploadLetter) ? 'PDF' : '—' }}
-                      </button>
+                      <button *ngIf="hasUpload(row.UploadLetter); else noFile" type="button" class="print-btn pdf-btn print-btn-sm" (click)="onDownloadLetter(row)" title="Download uploaded letter"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
                     </td>
                     <td class="center">
-                      <button
-                        type="button"
-                        class="icon-btn"
-                        [class.icon-pdf]="hasUpload(row.UploadRelevantDoc)"
-                        [disabled]="!hasUpload(row.UploadRelevantDoc)"
-                        (click)="onDownloadRelevant(row)"
-                        title="Download relevant document"
-                      >
-                        {{ hasUpload(row.UploadRelevantDoc) ? 'PDF' : '—' }}
-                      </button>
+                      <button *ngIf="hasUpload(row.UploadRelevantDoc); else noFile" type="button" class="print-btn pdf-btn print-btn-sm" (click)="onDownloadRelevant(row)" title="Download relevant document"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
                     </td>
                   </tr>
                   <tr *ngIf="loading">
@@ -70,3 +52,5 @@
             </div>
   </div>
 </div>
+
+<ng-template #noFile>—</ng-template>

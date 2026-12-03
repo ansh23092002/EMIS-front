@@ -97,13 +97,11 @@
             <td class="text-center">
               <a
                 *ngIf="row.PoId; else noPrint"
-                class="plain-link"
+                class="print-btn print-btn-sm"
                 title="Print PO"
                 [href]="printUrl(row)"
                 target="_blank"
-                rel="noopener noreferrer">
-                Print
-              </a>
+                rel="noopener noreferrer"><i class="bi bi-printer-fill" aria-hidden="true"></i> Print</a>
               <ng-template #noPrint>—</ng-template>
             </td>
           </tr>

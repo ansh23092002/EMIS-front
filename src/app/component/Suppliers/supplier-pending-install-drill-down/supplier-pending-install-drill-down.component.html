@@ -1,9 +1,7 @@
 <div class="supplier-po-page drill-down-page" id="printableArea">
   <div class="drill-toolbar no-print">
-    <button type="button" class="back-btn" (click)="back()">Back</button>
-    <button type="button" class="show-btn" (click)="print()" [disabled]="loading || !!loadError">
-      Print
-    </button>
+    <button type="button" class="back-btn" (click)="back()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
+    <button type="button" class="print-btn" (click)="print()" [disabled]="loading || !!loadError"><i class="bi bi-printer-fill" aria-hidden="true"></i> Print</button>
     <button
       type="button"
       class="export-btn"

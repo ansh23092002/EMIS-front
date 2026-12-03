@@ -8,7 +8,9 @@
       [disabled]="!cart.length">
       Finalize &amp; Upload Letter
     </button>
-    <button type="button" class="back-btn" (click)="goBack()">Back to Annual Indent</button>
+    <!-- DMEFACADDIndent.aspx btnPrint (rdlDMEAIReport) — prints directly (always visible in legacy) -->
+    <button type="button" class="print-btn" *ngIf="header" (click)="printIndent()" [disabled]="printLoading"><i class="bi bi-printer-fill" aria-hidden="true"></i> <span>{{ printLoading ? 'Preparing…' : 'Print Indented Items' }}</span></button>
+    <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Annual Indent</button>
   </div>
 
   <div *ngIf="loading" class="empty-block">Loading indent…</div>

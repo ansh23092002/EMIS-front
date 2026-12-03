@@ -7,6 +7,8 @@ import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
+import { printHtmlInFrame } from 'src/app/helper/print-window';
+import { buildDmeIndentPrintHtml } from './dme-indent-print';
 
 interface IndentHeader {
   IndentId: number;
@@ -75,6 +77,7 @@ export class DmeFacAddIndentComponent implements OnInit {
   userId = 0;
   indentId = 0;
   loading = false;
+  printLoading = false;
   equipmentLoading = false;
   deptLoading = false;
   deleting = false;
@@ -181,6 +184,24 @@ export class DmeFacAddIndentComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/indents/annual-indent']);
+  }
+
+  /** DMEFACADDIndent.aspx btnPrint — prints directly in the legacy rdlDMEAIReport layout, no report page. */
+  printIndent(): void {
+    if (this.printLoading) return;
+    this.printLoading = true;
+    this.http
+      .get<Record<string, unknown>>(`${this.orderApi}facility-indents/${this.indentId}/report?userId=${this.userId}`)
+      .subscribe({
+        next: (res) => {
+          this.printLoading = false;
+          printHtmlInFrame(buildDmeIndentPrintHtml(res));
+        },
+        error: (e) => {
+          this.printLoading = false;
+          this.toastr.error(apiErrorMessage(e, 'Could not load indent for print.'));
+        },
+      });
   }
 
   onEquipmentChange(): void {

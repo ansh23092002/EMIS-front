@@ -6,8 +6,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { ListPager } from 'src/app/helper/list-pager';
 
 interface ReportHeader {
   IndentId: number;
@@ -49,12 +47,11 @@ interface FacilityIndentSummary {
 @Component({
   selector: 'app-dme-fac-indent-report',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './dme-fac-indent-report.component.html',
   styleUrls: ['./dme-fac-indent-report.component.css'],
 })
 export class DmeFacIndentReportComponent implements OnInit {
-  readonly pager = new ListPager();
   private readonly orderApi = `${environment.apiUrl}/DMEOrder/`;
   private printing = false;
 
@@ -206,6 +203,8 @@ export class DmeFacIndentReportComponent implements OnInit {
       .meta-grid .value { font-weight: 600; }
       .section-title { font-size: 13px; margin: 10px 0 6px; font-weight: 600; }
       table { width: 100%; border-collapse: collapse; font-size: 10px; }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
       th, td { border: 1px solid #333; padding: 4px 6px; }
       th { background-color: #f0f0f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-align: left; }
       .text-center { text-align: center; }
@@ -222,7 +221,6 @@ export class DmeFacIndentReportComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.header = this.mapHeader(res['header'] ?? res['Header']);
-          this.pager.reset();
           this.lines = this.mapLines(res['lines'] ?? res['Lines']);
           this.loading = false;
           if (!this.header) {
@@ -232,7 +230,6 @@ export class DmeFacIndentReportComponent implements OnInit {
         error: (e) => {
           this.loading = false;
           this.header = null;
-          this.pager.reset();
           this.lines = [];
           this.loadError = apiErrorMessage(e, 'Could not load indent report.');
           this.toastr.error(this.loadError);

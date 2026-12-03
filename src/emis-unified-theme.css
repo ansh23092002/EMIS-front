@@ -591,6 +591,155 @@ html[data-theme='dark'] .cdk-overlay-container .mat-datepicker-content {
   color: var(--emis-text);
 }
 
+/* ---------- Back button: one look across the whole app ----------
+ * Usage: <button type="button" class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</button>
+ * Components must not restyle .back-btn locally. */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 16px;
+  border: 1px solid var(--emis-accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--emis-accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.back-btn:hover:not(:disabled),
+.back-btn:focus-visible {
+  background: var(--emis-accent);
+  color: #fff;
+}
+
+.back-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.back-btn .bi {
+  font-size: 14px;
+  line-height: 1;
+}
+
+@media print {
+  .back-btn { display: none !important; }
+}
+
+/* ---------- Print / PDF buttons: one look across the whole app ----------
+ * Print: <button type="button" class="print-btn" (click)="print()"><i class="bi bi-printer-fill"></i> Print</button>  (theme accent)
+ * PDF:   <button type="button" class="print-btn pdf-btn" (click)="pdf()"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</button>  (red text + red icon, light red bg)
+ * In a table row add .print-btn-sm. Print icon is white; PDF icon is red (white on hover). Do not restyle locally. */
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 16px;
+  border: 1px solid var(--emis-accent);
+  border-radius: 999px;
+  background: var(--emis-accent);
+  color: #fff !important;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.print-btn .bi,
+.print-btn i {
+  color: #fff !important;
+  font-size: 14px;
+  line-height: 1;
+  margin: 0 !important;
+}
+
+.print-btn:hover:not(:disabled),
+.print-btn:focus-visible {
+  background: var(--emis-accent-hover);
+  border-color: var(--emis-accent-hover);
+  color: #fff !important;
+}
+
+.print-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.print-btn.print-btn-sm {
+  min-height: 24px;
+  padding: 2px 10px;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.print-btn.print-btn-sm .bi,
+.print-btn.print-btn-sm i {
+  font-size: 12px;
+}
+
+.print-btn.pdf-btn {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #dc2626 !important;
+}
+
+.print-btn.pdf-btn .bi,
+.print-btn.pdf-btn i {
+  color: #dc2626 !important;
+}
+
+.print-btn.pdf-btn:hover:not(:disabled),
+.print-btn.pdf-btn:focus-visible {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff !important;
+}
+
+.print-btn.pdf-btn:hover:not(:disabled) .bi,
+.print-btn.pdf-btn:hover:not(:disabled) i,
+.print-btn.pdf-btn:focus-visible .bi {
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .print-btn.pdf-btn {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #ef4444;
+  color: #f87171 !important;
+}
+
+html[data-theme='dark'] .print-btn.pdf-btn .bi,
+html[data-theme='dark'] .print-btn.pdf-btn i {
+  color: #f87171 !important;
+}
+
+html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) {
+  background: #dc2626;
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) .bi {
+  color: #fff !important;
+}
+
+@media print {
+  .print-btn { display: none !important; }
+}
+
 /* =====================================================================
  * Supplier-style page layout for legacy department pages
  * ---------------------------------------------------------------------

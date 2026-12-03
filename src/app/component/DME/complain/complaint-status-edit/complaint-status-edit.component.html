@@ -1,5 +1,5 @@
 <div class="ems-legacy-page">
-  <button type="button" class="back-link" (click)="back()">Back</button>
+  <button type="button" class="back-btn" (click)="back()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
 
   <div class="header-wrap">
     <span class="header-bar narrow">Change Complaint Status</span>
@@ -99,7 +99,7 @@
             <button type="button" class="btn-legacy" (click)="submit()" [disabled]="saving">
               {{ saving ? 'Saving…' : 'Submit' }}
             </button>
-            <button type="button" class="btn-legacy btn-secondary" (click)="back()" [disabled]="saving">Back</button>
+            <button type="button" class="back-btn" (click)="back()" [disabled]="saving"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
           </td>
         </tr>
       </tbody>

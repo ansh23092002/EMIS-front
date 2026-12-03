@@ -20,29 +20,6 @@
   background: #fff;
 }
 
-.print-action-btn {
-  background: #f97316;
-  color: #fff;
-  border: none;
-  padding: 8px 20px;
-  min-height: 36px;
-  min-width: 90px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-}
-
-.print-action-btn:hover:not(:disabled) {
-  filter: brightness(0.94);
-}
-
-.print-action-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .report-layout {
   width: 1000px;
   max-width: 100%;

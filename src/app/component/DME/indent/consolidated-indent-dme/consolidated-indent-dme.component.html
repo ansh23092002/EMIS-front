@@ -162,11 +162,9 @@
             <button
               *ngIf="row.UploadStatus === 'Uploaded'"
               type="button"
-              class="action-btn btn-dl"
+              class="print-btn pdf-btn print-btn-sm"
               (click)="onDownload(row)"
-              matTooltip="Download Uploaded PDF">
-              📥 PDF
-            </button>
+              matTooltip="Download Uploaded PDF"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> PDF</button>
           </td>
         </ng-container>
 
