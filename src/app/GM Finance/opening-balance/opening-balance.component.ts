@@ -454,7 +454,7 @@ this.api.post1(apiUrl, payload).subscribe({
         Swal.fire('Saved!', res.message || 'Saved Successfully', 'success');
         this.onCancelClearForm(form);
         this.closeEntryForm();
-        this.loadReceiptRecordsGrid(this.formModel.directorateId ? this.formModel.directorateId : 0);
+        this.loadReceiptRecordsGrid(this.formModel.directorateId ? this.formModel.directorateId : 0, 0);
       },
       error: (err: any) => {
         this.spinner.hide();
