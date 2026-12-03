@@ -286,6 +286,7 @@
     </div>
   </div>
 <!-- Freeze Indent & Send to CGMSC Modal -->
+<!-- Freeze Indent & Send to CGMSC Modal -->
 <ng-container *ngIf="isFreezeModalOpen">
   <div class="modal-backdrop fade show"></div>
 
@@ -300,29 +301,34 @@
       class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
       (click)="$event.stopPropagation()"
     >
-      <div class="modal-content border rounded-0 shadow">
-        <div class="modal-header py-2 px-3 bg-light">
-          <h6 class="modal-title fw-bold mb-0">Freeze Indent &amp; Send to CGMSC</h6>
+      <div class="modal-content border-0 rounded-3 shadow overflow-hidden">
+        <div class="modal-header py-2 px-3 bg-dark text-white">
+          <h6 class="modal-title fw-semibold mb-0">Freeze Indent &amp; Send to CGMSC</h6>
           <button
             type="button"
-            class="btn-close"
+            class="btn-close btn-close-white"
             aria-label="Close"
             (click)="closeFreezeModal()"
           ></button>
         </div>
 
-        <div class="modal-body p-0">
+        <div class="modal-body p-0 bg-white">
           <!-- Mobile No -->
           <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
+            <label
+              for="freezeMobileNo"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
               Mobile No
-            </div>
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <input
-                type="text"
+                id="freezeMobileNo"
+                type="tel"
                 maxlength="15"
+                placeholder="Enter mobile number"
                 class="form-control form-control-sm"
-                style="max-width: 240px;"
+                style="max-width: 280px;"
                 name="freezeMobileNo"
                 [(ngModel)]="freezeForm.mobileNo"
               />
@@ -331,46 +337,78 @@
 
           <!-- Email -->
           <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
+            <label
+              for="freezeEmail"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
               Email
-            </div>
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <input
+                id="freezeEmail"
                 type="email"
+                placeholder="Enter email address"
                 class="form-control form-control-sm"
-                style="max-width: 240px;"
+                style="max-width: 280px;"
                 name="freezeEmail"
                 [(ngModel)]="freezeForm.email"
               />
             </div>
           </div>
 
-          <!-- Sent OTP -->
-          <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2"></div>
-            <div class="col-12 col-sm-8 px-3 py-2">
-              <a
-                href="javascript:void(0)"
-                class="link-primary text-decoration-none small"
+          <!-- Send OTP Button -->
+           <!-- Send OTP Button & Countdown -->
+<div class="row g-0 border-bottom align-items-center">
+  <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
+  <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+    <button
+      type="button"
+      class="btn btn-primary btn-sm px-3 fw-semibold"
+      [disabled]="isSendingOtp || otpTimerSeconds > 0"
+      (click)="onSentOtp()"
+    >
+      <ng-container *ngIf="isSendingOtp">Sending...</ng-container>
+      <ng-container *ngIf="!isSendingOtp && otpTimerSeconds > 0">
+        Resend in {{ otpTimerSeconds }}s
+      </ng-container>
+      <ng-container *ngIf="!isSendingOtp && otpTimerSeconds === 0">
+        {{ otpSent ? 'Resend OTP' : 'Send OTP' }}
+      </ng-container>
+    </button>
+
+    <span *ngIf="otpSent" class="text-success small fw-semibold">OTP Sent</span>
+  </div>
+</div>
+          <!-- <div class="row g-0 border-bottom align-items-center">
+            <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
+            <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm px-3 fw-semibold"
                 (click)="onSentOtp()"
               >
-                Sent OTP
-              </a>
-              <span *ngIf="otpSent" class="text-success small ms-2">(OTP Sent)</span>
+                Send OTP
+              </button>
+              <span *ngIf="otpSent" class="text-success small fw-semibold">OTP Sent</span>
             </div>
-          </div>
+          </div> -->
 
-          <!-- Enter Otp -->
+          <!-- Enter OTP -->
           <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
-              Enter Otp
-            </div>
+            <label
+              for="freezeOtp"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Enter OTP
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <input
+                id="freezeOtp"
                 type="text"
                 maxlength="10"
+                placeholder="Enter OTP"
                 class="form-control form-control-sm"
-                style="max-width: 240px;"
+                style="max-width: 280px;"
                 name="freezeOtp"
                 [(ngModel)]="freezeForm.otp"
               />
@@ -379,14 +417,19 @@
 
           <!-- Dispatch No -->
           <div class="row g-0 border-bottom align-items-start">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
+            <label
+              for="freezeDispatchNo"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0 h-100"
+            >
               Dispatch No
-            </div>
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <textarea
+                id="freezeDispatchNo"
                 rows="2"
+                placeholder="Enter dispatch number"
                 class="form-control form-control-sm"
-                style="max-width: 240px;"
+                style="max-width: 280px;"
                 name="freezeDispatchNo"
                 [(ngModel)]="freezeForm.dispatchNo"
               ></textarea>
@@ -395,14 +438,18 @@
 
           <!-- Dispatch Date -->
           <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
+            <label
+              for="freezeDispatchDate"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
               Dispatch Date
-            </div>
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <input
+                id="freezeDispatchDate"
                 type="date"
-                class="form-control form-control-sm d-inline-block"
-                style="max-width: 180px;"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
                 name="freezeDispatchDate"
                 [(ngModel)]="freezeForm.dispatchDate"
               />
@@ -411,32 +458,39 @@
 
           <!-- Upload Letter -->
           <div class="row g-0 border-bottom align-items-center">
-            <div class="col-12 col-sm-4 px-3 py-2 text-dark">
+            <label
+              for="freezeLetterFile"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
               Upload Letter
-            </div>
+            </label>
             <div class="col-12 col-sm-8 px-3 py-2">
               <input
+                id="freezeLetterFile"
                 type="file"
                 class="form-control form-control-sm"
-                style="max-width: 320px;"
+                style="max-width: 340px;"
                 name="freezeLetterFile"
                 (change)="onLetterFileSelected($event)"
               />
+              <div *ngIf="freezeForm.letterFileName" class="text-muted small mt-1">
+                Selected: {{ freezeForm.letterFileName }}
+              </div>
             </div>
           </div>
 
           <!-- Footer Action Buttons -->
-          <div class="px-3 py-3 d-flex justify-content-end gap-2 bg-white">
+          <div class="px-3 py-2 d-flex justify-content-end gap-2 bg-light">
             <button
               type="button"
-              class="btn btn-light btn-sm border px-3 py-1"
+              class="btn btn-success btn-sm px-3 fw-semibold"
               (click)="onForwardToCGMSC()"
             >
               Forward to CGMSC
             </button>
             <button
               type="button"
-              class="btn btn-light btn-sm border px-3 py-1"
+              class="btn btn-secondary btn-sm px-3 fw-semibold"
               (click)="closeFreezeModal()"
             >
               Cancel
