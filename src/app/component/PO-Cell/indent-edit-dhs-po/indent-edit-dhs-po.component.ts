@@ -95,8 +95,8 @@ export class IndentEditDHSPOComponent {
         this.fetchTenderDetails(this.IndentCId);
       }
     });
-    // this.GetCoverStatusList();
-   this.GetLinkedItems();
+    this.GetCoverStatusList('EEL');
+  //  this.GetLinkedItems();
   }
 
 
@@ -140,6 +140,7 @@ formatDate(dateStr: string) {
 
 // https://localhost:7036/api/POCell/GetSingleIndentDetail/2953
 fetchTenderDetails(IndentCId: any) {
+  // debugger;
   this.api.get(`POCell/GetSingleIndentDetail/${IndentCId}`).subscribe({
     next: (res: any) => {
       const data = Array.isArray(res) ? res[0] : res;
@@ -151,6 +152,8 @@ fetchTenderDetails(IndentCId: any) {
         
         };
         console.log('Final Mapped Data:', this.SingleIndentDetail);
+        // this.GetLinkedItems();
+
       }
     },
     error: (err: any) => console.log('Error:', err),
@@ -181,10 +184,9 @@ GetItemEligibility() {
   this.spinner.show();
   this.api.get(`POCell/GetConsolidationItemDetails/${this.IndentCId}`).subscribe({
     next: (res: any) => {
-      this.spinner.hide();
-   
       this.itemsDtails = res; 
-      console.log('itemsDtails=',res);
+      console.log('itemsDtails=',this.itemsDtails);
+      this.spinner.hide();
     },
     error: (err: any) => {
       this.spinner.hide();
@@ -230,7 +232,7 @@ addItemToTender(item: any) {
 // https://localhost:7036/api/POCell/GetIndentConsolidationDetailsGrid?finYearId=18&indentConsolidationId=2955&itemId=4883
 
 GetLinkedItems() {
-    // debugger
+    debugger
 
   let finYearId=  this.SingleIndentDetail.FinancialYearId;
     try {

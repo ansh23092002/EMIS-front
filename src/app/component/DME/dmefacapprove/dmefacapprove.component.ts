@@ -9,6 +9,7 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { OnDestroy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 export interface IndentFacilityDetail {
   UserId: number | null;
   UserName: string | null;
@@ -106,7 +107,7 @@ sentOtpCode = '';
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,private http: HttpClient
   ) {
   
   }
@@ -336,30 +337,31 @@ private clearOtpTimer(): void {
 }
 
 onSentOtp(): void {
-  // debugger;
   if (this.isSendingOtp || this.otpTimerSeconds > 0 || !this.icid) {
     return;
   }
 
   const mobile = this.freezeForm.mobileNo.trim();
-  const email = this.freezeForm.email.trim();
-
-  if (!mobile && !email) {
-    this.toastr.warning('Please enter Mobile No or Email');
+  if (!mobile) {
+    this.toastr.warning('Please enter Mobile No');
     return;
   }
 
-  const userId = this.indentFacility?.UserId ?? 0;
+  const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+  this.sentOtpCode = generatedOtp;
+
+  const smsUrl = 'https://dpdmis.in/SMSASP/api/SmsTest/Send';
   const payload = {
-    UserId: userId,
-    Mobile: mobile,
-    Email: email || 'string',
+    mobileNo: mobile,
+    message: `OTP for Login on EMIS is ${generatedOtp}`,
+    templateId: '1407162263151118865',
+    smsServiceType: 'otpmsg',
   };
 
   this.isSendingOtp = true;
   this.spinner.show();
 
-  this.api.post(`DMEOrder/facility-indents/${this.icid}/send-otp`, payload).subscribe({
+  this.http.post(smsUrl, payload).subscribe({
     next: (res: any) => {
       this.isSendingOtp = false;
       this.spinner.hide();
@@ -371,12 +373,55 @@ onSentOtp(): void {
     error: (err: any) => {
       this.isSendingOtp = false;
       this.spinner.hide();
+      this.sentOtpCode = '';
       console.error('Error sending OTP:', err);
       this.toastr.error(err?.error?.message || 'Failed to send OTP');
       this.cdr.detectChanges();
     },
   });
 }
+// onSentOtp(): void {
+//   // debugger;
+//   if (this.isSendingOtp || this.otpTimerSeconds > 0 || !this.icid) {
+//     return;
+//   }
+
+//   const mobile = this.freezeForm.mobileNo.trim();
+//   const email = this.freezeForm.email.trim();
+
+//   if (!mobile && !email) {
+//     this.toastr.warning('Please enter Mobile No or Email');
+//     return;
+//   }
+
+//   const userId = this.indentFacility?.UserId ?? 0;
+//   const payload = {
+//     UserId: userId,
+//     Mobile: mobile,
+//     Email: email || 'string',
+//   };
+
+//   this.isSendingOtp = true;
+//   this.spinner.show();
+
+//   this.api.post(`DMEOrder/facility-indents/${this.icid}/send-otp`, payload).subscribe({
+//     next: (res: any) => {
+//       this.isSendingOtp = false;
+//       this.spinner.hide();
+//       this.otpSent = true;
+//       this.toastr.success(res?.message || 'OTP sent successfully');
+//       this.startOtpCountdown(60);
+//       this.cdr.detectChanges();
+//     },
+//     error: (err: any) => {
+//       this.isSendingOtp = false;
+//       this.spinner.hide();
+//       console.error('Error sending OTP:', err);
+//       this.toastr.error(err?.error?.message || 'Failed to send OTP');
+//       this.cdr.detectChanges();
+//     },
+//   });
+// }
 // freezeAndSendToCGMSC(): void {
 //   if (!this.icid) {
 //     this.toastr.warning('Invalid Indent ID');
@@ -426,11 +471,15 @@ onForwardToCGMSC(): void {
     return;
   }
 
+
   if (!this.freezeForm.otp.trim()) {
     this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
     return;
   }
-
+  if (!this.sentOtpCode || this.freezeForm.otp.trim() !== this.sentOtpCode) {
+  this.toastr.warning('The OTP Entered is incorrect.');
+  return;
+}
   if (!this.freezeForm.dispatchNo.trim()) {
     this.toastr.warning('Please enter Dispatch No');
     return;
