@@ -200,10 +200,6 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
       this.toastr.warning('Select Financial Year and Fund/Budget Head.');
       return;
     }
-    if (this.selectedSubHeads.length && !this.newSubHeadId) {
-      this.toastr.warning('Select Sub Head.');
-      return;
-    }
     if (!this.newIndentDateIso || !this.newAsLetterNo.trim() || !this.newAsDateIso) {
       this.toastr.warning('Fill Indent Date, AS Letter No and AS Date.');
       return;

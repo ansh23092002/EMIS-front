@@ -597,6 +597,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
       },
       error: (err) => {
         this.supplierOtpSending = false;
+        if (err?.error?.developerError) console.error('[Developer Error]:', err.error.developerError);
         this.supplierOtpMessage = err?.error?.message ?? 'Failed to send OTP.';
         this.toastr.error(this.supplierOtpMessage);
       },

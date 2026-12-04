@@ -156,7 +156,10 @@ export class PerformanceCertificateComponent implements OnInit {
         onSent();
         this.toastr.success(res?.message || 'OTP sent successfully');
       },
-      error: (err: any) => this.toastr.error(err.error?.message || 'Failed to send OTP')
+      error: (err: any) => {
+        if (err?.error?.developerError) console.error('[Developer Error]:', err.error.developerError);
+        this.toastr.error(err.error?.message || 'Failed to send OTP');
+      }
     });
   }
 

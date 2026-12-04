@@ -220,13 +220,13 @@
         </div>
 
         <div class="field-row" *ngIf="selectedSubHeads.length">
-          <label for="modalSubHead" class="field-label">Sub Head <span class="req">*</span></label>
+          <label for="modalSubHead" class="field-label">Sub Head</label>
           <select
             id="modalSubHead"
             class="field-input"
             [(ngModel)]="newSubHeadId"
             name="newSubHeadId">
-            <option [ngValue]="0" disabled>Select Sub Head</option>
+            <option [ngValue]="0">Select Sub Head (optional)</option>
             <option *ngFor="let s of selectedSubHeads" [ngValue]="s.SHID">{{ s.SubHead }}</option>
           </select>
         </div>

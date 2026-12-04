@@ -487,7 +487,9 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
     form.append('userId', String(this.userId));
     form.append('otp', this.finalizeOtp.trim());
     form.append('dispatchNo', this.finalizeDispatchNo.trim());
-    form.append('dispatchDate', this.finalizeDispatchDate.trim());
+    // Calendar gives yyyy-MM-dd; API expects dd/MM/yyyy.
+    const [y, m, d] = this.finalizeDispatchDate.trim().split('-');
+    form.append('dispatchDate', d ? `${d}/${m}/${y}` : this.finalizeDispatchDate.trim());
     form.append('letter', this.letterFile, this.letterFile.name);
     form.append('spec', this.specFile, this.specFile.name);
 

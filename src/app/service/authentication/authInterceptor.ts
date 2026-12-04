@@ -21,7 +21,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   // Sanitize request body for non-auth data modification requests
   let sanitizedBody = req.body;
-  if (!isAuthRequest && req.body && typeof req.body === 'object' && !(req.body instanceof FormData)) {
+  // Password bodies must reach the API exactly as typed (sanitizer strips { } [ ] \ ` ~ ^).
+  const isPasswordRequest = urlLower.includes('/dmepasswordreset/') || urlLower.includes('/change-password/');
+  if (!isAuthRequest && !isPasswordRequest && req.body && typeof req.body === 'object' && !(req.body instanceof FormData)) {
     sanitizedBody = sanitizePayload(req.body);
   }
 
