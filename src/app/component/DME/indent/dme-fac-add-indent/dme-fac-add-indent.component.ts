@@ -32,6 +32,7 @@ interface EquipmentOption {
   ItemName: string;
   ItemNameDisplay: string;
   ApproxRate: number;
+  CategoryName: string;
 }
 
 interface DeptRow {
@@ -73,6 +74,9 @@ interface CartRow {
 })
 export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   private readonly orderApi = `${environment.apiUrl}/DMEOrder/`;
+  private readonly specApi = `${environment.apiUrl}/ReportSpecification/`;
+  /** ItemId whose specification PDF is downloading (disables its buttons). */
+  specDownloadingId: number | null = null;
 
   userId = 0;
   indentId = 0;
@@ -139,8 +143,14 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       (e) =>
         e.ItemNameDisplay.toLowerCase().includes(q) ||
         e.ItemCode.toLowerCase().includes(q) ||
-        e.ItemName.toLowerCase().includes(q),
+        e.ItemName.toLowerCase().includes(q) ||
+        e.CategoryName.toLowerCase().includes(q),
     );
+  }
+
+  /** Category of the equipment currently chosen in the search box (shown next to it). */
+  get selectedCategory(): string {
+    return this.equipment.find((e) => e.ItemId === this.selectedItemId)?.CategoryName ?? '';
   }
 
   /** Suggestions under the equipment search box (capped so a long list stays fast). */
@@ -188,6 +198,40 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
 
   goBack(): void {
     this.router.navigate(['/indents/annual-indent']);
+  }
+
+  /** DMEFACADDIndent.aspx imgBtnSpecFile / grid "Specification" — item spec PDF from masitems_upload. */
+  downloadSpecification(itemId: number): void {
+    if (!itemId || this.specDownloadingId) return;
+    this.specDownloadingId = itemId;
+    this.http.get(`${this.specApi}items/${itemId}/download`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        this.specDownloadingId = null;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Specification_${itemId}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: async (e) => {
+        this.specDownloadingId = null;
+        // Blob responses carry the API's JSON error as a Blob: read it so the reason is visible.
+        let apiMsg = '';
+        try {
+          apiMsg = e?.error instanceof Blob ? JSON.parse(await e.error.text())?.message ?? '' : '';
+        } catch {
+          apiMsg = '';
+        }
+        if (e?.status === 404 && /on disk/i.test(apiMsg)) {
+          this.toastr.warning('Specification is recorded for this item but the PDF is missing on the server.');
+        } else if (e?.status === 404) {
+          this.toastr.warning('There is no specification file in this item.');
+        } else {
+          this.toastr.error(apiMsg || 'Could not download specification.');
+        }
+      },
+    });
   }
 
   /** DMEFACADDIndent.aspx btnPrint — prints directly in the legacy rdlDMEAIReport layout, no report page. */
@@ -565,13 +609,23 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
 
   private mapEquipment(raw: unknown): EquipmentOption[] {
     const arr = Array.isArray(raw) ? raw : [];
-    return arr.map((r: Record<string, unknown>) => ({
+    const list = arr.map((r: Record<string, unknown>) => ({
       ItemId: Number(r['itemId'] ?? r['ItemId'] ?? 0),
       ItemCode: String(r['itemCode'] ?? r['ItemCode'] ?? ''),
-      ItemName: String(r['itemName'] ?? r['ItemName'] ?? ''),
+      ItemName: String(r['itemName'] ?? r['ItemName'] ?? '').trim(),
       ItemNameDisplay: String(r['itemNameDisplay'] ?? r['ItemNameDisplay'] ?? ''),
       ApproxRate: Number(r['approxRate'] ?? r['ApproxRate'] ?? 0),
+      CategoryName: String(r['categoryName'] ?? r['CategoryName'] ?? '').trim(),
     }));
+    // Users pick by name, not code: show just the name. The text must stay unique because the box
+    // selects by exact text, so the code is added only when two items share the same name.
+    const nameCount = new Map<string, number>();
+    list.forEach((e) => nameCount.set(e.ItemName.toLowerCase(), (nameCount.get(e.ItemName.toLowerCase()) ?? 0) + 1));
+    list.forEach((e) => {
+      if (e.ItemName && nameCount.get(e.ItemName.toLowerCase()) === 1) e.ItemNameDisplay = e.ItemName;
+      else if (e.ItemName) e.ItemNameDisplay = `${e.ItemName} (${e.ItemCode})`;
+    });
+    return list;
   }
 
   private mapDepartments(raw: unknown): DeptRow[] {
