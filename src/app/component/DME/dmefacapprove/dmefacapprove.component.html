@@ -92,4 +92,413 @@
       </div>
     </div>
   </div>
+
+<div class="row g-0 border rounded-2 bg-white">
+  <div class="col-12 col-md-3 bg-light text-secondary fw-semibold px-3 py-2 border-bottom border-md-bottom-0 border-md-end d-flex align-items-center">
+    Equipment / Item:
+  </div>
+  <div class="col-12 col-md-5 px-3 py-2 border-bottom border-md-bottom-0 border-md-end d-flex align-items-center">
+    <select
+      class="form-select"
+      name="selectedEquipmentId"
+      [(ngModel)]="selectedEquipmentId"
+      (change)="onEquipmentChange()"
+    >
+      <option *ngFor="let item of equipmentList" [ngValue]="item.ItemId">
+        {{ item.ItemName }}
+      </option>
+    </select>
+  </div>
+ <div class="col-12 col-md-4 px-3 py-2 d-flex align-items-center justify-content-md-end gap-2">
+  <button
+    type="button"
+    class="btn btn-primary fw-semibold px-3 py-2"
+    (click)="loadtable()"
+  >
+    Load Items
+  </button>
+  <button
+    type="button"
+    class="btn btn-secondary fw-semibold px-3 py-2"
+    (click)="goBack()"
+  >
+    Back
+  </button>
+</div>
+
+  
+</div>
+<!-- *ngIf="updationRequired === 'Y'" -->
+  <div class="card shadow-sm border-0 rounded-4 overflow-hidden mt-4" *ngIf="indentFacility">
+    <div
+      class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center border-bottom gap-3 px-4">
+      <span class="fw-bold text-dark small">SAVED INDENT ITEMS</span>
+  
+      <div class="input-group input-group-sm" style="max-width: 260px;">
+        <span class="input-group-text bg-light border-end-0 text-muted shadow-none">
+          <i class="bi bi-search"></i>
+        </span>
+        <input type="text" class="form-control border-start-0 shadow-none bg-light"
+          placeholder="Search location, item, RC..." (keyup)="applySavedIndentFilter($event)" />
+      </div>
+    </div>
+  
+  
+    <div class="table-responsive w-100" style="max-height: 55vh; overflow-y: auto;">
+      <table class="table align-middle mb-0 text-nowrap w-100 border-0" mat-table [dataSource]="savedIndentDataSource"
+        matSort>
+        <!-- S.no -->
+        <ng-container matColumnDef="sno">
+          <th mat-header-cell *matHeaderCellDef class="text-center" style="width: 70px;">S.no</th>
+          <td mat-cell *matCellDef="let element; let i = index" class="text-center text-muted fw-bold small">
+            {{ ((paginator?.pageIndex ?? 0) * (paginator?.pageSize ?? 10)) + i + 1 }}
+          </td>
+        </ng-container>
+  
+        <!-- Location / Facility -->
+        <ng-container matColumnDef="LocationName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-3">Location</th>
+          <td mat-cell *matCellDef="let element" class="px-3 small text-dark fw-semibold">
+            {{ element.LocationName || '-' }} <span class="text-muted">({{ element.LocationId }})</span>
+          </td>
+        </ng-container>
+  
+        <!-- Item Code -->
+        <ng-container matColumnDef="ItemCodeAsPerTender">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center px-3">Item Code</th>
+          <td mat-cell *matCellDef="let element" class="text-center font-monospace small">
+            {{ element.ItemCodeAsPerTender || '-' }}
+          </td>
+        </ng-container>
+  
+        <!-- Item Name -->
+        <ng-container matColumnDef="ItemName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-3">Item Name</th>
+          <td mat-cell *matCellDef="let element" class="px-3 small fw-semibold">
+            {{ element.ItemName || '-' }}
+          </td>
+        </ng-container>
+  
+        <!-- Current Stock -->
+        <ng-container matColumnDef="CurrentStock">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Current Stock</th>
+          <td mat-cell *matCellDef="let element" class="text-end font-monospace small">
+            {{ element.CurrentStock }}
+          </td>
+        </ng-container>
+  
+        <!-- Pipeline -->
+        <ng-container matColumnDef="Pipeline">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Pipeline</th>
+          <td mat-cell *matCellDef="let element" class="text-end font-monospace small">
+            {{ element.Pipeline }}
+          </td>
+        </ng-container>
+  
+        <!-- Indent Qty -->
+        <ng-container matColumnDef="IndentQuantity">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Indent Qty</th>
+          <td mat-cell *matCellDef="let element" class="text-end fw-bold small">
+            {{ element.IndentQuantity }}
+          </td>
+        </ng-container>
+  
+        <!-- Dir Approve Qty (FinalQty) -->
+        <ng-container matColumnDef="FinalQty">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Dir Approve Qty</th>
+          <td mat-cell *matCellDef="let element; let i = index" class="text-end fw-bold text-primary small">
+            <ng-container *ngIf="updationRequired === 'Y'; else readOnlyQty">
+              <input type="number" min="0" class="form-control form-control-sm text-end fw-bold ms-auto"
+                style="width: 95px;" [name]="'finalQty_' + i" [(ngModel)]="element.FinalQty"
+                [disabled]="updationRequired !== 'Y'" />
+            </ng-container>
+            <ng-template #readOnlyQty>
+              <input type="number" min="0" class="form-control form-control-sm text-end fw-bold ms-auto bg-light"
+                style="width: 95px;" [name]="'finalQtyDisabled_' + i" [ngModel]="element.FinalQty" [disabled]="true" />
+            </ng-template>
+          </td>
+        </ng-container>
+  
+        <!-- Estimated Cost -->
+        <ng-container matColumnDef="EstimatedCost">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Est. Cost</th>
+          <td mat-cell *matCellDef="let element" class="text-end font-monospace small">
+            {{ element.EstimatedCost }}
+          </td>
+        </ng-container>
+  
+        <!-- Value -->
+        <ng-container matColumnDef="Value">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end px-3">Value</th>
+          <td mat-cell *matCellDef="let element" class="text-end fw-bold small">
+            {{ element.Value }}
+          </td>
+        </ng-container>
+  
+        <!-- RC Status -->
+        <ng-container matColumnDef="RCStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center px-3">RC Status</th>
+          <td mat-cell *matCellDef="let element" class="text-center small">
+            {{ element.RCStatus || '-' }}
+          </td>
+        </ng-container>
+  
+        <!-- Remarks -->
+        <ng-container matColumnDef="Remarks">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-3">Remarks</th>
+          <td mat-cell *matCellDef="let element" class="px-3 small">
+            {{ element.Remarks || '-' }}
+          </td>
+        </ng-container>
+  
+        <!-- Action (+ button to save/update qty) -->
+        <ng-container matColumnDef="Action">
+          <th mat-header-cell *matHeaderCellDef class="text-center px-3">Action</th>
+          <td mat-cell *matCellDef="let element" class="text-center px-3">
+            <button type="button"
+              class="btn btn-sm btn-success rounded-circle border border-2 d-inline-flex align-items-center justify-content-center shadow p-0"
+              style="width: 32px; height: 32px; background-color: #14532d; border-color: #052e16;" title="Update Quantity"
+              [disabled]="updationRequired !== 'Y'" (click)="onSaveRowQty(element); $event.stopPropagation()">
+              <i class="bi bi-plus-lg text-success fw-bolder fs-6"></i>
+            </button>
+          </td>
+        </ng-container>
+  
+        <tr mat-header-row *matHeaderRowDef="savedIndentDisplayedColumns; sticky: true" class="bg-light border-bottom">
+        </tr>
+        <tr mat-row *matRowDef="let row; columns: savedIndentDisplayedColumns;" class="grid-row-effect"></tr>
+  
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="savedIndentDisplayedColumns.length">
+            <div class="py-3">
+              <i class="bi bi-inbox text-secondary opacity-50 fs-2 mb-2 d-block"></i>
+              No saved indent items found.
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  
+  
+    <div class="card-footer bg-white border-top p-0 px-3">
+      <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons
+        class="border-0 bg-transparent"></mat-paginator>
+    </div>
+  </div>
+<!-- Freeze Indent & Send to CGMSC Modal -->
+<!-- Freeze Indent & Send to CGMSC Modal -->
+<ng-container *ngIf="isFreezeModalOpen">
+  <div class="modal-backdrop fade show"></div>
+
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    (click)="closeFreezeModal()"
+  >
+    <div
+      class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-content border-0 rounded-3 shadow overflow-hidden">
+        <div class="modal-header py-2 px-3 bg-dark text-white">
+          <h6 class="modal-title fw-semibold mb-0">Freeze Indent &amp; Send to CGMSC</h6>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            aria-label="Close"
+            (click)="closeFreezeModal()"
+          ></button>
+        </div>
+
+        <div class="modal-body p-0 bg-white">
+          <!-- Mobile No -->
+          <div class="row g-0 border-bottom align-items-center">
+            <label
+              for="freezeMobileNo"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Mobile No
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <input
+                id="freezeMobileNo"
+                type="tel"
+                maxlength="15"
+                placeholder="Enter mobile number"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
+                name="freezeMobileNo"
+                [(ngModel)]="freezeForm.mobileNo"
+              />
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="row g-0 border-bottom align-items-center">
+            <label
+              for="freezeEmail"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Email
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <input
+                id="freezeEmail"
+                type="email"
+                placeholder="Enter email address"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
+                name="freezeEmail"
+                [(ngModel)]="freezeForm.email"
+              />
+            </div>
+          </div>
+
+          <!-- Send OTP Button -->
+           <!-- Send OTP Button & Countdown -->
+<div class="row g-0 border-bottom align-items-center">
+  <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
+  <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+    <button
+      type="button"
+      class="btn btn-primary btn-sm px-3 fw-semibold"
+      [disabled]="isSendingOtp || otpTimerSeconds > 0"
+      (click)="onSentOtp()"
+    >
+      <ng-container *ngIf="isSendingOtp">Sending...</ng-container>
+      <ng-container *ngIf="!isSendingOtp && otpTimerSeconds > 0">
+        Resend in {{ otpTimerSeconds }}s
+      </ng-container>
+      <ng-container *ngIf="!isSendingOtp && otpTimerSeconds === 0">
+        {{ otpSent ? 'Resend OTP' : 'Send OTP' }}
+      </ng-container>
+    </button>
+
+    <span *ngIf="otpSent" class="text-success small fw-semibold">OTP Sent</span>
+  </div>
+</div>
+          <!-- <div class="row g-0 border-bottom align-items-center">
+            <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
+            <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm px-3 fw-semibold"
+                (click)="onSentOtp()"
+              >
+                Send OTP
+              </button>
+              <span *ngIf="otpSent" class="text-success small fw-semibold">OTP Sent</span>
+            </div>
+          </div> -->
+
+          <!-- Enter OTP -->
+          <div class="row g-0 border-bottom align-items-center">
+            <label
+              for="freezeOtp"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Enter OTP
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <input
+                id="freezeOtp"
+                type="text"
+                maxlength="10"
+                placeholder="Enter OTP"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
+                name="freezeOtp"
+                [(ngModel)]="freezeForm.otp"
+              />
+            </div>
+          </div>
+
+          <!-- Dispatch No -->
+          <div class="row g-0 border-bottom align-items-start">
+            <label
+              for="freezeDispatchNo"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0 h-100"
+            >
+              Dispatch No
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <textarea
+                id="freezeDispatchNo"
+                rows="2"
+                placeholder="Enter dispatch number"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
+                name="freezeDispatchNo"
+                [(ngModel)]="freezeForm.dispatchNo"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Dispatch Date -->
+          <div class="row g-0 border-bottom align-items-center">
+            <label
+              for="freezeDispatchDate"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Dispatch Date
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <input
+                id="freezeDispatchDate"
+                type="date"
+                class="form-control form-control-sm"
+                style="max-width: 280px;"
+                name="freezeDispatchDate"
+                [(ngModel)]="freezeForm.dispatchDate"
+              />
+            </div>
+          </div>
+
+          <!-- Upload Letter -->
+          <div class="row g-0 border-bottom align-items-center">
+            <label
+              for="freezeLetterFile"
+              class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
+            >
+              Upload Letter
+            </label>
+            <div class="col-12 col-sm-8 px-3 py-2">
+              <input
+                id="freezeLetterFile"
+                type="file"
+                class="form-control form-control-sm"
+                style="max-width: 340px;"
+                name="freezeLetterFile"
+                (change)="onLetterFileSelected($event)"
+              />
+              <div *ngIf="freezeForm.letterFileName" class="text-muted small mt-1">
+                Selected: {{ freezeForm.letterFileName }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action Buttons -->
+          <div class="px-3 py-2 d-flex justify-content-end gap-2 bg-light">
+            <button
+              type="button"
+              class="btn btn-success btn-sm px-3 fw-semibold"
+              (click)="onForwardToCGMSC()"
+            >
+              Forward to CGMSC
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm px-3 fw-semibold"
+              (click)="closeFreezeModal()"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
 </section>
