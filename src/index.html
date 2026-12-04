@@ -28,6 +28,18 @@
     })();
   </script>
   <script>
+    // Take /EMSA/ pages away from the main site's service worker (cgmsc.gov.in/ngsw-worker.js, scope "/"),
+    // which answered /EMSA/login with the main site's index.html → "MIME type text/html" errors until a
+    // hard refresh. The most specific scope wins, so this pass-through worker (no cache) owns /EMSA/.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('emsa-sw.js', { scope: './' }).catch(function (e) {
+          try { sessionStorage.setItem('emsaSwError', String(e && e.message || e)); } catch (x) {}
+        });
+      });
+    }
+  </script>
+  <script>
     // Splash helpers. First thing in <head> so no stylesheet download can delay it.
     (function () {
       // splash plays only once per browser; afterwards hide it before it can paint.
