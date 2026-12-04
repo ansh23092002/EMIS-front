@@ -287,7 +287,7 @@
   </div>
 <!-- Freeze Indent & Send to CGMSC Modal -->
 <!-- Freeze Indent & Send to CGMSC Modal -->
-<ng-container *ngIf="isFreezeModalOpen">
+ <ng-container *ngIf="isFreezeModalOpen">
   <div class="modal-backdrop fade show"></div>
 
   <div
@@ -313,7 +313,7 @@
         </div>
 
         <div class="modal-body p-0 bg-white">
-          <!-- Mobile No -->
+        
           <div class="row g-0 border-bottom align-items-center">
             <label
               for="freezeMobileNo"
@@ -335,7 +335,7 @@
             </div>
           </div>
 
-          <!-- Email -->
+        
           <div class="row g-0 border-bottom align-items-center">
             <label
               for="freezeEmail"
@@ -356,9 +356,8 @@
             </div>
           </div>
 
-          <!-- Send OTP Button -->
-           <!-- Send OTP Button & Countdown -->
-<div class="row g-0 border-bottom align-items-center">
+          
+<!-- <div class="row g-0 border-bottom align-items-center">
   <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
   <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
     <button
@@ -378,7 +377,7 @@
 
     <span *ngIf="otpSent" class="text-success small fw-semibold">OTP Sent</span>
   </div>
-</div>
+</div> -->
           <!-- <div class="row g-0 border-bottom align-items-center">
             <div class="d-none d-sm-block col-sm-4 px-3 py-2 bg-light"></div>
             <div class="col-12 col-sm-8 px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
@@ -394,7 +393,7 @@
           </div> -->
 
           <!-- Enter OTP -->
-          <div class="row g-0 border-bottom align-items-center">
+          <!-- <div class="row g-0 border-bottom align-items-center">
             <label
               for="freezeOtp"
               class="col-12 col-sm-4 px-3 py-2 bg-light text-secondary fw-semibold small mb-0"
@@ -413,7 +412,7 @@
                 [(ngModel)]="freezeForm.otp"
               />
             </div>
-          </div>
+          </div> -->
 
           <!-- Dispatch No -->
           <div class="row g-0 border-bottom align-items-start">
@@ -500,5 +499,5 @@
       </div>
     </div>
   </div>
-</ng-container>
+</ng-container> 
 </section>
