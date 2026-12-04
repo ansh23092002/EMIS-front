@@ -336,6 +336,7 @@ private clearOtpTimer(): void {
   this.otpTimerSeconds = 0;
 }
 
+
 onSentOtp(): void {
   if (this.isSendingOtp || this.otpTimerSeconds > 0 || !this.icid) {
     return;
@@ -453,9 +454,7 @@ onLetterFileSelected(event: Event): void {
   this.freezeForm.letterFile = file;
   this.freezeForm.letterFileName = file ? file.name : '';
 }
-
 onForwardToCGMSC(): void {
-  // debugger;
   if (!this.icid) {
     this.toastr.warning('Invalid Indent ID');
     return;
@@ -466,20 +465,6 @@ onForwardToCGMSC(): void {
     return;
   }
 
-  if (!this.otpSent) {
-    this.toastr.warning('Please click to send OTP first');
-    return;
-  }
-
-
-  if (!this.freezeForm.otp.trim()) {
-    this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
-    return;
-  }
-  if (!this.sentOtpCode || this.freezeForm.otp.trim() !== this.sentOtpCode) {
-  this.toastr.warning('The OTP Entered is incorrect.');
-  return;
-}
   if (!this.freezeForm.dispatchNo.trim()) {
     this.toastr.warning('Please enter Dispatch No');
     return;
@@ -523,5 +508,74 @@ onForwardToCGMSC(): void {
     },
   });
 }
+// onForwardToCGMSC(): void {
+//   // debugger;
+//   if (!this.icid) {
+//     this.toastr.warning('Invalid Indent ID');
+//     return;
+//   }
+
+//   if (!this.freezeForm.mobileNo.trim()) {
+//     this.toastr.warning('Please enter Mobile No');
+//     return;
+//   }
+
+//   if (!this.otpSent) {
+//     this.toastr.warning('Please click to send OTP first');
+//     return;
+//   }
+
+
+//   if (!this.freezeForm.otp.trim()) {
+//     this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
+//     return;
+//   }
+//   if (!this.sentOtpCode || this.freezeForm.otp.trim() !== this.sentOtpCode) {
+//   this.toastr.warning('The OTP Entered is incorrect.');
+//   return;
+// }
+//   if (!this.freezeForm.dispatchNo.trim()) {
+//     this.toastr.warning('Please enter Dispatch No');
+//     return;
+//   }
+
+//   if (!this.freezeForm.dispatchDate) {
+//     this.toastr.warning('Please select Dispatch Date');
+//     return;
+//   }
+
+//   if (!this.freezeForm.letterFile) {
+//     this.toastr.warning('Please Select Document to Upload.');
+//     return;
+//   }
+
+//   const formData = new FormData();
+//   formData.append('IndentId', String(this.icid));
+//   formData.append('Otp', this.freezeForm.otp.trim());
+//   formData.append('DispatchNo', this.freezeForm.dispatchNo.trim());
+//   formData.append('DispatchDate', this.freezeForm.dispatchDate);
+//   formData.append('ApprovedBy', String(this.indentFacility?.UserId ?? 0));
+//   formData.append('LetterFile', this.freezeForm.letterFile, this.freezeForm.letterFileName);
+
+//   this.spinner.show();
+//   this.api.post('DMEIndent/FreezeAndSendToCGMSC', formData).subscribe({
+//     next: (res: any) => {
+//       this.spinner.hide();
+//       this.toastr.success(res?.message || 'Uploaded Successfully.');
+//       this.closeFreezeModal();
+
+//       if (res?.directorateId === 12) {
+//         this.router.navigate(['/ConsolidatedIndentDMEApp']);
+//       } else if (res?.directorateId === 11) {
+//         this.router.navigate(['/ConsolidatedIndentAyushApp']);
+//       }
+//     },
+//     error: (err: any) => {
+//       this.spinner.hide();
+//       console.error('Error freezing and sending indent to CGMSC:', err);
+//       this.toastr.error(err?.error?.message || 'Somthing Wrong in Uploading');
+//     },
+//   });
+// }
 
 }
