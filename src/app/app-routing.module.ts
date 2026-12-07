@@ -12,6 +12,7 @@ const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'supplier-login', loadComponent: () => import('./component/auth/supplier-login/supplier-login.component').then(m => m.SupplierLoginComponent) },
+  { path: 'forgot-password', loadComponent: () => import('./component/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
   { path: 'MasFacilityUsersLocationsmaster', loadComponent: () => import('./component/mas-facility-users-locationsmaster/mas-facility-users-locationsmaster.component').then(m => m.MasFacilityUsersLocationsmasterComponent)},
 
   { path: 'LoginEmsSup', redirectTo: 'supplier-login', pathMatch: 'full' },

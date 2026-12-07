@@ -57,6 +57,8 @@ export class NodalProgressComponent implements OnInit {
 
   otpSent = false;
   otp = '';
+  /** TEMPORARY OTP bypass (environment.skipAfterLoginOtp) — see documentation/dme-ems-migration/otp-bypass.md. */
+  readonly skipOtp = environment.skipAfterLoginOtp;
   agreed = false;
   workingStatus: 'Y' | 'N' = 'Y';
   remark = '';
@@ -149,7 +151,7 @@ export class NodalProgressComponent implements OnInit {
       this.toastr.warning('Please accept the declaration before saving.');
       return;
     }
-    if (!this.otpSent) {
+    if (!this.skipOtp && !this.otpSent) {
       this.toastr.warning('Please send OTP and verify before saving.');
       return;
     }

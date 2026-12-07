@@ -267,6 +267,7 @@ export class SupplierLoginComponent implements OnInit {
       },
       error: (err) => {
         this.otpSending = false;
+        if (err?.error?.developerError) console.error('[Developer Error]:', err.error.developerError);
         const msg = err?.error?.message ?? 'Failed to send OTP.';
         this.otpMessage = msg;
         this.otpMessageTone = 'msg-err';

@@ -356,6 +356,11 @@
             </div>
             <button type="submit" class="btn btn-successs btn-primary text-white w-100 mb-3"
               [disabled]="dmeLoginForm.invalid || loggingIn">{{ loggingIn ? 'Logging in…' : 'Login' }}</button>
+            <div class="text-center">
+              <a routerLink="/forgot-password" [queryParams]="id ? { userId: id } : {}" class="small fw-semibold text-decoration-none">
+                Forgot password?
+              </a>
+            </div>
           </form>
         </div>
 

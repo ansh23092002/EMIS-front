@@ -378,6 +378,7 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
     const exactShellFree = new Set([
       '/login',
       '/supplier-login',
+      '/forgot-password',
       '/loginemssup',
       '/otp',
       '/collector-login',

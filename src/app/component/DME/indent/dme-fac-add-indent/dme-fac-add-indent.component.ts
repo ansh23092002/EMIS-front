@@ -105,6 +105,10 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   finalizeEmail = '';
   finalizeFacilityName = '';
   finalizeOtp = '';
+  /** TEMPORARY OTP bypass (environment.skipAfterLoginOtp) — see documentation/dme-ems-migration/otp-bypass.md. */
+  readonly skipOtp = environment.skipAfterLoginOtp;
+  /** True after the popup was opened once on this page; reopening must not wipe the OTP state. */
+  private finalizeFormStarted = false;
   finalizeDispatchNo = '';
   finalizeDispatchDate = '';
   letterFile: File | null = null;
@@ -376,7 +380,11 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.resetFinalizeForm();
+    // Reopening (e.g. after printing the report) keeps the OTP already sent, typed values and files.
+    if (!this.finalizeFormStarted) {
+      this.resetFinalizeForm();
+      this.finalizeFormStarted = true;
+    }
     this.showFinalizeModal = true;
     this.http
       .get<Record<string, unknown>>(
@@ -384,8 +392,9 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (res) => {
-          this.finalizeMobile = String(res['mobile'] ?? res['Mobile'] ?? '');
-          this.finalizeEmail = String(res['email'] ?? res['Email'] ?? '');
+          // Keep a number/email the user already edited in this popup.
+          this.finalizeMobile ||= String(res['mobile'] ?? res['Mobile'] ?? '');
+          this.finalizeEmail ||= String(res['email'] ?? res['Email'] ?? '');
           this.finalizeFacilityName = String(res['facilityName'] ?? res['FacilityName'] ?? '');
         },
         error: (e) => {
@@ -446,12 +455,8 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   }
 
   submitFinalize(): void {
-    if (!this.finalizeOtp.trim()) {
+    if (!this.skipOtp && !this.finalizeOtp.trim()) {
       this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
-      return;
-    }
-    if (!this.otpSent) {
-      this.toastr.warning('Please click to send OTP first');
       return;
     }
     if (!this.finalizeDispatchNo.trim()) {
@@ -487,7 +492,9 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
     form.append('userId', String(this.userId));
     form.append('otp', this.finalizeOtp.trim());
     form.append('dispatchNo', this.finalizeDispatchNo.trim());
-    form.append('dispatchDate', this.finalizeDispatchDate.trim());
+    // Calendar gives yyyy-MM-dd; API expects dd/MM/yyyy.
+    const [y, m, d] = this.finalizeDispatchDate.trim().split('-');
+    form.append('dispatchDate', d ? `${d}/${m}/${y}` : this.finalizeDispatchDate.trim());
     form.append('letter', this.letterFile, this.letterFile.name);
     form.append('spec', this.specFile, this.specFile.name);
 

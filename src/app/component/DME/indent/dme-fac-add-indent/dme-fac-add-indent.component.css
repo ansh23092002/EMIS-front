@@ -142,6 +142,7 @@
 }
 
 .finalize-grid input[type='text'],
+.finalize-grid input[type='date'],
 .finalize-grid input[type='email'] {
   min-height: 36px;
   border: 1px solid #cbd5e1;
@@ -152,6 +153,7 @@
 }
 
 :host-context(html[data-theme='dark']) .finalize-grid input[type='text'],
+:host-context(html[data-theme='dark']) .finalize-grid input[type='date'],
 :host-context(html[data-theme='dark']) .finalize-grid input[type='email'] {
   background: #0c0e12;
   border-color: #334155;
