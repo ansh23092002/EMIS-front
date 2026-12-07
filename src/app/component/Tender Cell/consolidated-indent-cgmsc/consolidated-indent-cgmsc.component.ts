@@ -98,8 +98,65 @@ export class ConsolidatedIndentCGMSCComponent implements OnInit, AfterViewInit {
   Diectorateid: number | null = null;
 
   dispatchData: ApprovedFacilityIndentReportDto[] = [];
-  dataSource = new MatTableDataSource<ApprovedFacilityIndentReportDto>([]);
-
+  // dataSource = new MatTableDataSource<ApprovedFacilityIndentReportDto>([]);
+ dataSource = [
+  {
+    description: 'IND/2026/001',
+    indentid: 1001,
+    location_id: 101,
+    directorate_id: 11,
+    financial_year_id: 19,
+    CONSOLIDATED_DATE: '01/12/2026',
+    FINAL_QTY: 1500,
+    nosindentQTY: 25,
+    EStatus: 'Completed',
+    uploadStatus: 'Uploaded',
+    user_name: 'Test User',
+    USER_ID: 80,
+    Dirapproved: 'Approved',
+    DispatchNo: 'DSP/2026/001',
+    DispatchDT: '02/12/2026',
+    cgmscapp: 'Y'
+  },
+  {
+    description: 'IND/2026/002',
+    indentid: 1002,
+    location_id: 102,
+    directorate_id: 11,
+    financial_year_id: 19,
+    CONSOLIDATED_DATE: '28/11/2026',
+    FINAL_QTY: 2200,
+    nosindentQTY: 32,
+    EStatus: 'Completed',
+    uploadStatus: 'Not Uploaded',
+    user_name: 'Test User',
+    USER_ID: 80,
+    Dirapproved: 'Approved',
+    DispatchNo: 'DSP/2026/002',
+    DispatchDT: '30/11/2026',
+    cgmscapp: 'N'
+  },
+  {
+    description: 'IND/2026/003',
+    indentid: 1003,
+    location_id: 103,
+    directorate_id: 11,
+    financial_year_id: 19,
+    CONSOLIDATED_DATE: '25/11/2026',
+    FINAL_QTY: 1800,
+    nosindentQTY: 18,
+    EStatus: 'Completed',
+    uploadStatus: 'Uploaded',
+    user_name: 'Test User',
+    USER_ID: 80,
+    Dirapproved: 'Approved',
+    DispatchNo: null,
+    DispatchDT: null,
+    cgmscapp: null
+  }
+];
+  
+approvingRowId: number | null = null;
   @ViewChild('paginator') paginator!: MatPaginator;
   @ViewChild('sort') sort!: MatSort;
 
@@ -136,10 +193,10 @@ export class ConsolidatedIndentCGMSCComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     if (this.paginator) {
-      this.dataSource.paginator = this.paginator;
+      // this.dataSource.paginator = this.paginator;
     }
     if (this.sort) {
-      this.dataSource.sort = this.sort;
+      // this.dataSource.sort = this.sort;
     }
   }
 
@@ -266,15 +323,16 @@ export class ConsolidatedIndentCGMSCComponent implements OnInit, AfterViewInit {
             ...item,
             sno: index + 1,
           }));
-          console.log('GetConsolidationAprovReport=:', this.dispatchData);
-          this.dataSource.data = this.dispatchData;
+          // console.log('GetConsolidationAprovReport=:', this.dispatchData);
+          // this.dataSource.data = this.dispatchData;
+         
 
           if (this.paginator) {
-            this.dataSource.paginator = this.paginator;
+            // this.dataSource.paginator = this.paginator;
             this.paginator.firstPage();
           }
           if (this.sort) {
-            this.dataSource.sort = this.sort;
+            // this.dataSource.sort = this.sort;
           }
 
           this.cdr.detectChanges();
@@ -290,20 +348,59 @@ export class ConsolidatedIndentCGMSCComponent implements OnInit, AfterViewInit {
 
   applyTextFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value ?? '';
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    // this.dataSource.filter = filterValue.trim().toLowerCase();
 
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+    // if (this.dataSource.paginator) {
+    //   // this.dataSource.paginator.firstPage();
+    // }
   }
 
   onShowIndentReport(row: ApprovedFacilityIndentReportDto): void {
     console.log('Show Indent for IndentId:', row.IndentId);
   }
 
-  onApproveRow(row: ApprovedFacilityIndentReportDto): void {
-    console.log('Approve row:', row);
+
+
+onApproveRow(row: ApprovedFacilityIndentReportDto): void {
+  console.log('Approve row:', row);
+
+  const anyRow = row as any;
+  const payload = {
+    IndentId: Number(anyRow?.indentId ?? anyRow?.indentid ?? 0),
+    UserId: Number(anyRow?.userId ?? anyRow?.USER_ID ?? 0),
+    FinancialYearId: Number(anyRow?.financialYearId ?? anyRow?.financial_year_id ?? 0)
+  };
+
+  if (!payload.IndentId) {
+    console.error('Invalid IndentId:', row);
+    return;
   }
+
+  this.approvingRowId = payload.IndentId;
+
+  const options = {
+    headers: {
+      accept: '*/*',
+      'Content-Type': 'application/json'
+    }
+  };
+
+  // Agar this.apiUrls mein already '/api/' hai to 'POCell/forwardIndent' use karein;
+  // warna 'api/POCell/forwardIndent' use karein.
+   this.api.post('POCell/forwardIndent', payload, options).subscribe({
+    next: (res: any) => {
+      console.log('Forward indent success:', res);
+      this.approvingRowId = null;
+
+      anyRow.DirApproved = 'Approved';
+      anyRow.cgmscapp = 'Y';
+    }, 
+    error: (err: any) => {
+      console.error('Forward indent error:', err);
+      this.approvingRowId = null;
+    }
+  });
+}
 
   onDownloadFacilityLetter(row: ApprovedFacilityIndentReportDto): void {
     console.log('Download Facility Indent Letter for IndentId:', row.IndentId);
