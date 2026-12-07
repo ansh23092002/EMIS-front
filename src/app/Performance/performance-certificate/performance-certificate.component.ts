@@ -74,6 +74,8 @@ export class PerformanceCertificateComponent implements OnInit {
   perfIagree = false;
   perfOtp = '';
   perfOtpSent = false;
+  /** TEMPORARY OTP bypass (environment.skipAfterLoginOtp) — see documentation/dme-ems-migration/otp-bypass.md. */
+  readonly skipOtp = environment.skipAfterLoginOtp;
 
   // File Forward modal
   forwardPoId = 0;

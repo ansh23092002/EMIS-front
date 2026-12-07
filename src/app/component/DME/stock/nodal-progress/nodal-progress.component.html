@@ -1,7 +1,7 @@
 <div class="dme-stock-page">
   <div class="note-bar">
     Note: Weekly progress report entry. Select the equipment, tick the rows checked,
-    mark Working / Not Working status and save the report after OTP verification.
+    mark Working / Not Working status and save the report<ng-container *ngIf="!skipOtp"> after OTP verification</ng-container>.
   </div>
 
   <div class="datagrid">
@@ -109,7 +109,8 @@
         </label>
       </div>
 
-      <div class="progress-form__row progress-form__otp">
+      <!-- TEMPORARY OTP bypass (environment.skipAfterLoginOtp) — see documentation/dme-ems-migration/otp-bypass.md. -->
+      <div class="progress-form__row progress-form__otp" *ngIf="!skipOtp">
         <button type="button" class="btn btn--primary" [disabled]="sendingOtp" (click)="sendOtp()">
           {{ sendingOtp ? 'Sending...' : 'Send OTP' }}
         </button>
@@ -120,7 +121,7 @@
         <button
           type="button"
           class="btn btn--primary"
-          [disabled]="saving || !otpSent || !agreed"
+          [disabled]="saving || (!skipOtp && !otpSent) || !agreed"
           (click)="save()">
           {{ saving ? 'Saving...' : 'Save Report' }}
         </button>

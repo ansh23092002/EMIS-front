@@ -221,7 +221,7 @@
         <button type="button" class="modal-close" (click)="closeFinalizeModal()" [disabled]="finalizeLoading">×</button>
       </div>
       <p class="finalize-hint">
-        Print indent report, get seal/signature, enter dispatch details, verify OTP, then upload covering letter (≤2&nbsp;MB)
+        Print indent report, get seal/signature, enter dispatch details<ng-container *ngIf="!skipOtp">, verify OTP</ng-container>, then upload covering letter (≤2&nbsp;MB)
         and specification PDF (≤5&nbsp;MB).
       </p>
       <div class="finalize-grid">
@@ -230,7 +230,8 @@
           <span>Mobile :-</span>
           <input type="text" [(ngModel)]="finalizeMobile" name="finalizeMobile" maxlength="15" />
         </label>
-        <div class="otp-field">
+        <!-- TEMPORARY OTP bypass: hidden while environment.skipAfterLoginOtp = true (documentation/dme-ems-migration/otp-bypass.md) -->
+        <div class="otp-field" *ngIf="!skipOtp">
           <label for="finalizeOtp">Enter OTP :-</label>
           <div class="otp-row">
             <input

@@ -105,6 +105,8 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   finalizeEmail = '';
   finalizeFacilityName = '';
   finalizeOtp = '';
+  /** TEMPORARY OTP bypass (environment.skipAfterLoginOtp) — see documentation/dme-ems-migration/otp-bypass.md. */
+  readonly skipOtp = environment.skipAfterLoginOtp;
   /** True after the popup was opened once on this page; reopening must not wipe the OTP state. */
   private finalizeFormStarted = false;
   finalizeDispatchNo = '';
@@ -453,7 +455,7 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
   }
 
   submitFinalize(): void {
-    if (!this.finalizeOtp.trim()) {
+    if (!this.skipOtp && !this.finalizeOtp.trim()) {
       this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
       return;
     }
