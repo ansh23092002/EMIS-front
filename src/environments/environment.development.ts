@@ -7,7 +7,7 @@ export const environment = {
   // performance certificate) until SMS works on the server. Must match API OtpSms__SkipAfterLoginOtp.
   // Set false to bring OTP back — see documentation/dme-ems-migration/otp-bypass.md
   skipAfterLoginOtp: true,
-  // apiUrl: 'https://localhost:7036/api', // local API (dotnet run --launch-profile https)
+  apiUrl: 'https://localhost:7036/api', // local API (dotnet run --launch-profile https)
   // apiUrl: 'http://localhost:5169/api', // local API, http profile
-   apiUrl: 'https://cgmsc.gov.in/emsapi/api',
+  //  apiUrl: 'https://cgmsc.gov.in/emsapi/api',
 };

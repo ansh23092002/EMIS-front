@@ -199,6 +199,9 @@ onDownloadDirectorateLetter(row: ConsolidatedIndentItem): void {
 }
 
 onValidateAndApprove(row: ConsolidatedIndentItem): void {
+  if (row?.DirApproved === 'Approved') {
+    return;
+  }
   this.router.navigate(['/DMEFACAPPROVE'], {
     queryParams: { ICID: row.IndentId }
   });
