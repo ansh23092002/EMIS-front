@@ -80,8 +80,19 @@
           <label class="form-check-label fw-semibold" for="updationNo">No</label>
         </div>
       </div>
-
-      <div class="col-12 col-md-4 px-3 py-2 d-flex align-items-center justify-content-md-end justify-content-center">
+<div class="col-12 col-md-4 px-3 py-2 d-flex align-items-center justify-content-md-end justify-content-center">
+  <button
+    type="button"
+    class="btn fw-semibold border px-3 py-2"
+    [style.background-color]="'rgba(235, 217, 132, 0.45)'"
+    [style.border-color]="'#0284c7'"
+    [style.color]="'#0f172a'"
+    (click)="freezeAndSendToCGMSC()"
+  >
+    Freez Indent &amp; Send to CGMSC
+  </button>
+</div>
+      <!-- <div class="col-12 col-md-4 px-3 py-2 d-flex align-items-center justify-content-md-end justify-content-center">
         <button
           type="button"
           class="btn btn-secondary text-dark fw-semibold border px-3 py-2"
@@ -89,7 +100,7 @@
         >
           Freez Indent &amp; Send to CGMSC
         </button>
-      </div>
+      </div> -->
     </div>
   </div>
 
@@ -252,7 +263,20 @@
         </ng-container>
   
         <!-- Action (+ button to save/update qty) -->
-        <ng-container matColumnDef="Action">
+         <ng-container matColumnDef="Action">
+  <th mat-header-cell *matHeaderCellDef class="text-center px-3">Action</th>
+  <td mat-cell *matCellDef="let element" class="text-center px-3">
+  <button type="button"
+  class="btn btn-sm btn-success rounded-circle border border-2 d-inline-flex align-items-center justify-content-center shadow p-0"
+  style="width: 32px; height: 32px; background-color: #14532d; border-color: #052e16;"
+  [title]="updationRequired === 'Y' ? 'Add / Update Quantity' : 'Updation not required'"
+  [disabled]="updationRequired !== 'Y'"
+  (click)="onSaveRowQty(element); $event.stopPropagation()">
+  <i class="bi bi-plus-lg text-success fw-bolder fs-6"></i>
+</button>
+  </td>
+</ng-container>
+        <!-- <ng-container matColumnDef="Action">
           <th mat-header-cell *matHeaderCellDef class="text-center px-3">Action</th>
           <td mat-cell *matCellDef="let element" class="text-center px-3">
             <button type="button"
@@ -262,7 +286,7 @@
               <i class="bi bi-plus-lg text-success fw-bolder fs-6"></i>
             </button>
           </td>
-        </ng-container>
+        </ng-container> -->
   
         <tr mat-header-row *matHeaderRowDef="savedIndentDisplayedColumns; sticky: true" class="bg-light border-bottom">
         </tr>
@@ -306,7 +330,7 @@
           <h6 class="modal-title fw-semibold mb-0">Freeze Indent &amp; Send to CGMSC</h6>
           <button
             type="button"
-            class="btn-close btn-close-white"
+            class="btn-close btn-close-white btn-primary"
             aria-label="Close"
             (click)="closeFreezeModal()"
           ></button>

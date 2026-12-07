@@ -123,7 +123,23 @@
       </ng-container>
 
       <!-- Click to Validate & Approve Indent -->
-  <ng-container matColumnDef="validateApprove">
+       <ng-container matColumnDef="validateApprove">
+  <th mat-header-cell *matHeaderCellDef class="text-center px-3">Click to Validate &amp; Approve Indent</th>
+  <td mat-cell *matCellDef="let element" class="text-center px-3">
+    <button
+      type="button"
+      class="btn btn-sm btn-success rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm p-0"
+      style="width: 30px; height: 30px; background-color: #157347; border-color: #146c43;"
+      [disabled]="element.DirApproved === 'Approved'"
+      [style.opacity]="element.DirApproved === 'Approved' ? '0.5' : '1'"
+      [style.cursor]="element.DirApproved === 'Approved' ? 'not-allowed' : 'pointer'"
+      [title]="element.DirApproved === 'Approved' ? 'Already Approved' : 'Validate & Approve Indent'"
+      (click)="onValidateAndApprove(element); $event.stopPropagation()">
+      <i class="bi bi-plus-lg text-dark fw-bold" style="font-size: 20px; -webkit-text-stroke: 1.5px #305b15;"></i>
+    </button>
+  </td>
+</ng-container>
+  <!-- <ng-container matColumnDef="validateApprove">
   <th mat-header-cell *matHeaderCellDef class="text-center px-3">Click to Validate &amp; Approve Indent</th>
   <td mat-cell *matCellDef="let element" class="text-center px-3">
     <button
@@ -135,7 +151,7 @@
       <i class="bi bi-plus-lg text-dark fw-bold" style="font-size: 20px; -webkit-text-stroke: 1.5px #305b15;"></i>
     </button>
   </td>
-</ng-container>
+</ng-container> -->
 
       <!-- Indent Report -->
       <ng-container matColumnDef="indentReport">
