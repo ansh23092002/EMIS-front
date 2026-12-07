@@ -9,6 +9,7 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { OnDestroy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 export interface IndentFacilityDetail {
   UserId: number | null;
   UserName: string | null;
@@ -106,7 +107,7 @@ sentOtpCode = '';
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,private http: HttpClient
   ) {
   
   }
@@ -335,31 +336,33 @@ private clearOtpTimer(): void {
   this.otpTimerSeconds = 0;
 }
 
+
 onSentOtp(): void {
-  // debugger;
   if (this.isSendingOtp || this.otpTimerSeconds > 0 || !this.icid) {
     return;
   }
 
   const mobile = this.freezeForm.mobileNo.trim();
-  const email = this.freezeForm.email.trim();
-
-  if (!mobile && !email) {
-    this.toastr.warning('Please enter Mobile No or Email');
+  if (!mobile) {
+    this.toastr.warning('Please enter Mobile No');
     return;
   }
 
-  const userId = this.indentFacility?.UserId ?? 0;
+  const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+  this.sentOtpCode = generatedOtp;
+
+  const smsUrl = 'https://dpdmis.in/SMSASP/api/SmsTest/Send';
   const payload = {
-    UserId: userId,
-    Mobile: mobile,
-    Email: email || 'string',
+    mobileNo: mobile,
+    message: `OTP for Login on EMIS is ${generatedOtp}`,
+    templateId: '1407162263151118865',
+    smsServiceType: 'otpmsg',
   };
 
   this.isSendingOtp = true;
   this.spinner.show();
 
-  this.api.post(`DMEOrder/facility-indents/${this.icid}/send-otp`, payload).subscribe({
+  this.http.post(smsUrl, payload).subscribe({
     next: (res: any) => {
       this.isSendingOtp = false;
       this.spinner.hide();
@@ -371,12 +374,55 @@ onSentOtp(): void {
     error: (err: any) => {
       this.isSendingOtp = false;
       this.spinner.hide();
+      this.sentOtpCode = '';
       console.error('Error sending OTP:', err);
       this.toastr.error(err?.error?.message || 'Failed to send OTP');
       this.cdr.detectChanges();
     },
   });
 }
+// onSentOtp(): void {
+//   // debugger;
+//   if (this.isSendingOtp || this.otpTimerSeconds > 0 || !this.icid) {
+//     return;
+//   }
+
+//   const mobile = this.freezeForm.mobileNo.trim();
+//   const email = this.freezeForm.email.trim();
+
+//   if (!mobile && !email) {
+//     this.toastr.warning('Please enter Mobile No or Email');
+//     return;
+//   }
+
+//   const userId = this.indentFacility?.UserId ?? 0;
+//   const payload = {
+//     UserId: userId,
+//     Mobile: mobile,
+//     Email: email || 'string',
+//   };
+
+//   this.isSendingOtp = true;
+//   this.spinner.show();
+
+//   this.api.post(`DMEOrder/facility-indents/${this.icid}/send-otp`, payload).subscribe({
+//     next: (res: any) => {
+//       this.isSendingOtp = false;
+//       this.spinner.hide();
+//       this.otpSent = true;
+//       this.toastr.success(res?.message || 'OTP sent successfully');
+//       this.startOtpCountdown(60);
+//       this.cdr.detectChanges();
+//     },
+//     error: (err: any) => {
+//       this.isSendingOtp = false;
+//       this.spinner.hide();
+//       console.error('Error sending OTP:', err);
+//       this.toastr.error(err?.error?.message || 'Failed to send OTP');
+//       this.cdr.detectChanges();
+//     },
+//   });
+// }
 // freezeAndSendToCGMSC(): void {
 //   if (!this.icid) {
 //     this.toastr.warning('Invalid Indent ID');
@@ -408,9 +454,7 @@ onLetterFileSelected(event: Event): void {
   this.freezeForm.letterFile = file;
   this.freezeForm.letterFileName = file ? file.name : '';
 }
-
 onForwardToCGMSC(): void {
-  // debugger;
   if (!this.icid) {
     this.toastr.warning('Invalid Indent ID');
     return;
@@ -418,16 +462,6 @@ onForwardToCGMSC(): void {
 
   if (!this.freezeForm.mobileNo.trim()) {
     this.toastr.warning('Please enter Mobile No');
-    return;
-  }
-
-  if (!this.otpSent) {
-    this.toastr.warning('Please click to send OTP first');
-    return;
-  }
-
-  if (!this.freezeForm.otp.trim()) {
-    this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
     return;
   }
 
@@ -474,5 +508,74 @@ onForwardToCGMSC(): void {
     },
   });
 }
+// onForwardToCGMSC(): void {
+//   // debugger;
+//   if (!this.icid) {
+//     this.toastr.warning('Invalid Indent ID');
+//     return;
+//   }
+
+//   if (!this.freezeForm.mobileNo.trim()) {
+//     this.toastr.warning('Please enter Mobile No');
+//     return;
+//   }
+
+//   if (!this.otpSent) {
+//     this.toastr.warning('Please click to send OTP first');
+//     return;
+//   }
+
+
+//   if (!this.freezeForm.otp.trim()) {
+//     this.toastr.warning('Please Submit 4 digit OTP sent on your mobile/email ');
+//     return;
+//   }
+//   if (!this.sentOtpCode || this.freezeForm.otp.trim() !== this.sentOtpCode) {
+//   this.toastr.warning('The OTP Entered is incorrect.');
+//   return;
+// }
+//   if (!this.freezeForm.dispatchNo.trim()) {
+//     this.toastr.warning('Please enter Dispatch No');
+//     return;
+//   }
+
+//   if (!this.freezeForm.dispatchDate) {
+//     this.toastr.warning('Please select Dispatch Date');
+//     return;
+//   }
+
+//   if (!this.freezeForm.letterFile) {
+//     this.toastr.warning('Please Select Document to Upload.');
+//     return;
+//   }
+
+//   const formData = new FormData();
+//   formData.append('IndentId', String(this.icid));
+//   formData.append('Otp', this.freezeForm.otp.trim());
+//   formData.append('DispatchNo', this.freezeForm.dispatchNo.trim());
+//   formData.append('DispatchDate', this.freezeForm.dispatchDate);
+//   formData.append('ApprovedBy', String(this.indentFacility?.UserId ?? 0));
+//   formData.append('LetterFile', this.freezeForm.letterFile, this.freezeForm.letterFileName);
+
+//   this.spinner.show();
+//   this.api.post('DMEIndent/FreezeAndSendToCGMSC', formData).subscribe({
+//     next: (res: any) => {
+//       this.spinner.hide();
+//       this.toastr.success(res?.message || 'Uploaded Successfully.');
+//       this.closeFreezeModal();
+
+//       if (res?.directorateId === 12) {
+//         this.router.navigate(['/ConsolidatedIndentDMEApp']);
+//       } else if (res?.directorateId === 11) {
+//         this.router.navigate(['/ConsolidatedIndentAyushApp']);
+//       }
+//     },
+//     error: (err: any) => {
+//       this.spinner.hide();
+//       console.error('Error freezing and sending indent to CGMSC:', err);
+//       this.toastr.error(err?.error?.message || 'Somthing Wrong in Uploading');
+//     },
+//   });
+// }
 
 }

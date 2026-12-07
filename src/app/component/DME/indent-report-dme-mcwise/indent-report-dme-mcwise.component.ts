@@ -400,6 +400,7 @@ onSentOtp(): void {
     },
   });
 }
+
 // freezeAndSendToCGMSC(): void {
 //   if (!this.icid) {
 //     this.toastr.warning('Invalid Indent ID');
@@ -499,3 +500,5 @@ onForwardToCGMSC(): void {
 }
 
 }
+
+
