@@ -56,7 +56,7 @@ const VARIANT_CONFIG: Record<string, { title: string; accent: string; approvalTy
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
       <div class="empty-row" *ngIf="!dataSource.data.length">Select supplier/tender and click Show.</div>
-      <mat-paginator #paginator [pageSizeOptions]="[10,15,30]" showFirstLastButtons></mat-paginator>
+      <mat-paginator #paginator [pageSizeOptions]="[15, 30]" showFirstLastButtons></mat-paginator>
     </div>
   </div>
 </div>`,

@@ -86,10 +86,6 @@
   padding: 6px 10px 8px;
 }
 
-.emis-sidebar.collapsed:not(.theme-dark) .nav-group + .nav-group {
-  margin-top: 6px;
-}
-
 .emis-sidebar.collapsed:not(.theme-dark) .nav-link,
 .emis-sidebar.collapsed:not(.theme-dark) .nav-button {
   min-height: 44px;
@@ -169,10 +165,6 @@
 
 .emis-sidebar.theme-dark.collapsed .sidebar-nav {
   padding: 6px 10px 8px;
-}
-
-.emis-sidebar.theme-dark.collapsed .nav-group + .nav-group {
-  margin-top: 6px;
 }
 
 .emis-sidebar.theme-dark.collapsed .nav-link,
@@ -417,12 +409,33 @@
   padding: 0;
 }
 
-.nav-group + .nav-group {
-  margin-top: 2px;
-}
-
 .nav-group {
   position: relative;
+}
+
+/* One gap between every pair of links (menus, submenus, flyout; expanded or collapsed) */
+.emis-sidebar,
+.nav-flyout {
+  --nav-gap: 4px;
+}
+
+.nav-group + .nav-group,
+.subnav-list > li + li,
+.flyout-link + .flyout-link {
+  margin-top: var(--nav-gap);
+}
+
+/* Each link except the first covers the gap above it: hover never drops between links
+   and a click in the gap opens the link below. (::before is the active bar, so ::after is used.) */
+.nav-group + .nav-group > :is(.nav-link, .nav-button)::after,
+.subnav-list > li > .subnav-link::after,
+.flyout-link + .flyout-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--nav-gap);
 }
 
 .nav-link,
@@ -559,7 +572,7 @@
 }
 
 .subnav-list {
-  margin: 4px 0 6px 14px;
+  margin: var(--nav-gap) 0 0 14px;
   padding-left: 12px;
   border-left: 1px dashed var(--sidebar-border);
 }
@@ -661,6 +674,7 @@
 }
 
 .flyout-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;

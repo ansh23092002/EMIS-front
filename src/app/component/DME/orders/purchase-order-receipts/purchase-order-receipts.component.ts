@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
@@ -54,7 +55,7 @@ interface PoReceiptDeskRow {
 @Component({
   selector: 'app-purchase-order-receipts',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
+  imports: [MatPaginatorModule, CommonModule, FormsModule, NgSelectModule, DmePageSkeletonComponent],
   templateUrl: './purchase-order-receipts.component.html',
   styleUrls: ['./purchase-order-receipts.component.css'],
 })
@@ -195,10 +196,10 @@ export class PurchaseOrderReceiptsComponent implements OnInit {
 
   private mapYears(raw: unknown): FinancialYearOption[] {
     const arr = Array.isArray(raw) ? raw : [];
-    return arr.map((r: Record<string, unknown>) => ({
-      FinancialYearId: Number(r['FinancialYearId'] ?? r['financialYearId'] ?? 0),
-      Year: String(r['Year'] ?? r['year'] ?? ''),
-    }));
+    return arr.map((r: Record<string, unknown>) => {
+      const id = Number(r['FinancialYearId'] ?? r['financialYearId'] ?? 0);
+      return { FinancialYearId: id, Year: String(r['Year'] ?? r['year'] ?? '') };
+    });
   }
 
   private mapItems(raw: unknown): PoEquipmentOption[] {

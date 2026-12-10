@@ -905,7 +905,7 @@ onApproveRow(row: ApprovedFacilityIndentReportDto): void {
 //       </div>
 
 //       <div class="card-footer bg-white border-top border-light-subtle p-0">
-//         <mat-paginator #paginator [pageSizeOptions]="[10,20,30,50]" showFirstLastButtons class="border-0"></mat-paginator>
+//         <mat-paginator #paginator [pageSizeOptions]="[20, 30, 50]" showFirstLastButtons class="border-0"></mat-paginator>
 //     </div>
 //   </div>
 
@@ -1023,7 +1023,7 @@ onApproveRow(row: ApprovedFacilityIndentReportDto): void {
 //                                         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
 //                                         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 //                                     </table>
-//                                     <mat-paginator #paginator [pageSizeOptions]="[5,10, 15, 30]"
+//                                     <mat-paginator #paginator [pageSizeOptions]="[5, 15, 30]"
 //                                         showFirstLastButtons></mat-paginator>
 //                                 </div>
 //                             </div>

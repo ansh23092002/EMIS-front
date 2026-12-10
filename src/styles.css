@@ -446,6 +446,12 @@ canvas {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Supplier-style flex pages: the grid fills down to the page padding, so the gap below the table equals the
+   gap at its sides (the viewport cap above stopped it short). Pages with an entry form keep their own height. */
+.page-outlet-wrapper :is(.supplier-po-page, .it-page, .dme-stock-page):not(:has(> .entry-card)) > .datagrid {
+  max-height: none;
+}
+
 /* Outermost wrapper only: as wide as its content */
 .page-outlet-wrapper
   :is(.datagrid, .table-wrap, .grid-scroll, .table-responsive, .table-container):not(
