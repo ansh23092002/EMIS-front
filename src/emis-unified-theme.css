@@ -81,6 +81,10 @@ html[data-theme='dark'] {
   --mat-select-enabled-arrow-color: var(--emis-muted);
   --mat-select-placeholder-text-color: var(--emis-placeholder);
 
+  /* Table corners run parallel to the page card's corners: table radius = page radius - page inset */
+  --page-inset: 12px;
+  --table-radius: max(8px, calc(var(--shell-radius, 28px) - var(--page-inset)));
+
   color: var(--emis-text);
 }
 
@@ -96,7 +100,12 @@ html[data-theme='dark'] {
 .emis-page-content:not(.content-area--login) .mat-elevation-z8:has(> .mat-mdc-table) {
   background: var(--emis-surface);
   border: 1px solid var(--emis-border) !important;
-  border-radius: 8px !important;
+  border-radius: var(--table-radius) !important;
+}
+
+/* Component table frames (.table-wrap, .table-container) get the same corner as the page */
+.emis-page-content:not(.content-area--login) :is(.table-wrap, .table-container) {
+  border-radius: var(--table-radius) !important;
   box-shadow: var(--emis-shadow) !important;
 }
 
@@ -755,7 +764,7 @@ html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) .bi {
 /* ---------- Page root ---------- */
 .emis-page-content:not(.content-area--login) .page-outlet-wrapper > * > .container-fluid {
   min-height: 0 !important;
-  padding: 8px 12px 12px !important;
+  padding: 8px var(--page-inset) var(--page-inset) !important;
   margin-top: 0 !important;
   background: transparent !important;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -807,7 +816,7 @@ html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) .bi {
 .emis-page-content:not(.content-area--login) .page-outlet-wrapper > * > .container-fluid .card:has(form, table, input, select, ng-select, mat-table) :is(.table-responsive, .mat-elevation-z8, .table-container) {
   background: var(--emis-surface) !important;
   border: 1px solid var(--emis-border) !important;
-  border-radius: 8px !important;
+  border-radius: var(--table-radius) !important;
   overflow: auto;
 }
 
@@ -987,7 +996,7 @@ html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) .bi {
   max-height: calc(100vh - 230px);
   overflow: auto !important;
   margin-top: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--table-radius) !important;
 }
 
 .emis-page-content:not(.content-area--login) .page-outlet-wrapper > * > .container-fluid :is(.table-responsive, .mat-elevation-z8, .table-container) :is(.table > thead > tr > th, th.mat-mdc-header-cell) {
@@ -1005,6 +1014,13 @@ html[data-theme='dark'] .print-btn.pdf-btn:hover:not(:disabled) .bi {
 .emis-page-content:not(.content-area--login) .page-outlet-wrapper > * > .container-fluid .card > .card-footer.p-0 {
   padding: 0 !important;
   background: transparent !important;
+}
+
+/* Below 992px the page card has square corners (styles.css), so tables keep a small radius */
+@media (max-width: 991.98px) {
+  .emis-page-content:not(.content-area--login) {
+    --table-radius: 8px;
+  }
 }
 
 /* Mobile: full-width buttons and fields like the supplier toolbar */
@@ -1246,7 +1262,7 @@ html[data-theme='dark'] .emis-page-content:not(.content-area--login) select.form
 .emis-page-content:not(.content-area--login) .mat-mdc-paginator {
   margin-top: 0;
   border-top: 1px solid var(--emis-border);
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--table-radius) var(--table-radius);
   font-size: 12px;
 }
 

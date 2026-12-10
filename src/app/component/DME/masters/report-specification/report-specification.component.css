@@ -70,7 +70,6 @@
   background: var(--shell-content-bg, #0c0e12);
 }
 
-.filters--compact select,
 .search-input {
   min-height: 34px;
   padding: 0 12px;
@@ -82,22 +81,12 @@
   font-family: inherit;
 }
 
-.filters--compact select {
-  min-width: 180px;
-  max-width: min(280px, 100%);
-}
-
-.filters--compact select.is-placeholder {
-  color: #94a3b8;
-}
-
 .search-input {
   min-width: 220px;
   flex: 1 1 200px;
   max-width: 360px;
 }
 
-:host-context(html[data-theme='dark']) .filters--compact select,
 :host-context(html[data-theme='dark']) .search-input {
   background: #0c0e12;
   border-color: #262b36;
@@ -172,25 +161,7 @@
   color: #dbeafe;
 }
 
-.summary-bar {
-  flex-shrink: 0;
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--table-wrap-border);
-  border-radius: 10px;
-  background: #fff;
-}
-
-:host-context(html[data-theme='dark']) .summary-bar {
-  background: #141820;
-}
-
-.summary-title {
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
+/* Summary pills are the category filter; they sit in the filter row with no box behind them */
 .summary-pills {
   display: flex;
   flex-wrap: wrap;
@@ -203,7 +174,7 @@
   background: #f8fafc;
   color: #475569;
   border-radius: 999px;
-  min-height: 28px;
+  min-height: 34px;
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -372,7 +343,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .filters--compact select,
   .search-input {
     min-width: 0;
     width: 100%;

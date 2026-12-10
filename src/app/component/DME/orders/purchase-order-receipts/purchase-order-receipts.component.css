@@ -62,32 +62,74 @@
   flex-shrink: 0;
 }
 
-.filters--compact select {
+/* Searchable filter dropdowns (ng-select): same pill look as the old <select>, type to search */
+.filters--compact ng-select.filter-select {
   min-width: 180px;
   max-width: min(360px, 100%);
   flex: 1 1 200px;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  background: #fff;
   font-size: 13px;
-  color: #334155;
 }
 
-.filters--compact select.item-select {
+.filters--compact ng-select.filter-select--wide {
   flex: 1 1 260px;
   max-width: min(480px, 100%);
 }
 
-.filters--compact select.is-placeholder {
-  color: #94a3b8;
+/* Year: only as wide as "Year: 2025-2026" plus the arrow */
+.filters--compact ng-select.filter-select--year {
+  flex: 0 0 auto;
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
 }
 
-:host-context(html[data-theme='dark']) .filters--compact select {
-  background: #0c0e12;
-  border-color: #262b36;
+.filters--compact ng-select.filter-select ::ng-deep .ng-select-container {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 6px 0 12px;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #334155;
+}
+
+.filters--compact ng-select.filter-select.ng-select-focused ::ng-deep .ng-select-container {
+  border-color: #f97316 !important;
+}
+
+.filters--compact ng-select.filter-select ::ng-deep .ng-value-container {
+  padding-left: 0 !important;
+}
+
+.filters--compact ng-select.filter-select ::ng-deep .ng-value-container .ng-input {
+  padding-left: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+
+/* Long names end in "…", like a native select */
+.filters--compact ng-select.filter-select ::ng-deep .ng-value {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Clicked to type: the box is empty (no "--All--" text, no placeholder); the value comes back when it closes */
+.filters--compact ng-select.filter-select.ng-select-opened ::ng-deep .ng-value,
+.filters--compact ng-select.filter-select.ng-select-opened ::ng-deep .ng-placeholder {
+  display: none !important;
+}
+
+:host-context(html[data-theme='dark']) .filters--compact ng-select.filter-select ::ng-deep .ng-select-container {
+  background: #0c0e12 !important;
+  border-color: #262b36 !important;
   color: #e2e8f0;
+}
+
+:host-context(html[data-theme='dark']) .filters--compact ng-select.filter-select.ng-select-focused ::ng-deep .ng-select-container {
+  border-color: #2563eb !important;
 }
 
 .clear-btn {
@@ -370,10 +412,17 @@
 }
 
 @media (max-width: 767.98px) {
-  .filters--compact select {
+  .filters--compact ng-select.filter-select {
     min-width: 0;
     width: 100%;
     max-width: none;
     flex: 1 1 100%;
+  }
+
+  .filters--compact ng-select.filter-select--year {
+    flex: 0 0 auto;
+    width: 160px;
+    min-width: 160px;
+    max-width: 160px;
   }
 }

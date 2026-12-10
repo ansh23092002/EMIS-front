@@ -3,8 +3,8 @@ import { PageEvent } from '@angular/material/paginator';
 /** Client-side paging state for plain `*ngFor` tables paired with `<mat-paginator>`. */
 export class ListPager {
   index = 0;
-  size = 10;
-  readonly sizes = [10, 25, 50, 100];
+  size = 25;
+  readonly sizes = [25, 50, 100];
 
   get start(): number {
     return this.index * this.size;
