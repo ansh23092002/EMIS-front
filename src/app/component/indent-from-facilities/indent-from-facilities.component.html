@@ -58,9 +58,7 @@
         type="button"
         class="export-btn"
         (click)="exportExcel()"
-        [disabled]="loading || !dataSource.data.length">
-        Export
-      </button>
+        [disabled]="loading || !dataSource.data.length">Export Excel</button>
     </div>
 
     <div class="search-row" *ngIf="!loading && dataSource.data.length">

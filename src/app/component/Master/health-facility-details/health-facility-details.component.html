@@ -48,9 +48,7 @@
         type="button"
         class="show-btn export-btn"
         (click)="exportCsv()"
-        [disabled]="loading || !dataSource.filteredData.length">
-        Export
-      </button>
+        [disabled]="loading || !dataSource.filteredData.length">Export CSV</button>
     </div>
 
     <!-- Skeleton Loading -->

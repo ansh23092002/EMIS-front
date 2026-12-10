@@ -59,13 +59,7 @@
     
                   <div class="export-menu-container m-2">
     
-                    <button type="button" class="btn border rounded export-btn" mat-button
-                      [matMenuTriggerFor]="exportMenu">Export</button>
-                    <mat-menu #exportMenu="matMenu">
-                      <button mat-menu-item
-                        (click)="exporter.exportTable('xlsx', { fileName: 'PODetails', sheet: 'PODetails', Props: { Author: 'cgmsc' }})">Excel</button>
-                     
-                    </mat-menu>
+                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'PODetails', sheet: 'PODetails', Props: { Author: 'cgmsc' }})">Export Excel</button>
                   </div>
                 </div>
                 <div class="table-responsive">

@@ -174,8 +174,12 @@
   background: #f8fafc;
   color: #475569;
   border-radius: 999px;
-  min-height: 34px;
-  padding: 4px 12px;
+  /* same 28px height as every toolbar filter (global rule in styles.css) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

@@ -185,9 +185,7 @@
             <i class="bi bi-list-stars me-2"></i>Consolidated Tender Items Matrix
         </h6>
         <div class="btn-group">
-            <button class="btn btn-sm rounded-pill px-3 export-btn" (click)="exporter.exportTable('xlsx')">
-                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-            </button>
+            <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx')">Export Excel</button>
         </div>
     </div>
 

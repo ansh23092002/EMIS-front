@@ -553,15 +553,7 @@
                         (keyup)="applyTextFilter($event)">
                 </div>
                 <div>
-                    <button class="btn shadow-sm export-btn" mat-button [matMenuTriggerFor]="exportMenu">
-                        <i class="bi bi-file-earmark-excel me-1"></i> Export
-                    </button>
-                    <mat-menu #exportMenu="matMenu">
-                        <button mat-menu-item
-                            (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">
-                            <i class="bi bi-file-excel text-success me-2"></i> Download Excel
-                        </button>
-                    </mat-menu>
+                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
                 </div>
             </div>
 

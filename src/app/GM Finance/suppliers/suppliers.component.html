@@ -29,16 +29,7 @@
                 </div>
 
                 <div class="export-menu-container">
-                    <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center shadow-none export-btn"
-                            mat-button [matMenuTriggerFor]="exportMenu">
-                        <i class="bi bi-file-earmark-spreadsheet me-1.5"></i> Export Report
-                    </button>
-                    <mat-menu #exportMenu="matMenu" class="rounded-3 shadow border-0">
-                        <button mat-menu-item class="small fw-medium py-2 text-dark"
-                                (click)="exporter.exportTable('xlsx', { fileName: 'PODetails', sheet: 'PODetails', Props: { Author: 'cgmsc' }})">
-                            <i class="bi bi-filetype-xlsx text-success me-2 fs-5"></i> Download Excel
-                        </button>
-                    </mat-menu>
+                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'PODetails', sheet: 'PODetails', Props: { Author: 'cgmsc' }})">Export Excel</button>
                 </div>
             </div>
         </div>

@@ -116,12 +116,8 @@
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" (click)="onsave()">
                     <i class="bi bi-cloud-arrow-up me-2"></i>Save Matrix
-                </button>    <!-- <button class="btn btn-sm rounded-pill px-3 export-btn" (click)="exporter.exportTable('xlsx')">
-                    <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-                </button> -->
-                <button class="btn btn-sm rounded-pill px-3 export-btn" (click)="exporter.exportTable('xlsx')">
-                    <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-                </button>
+                </button>    <!-- <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx')">Export Excel</button> -->
+                <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx')">Export Excel</button>
             </div>
         </div>
 
