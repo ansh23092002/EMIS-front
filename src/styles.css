@@ -1600,3 +1600,227 @@ html[data-theme='dark'] .page-outlet-wrapper .clear-btn:hover:not(:disabled) {
 body.emis-modal-open .ng-dropdown-panel {
   z-index: 10070 !important;
 }
+
+/* ================= Sidebar collapse / expand animation (desktop) =================
+   The drawer, its sidebar host and the page's left margin all move together, at the same
+   speed as the sidebar card, so collapsing and expanding slide instead of jumping. */
+:root {
+  --sidebar-anim: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 992px) {
+  .main-container mat-drawer.premium-drawer {
+    /* keep Material's open/close slide; add the width change */
+    transition: transform 400ms cubic-bezier(0.25, 0.8, 0.25, 1), width var(--sidebar-anim), max-width var(--sidebar-anim);
+  }
+
+  /* expanded host gets an explicit width (auto cannot animate); collapsed width is set above */
+  mat-drawer.premium-drawer:not(.premium-drawer--collapsed):not(.premium-drawer--dark-collapsed) app-app-sidebar {
+    display: block;
+    width: calc(var(--shell-sidebar-width) + var(--shell-gap));
+    /* exact viewport minus top + bottom gap (same as collapsed), so the card's bottom corners
+       sit above the screen edge and stay curved instead of being cut off */
+    height: calc(100vh - (var(--shell-gap) * 2));
+  }
+
+  mat-drawer.premium-drawer:not(.premium-drawer--collapsed):not(.premium-drawer--dark-collapsed) .emis-sidebar {
+    height: 100% !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+  }
+
+  mat-drawer.premium-drawer app-app-sidebar {
+    transition: width var(--sidebar-anim);
+  }
+
+  .main-container:not(.main-container--login) > .mat-drawer-content {
+    transition: margin-left var(--sidebar-anim);
+  }
+
+  /* labels fade in once the sidebar has mostly widened, so they never spill out mid-animation */
+  .emis-sidebar:not(.collapsed) :is(.nav-text, .chevron, .logout-text, .brand-copy) {
+    animation: sidebar-label-in var(--sidebar-anim) both;
+  }
+}
+
+@keyframes sidebar-label-in {
+  0%, 50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-container mat-drawer.premium-drawer,
+  mat-drawer.premium-drawer app-app-sidebar,
+  .main-container > .mat-drawer-content,
+  .emis-sidebar {
+    transition: none !important;
+  }
+
+  .emis-sidebar :is(.nav-text, .chevron, .logout-text, .brand-copy) {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+ * ONE filter look on every page (toolbar filters)
+ * ---------------------------------------------------------------------
+ * Reference: Indent-PO/Tender-Summary toolbar — 28px white pill, #e2e8f0 border, 12px text,
+ * orange focus (blue in dark mode). Covers native <select>, ng-select, text/date/number
+ * inputs and the search box inside any .table-toolbar / .filters--compact.
+ * `:not(#__filter-boost)` adds id-level specificity so page CSS (incl. ::ng-deep) can no longer
+ * give one page a different height, radius or border. Widths stay with each page.
+ * Inner controls of label pills (.field-pill / .date-pill) keep their borderless look.
+ * ===================================================================== */
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) {
+  --filter-h: 28px;
+  --filter-border: #e2e8f0;
+  --filter-bg: #ffffff;
+  --filter-text: #1e293b;
+  --filter-placeholder: #94a3b8;
+  --filter-focus: #f97316;
+}
+
+html[data-theme='dark'] .page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) {
+  --filter-border: #262b36;
+  --filter-bg: #0c0e12;
+  --filter-text: #e2e8f0;
+  --filter-placeholder: #64748b;
+  --filter-focus: #2563eb;
+}
+
+/* native select + text-like inputs + search box */
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact)
+  :is(select, input:is([type='text'], [type='search'], [type='date'], [type='month'], [type='number'], :not([type])), .toolbar-search):not(:is(.field-pill, .date-pill, ng-select, .input-group) *) {
+  height: var(--filter-h) !important;
+  min-height: var(--filter-h) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 12px !important;
+  border: 1px solid var(--filter-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--filter-bg) !important;
+  color: var(--filter-text) !important;
+  font-size: 12px !important;
+  line-height: calc(var(--filter-h) - 2px);
+  box-shadow: none !important;
+  outline: none;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) select:not(:is(.field-pill, .date-pill, .input-group) *) {
+  padding-right: 28px !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact)
+  :is(select, input, .toolbar-search):not(:is(.field-pill, .date-pill, ng-select, .input-group) *)::placeholder {
+  color: var(--filter-placeholder);
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact)
+  :is(select, input, .toolbar-search):not(:is(.field-pill, .date-pill, ng-select, .input-group) *):focus {
+  border-color: var(--filter-focus) !important;
+}
+
+/* label pills ([From | date], [Label | value ▾]) — same outer pill */
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) :is(.field-pill, .date-pill) {
+  height: var(--filter-h) !important;
+  min-height: var(--filter-h) !important;
+  border: 1px solid var(--filter-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--filter-bg) !important;
+  font-size: 12px !important;
+  box-shadow: none !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) :is(.field-pill, .date-pill) :is(select, input) {
+  height: calc(var(--filter-h) - 2px) !important;
+  min-height: 0 !important;
+  border: none !important;
+  background-color: transparent !important;
+  color: var(--filter-text) !important;
+  font-size: 12px !important;
+  box-shadow: none !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) :is(.field-pill, .date-pill):focus-within {
+  border-color: var(--filter-focus) !important;
+}
+
+/* ng-select */
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select {
+  font-size: 12px !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select > .ng-select-container {
+  min-height: var(--filter-h) !important;
+  border: 1px solid var(--filter-border) !important;
+  border-radius: 999px !important;
+  background-color: var(--filter-bg) !important;
+  color: var(--filter-text) !important;
+  box-shadow: none !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select.ng-select-single > .ng-select-container {
+  height: var(--filter-h) !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select > .ng-select-container .ng-value-container {
+  padding-left: 12px !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select.ng-select-single > .ng-select-container .ng-value-container .ng-input {
+  top: 50% !important;
+  transform: translateY(-50%);
+  padding-left: 12px !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select > .ng-select-container .ng-placeholder {
+  color: var(--filter-placeholder) !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.table-toolbar, .filters--compact) ng-select:is(.ng-select-focused, .ng-select-opened) > .ng-select-container {
+  border-color: var(--filter-focus) !important;
+}
+
+/* =====================================================================
+ * ONE Export button on every page
+ * ---------------------------------------------------------------------
+ * Green pill, 28px, 12px semibold text "Export Excel", no icon — same as the toolbar filters.
+ * Applies inside or outside a toolbar; id-level boost beats page CSS and Bootstrap .btn.
+ * ===================================================================== */
+.page-outlet-wrapper:not(#__filter-boost) :is(.export-btn, .btn-export, .btn-export-excel) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 14px !important;
+  margin: 0;
+  border: none !important;
+  border-radius: 999px !important;
+  background: #16a34a !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28) !important;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.export-btn, .btn-export, .btn-export-excel):hover:not(:disabled) {
+  background: #15803d !important;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.export-btn, .btn-export, .btn-export-excel):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.page-outlet-wrapper:not(#__filter-boost) :is(.export-btn, .btn-export, .btn-export-excel) :is(i, mat-icon) {
+  font-size: 14px;
+  width: auto;
+  height: auto;
+  margin: 0 !important;
+}

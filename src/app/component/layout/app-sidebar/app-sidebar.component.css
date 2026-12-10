@@ -28,7 +28,7 @@
   border-right: none;
   margin-right: var(--shell-gap, 16px);
   box-shadow: var(--sidebar-shadow);
-  transition: width 0.25s ease, background 0.2s ease, color 0.2s ease;
+  transition: width var(--sidebar-anim, 0.28s ease), max-width var(--sidebar-anim, 0.28s ease), border-radius var(--sidebar-anim, 0.28s ease), box-shadow var(--sidebar-anim, 0.28s ease), background 0.2s ease, color 0.2s ease;
   overflow: visible;
   position: relative;
 }
@@ -299,6 +299,7 @@
 
 .emis-sidebar.collapsed .brand-copy {
   display: none;
+  opacity: 0;
 }
 
 .emis-sidebar.collapsed .brand-row {
@@ -396,6 +397,9 @@
 
 .sidebar-nav {
   flex: 1 1 auto;
+  /* let the menu scroll inside the card; without this a long menu pushes the card
+     past the screen bottom and its rounded bottom corners are never seen */
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 4px 12px 12px;
@@ -554,6 +558,7 @@
 .collapsed .chevron,
 .collapsed .logout-text {
   display: none;
+  opacity: 0;
 }
 
 .collapsed .subnav-list {
@@ -756,6 +761,9 @@
   padding: 12px;
   border-top: 1px solid var(--sidebar-border);
   background: var(--sidebar-footer-bg);
+  /* follow the card's own bottom curve (light, dark, collapsed and island radii all differ) */
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -945,5 +953,51 @@
 @media (max-width: 576px) {
   .emis-sidebar:not(.collapsed) {
     --sidebar-width: 100%;
+  }
+}
+
+/* ================= Smooth collapse / expand =================
+   Width is animated on the card (above) and on the drawer + page margin (styles.css).
+   Here the inner pieces follow it, so nothing snaps in a single frame:
+   - labels fade out first (display waits for the fade via allow-discrete), and fade in late on expand;
+   - section and link padding glide between the wide and the rail values. */
+.nav-text,
+.logout-text,
+.brand-copy {
+  transition: opacity 0.12s ease, display 0.12s allow-discrete;
+}
+
+.chevron {
+  /* keep the open/close rotation */
+  transition: transform 0.2s ease, opacity 0.12s ease, display 0.12s allow-discrete;
+}
+
+.sidebar-top,
+.sidebar-nav,
+.sidebar-footer {
+  transition: padding var(--sidebar-anim, 0.28s ease);
+}
+
+.nav-link,
+.nav-button {
+  transition: background 0.2s ease, color 0.2s ease, padding var(--sidebar-anim, 0.28s ease);
+}
+
+.logout-btn {
+  transition: background 0.2s ease, padding var(--sidebar-anim, 0.28s ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-text,
+  .chevron,
+  .logout-text,
+  .brand-copy,
+  .sidebar-top,
+  .sidebar-nav,
+  .sidebar-footer,
+  .nav-link,
+  .nav-button,
+  .logout-btn {
+    transition: none;
   }
 }
