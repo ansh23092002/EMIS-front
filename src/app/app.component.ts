@@ -22,6 +22,7 @@ import {
   AppNotification,
   NotificationService,
 } from './service/notification.service';
+import { DmeWarrantyAlertService } from './service/dme-warranty-alert.service';
 
 @Component({
     selector: 'app-root',
@@ -192,6 +193,7 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
     private https: HttpClient,
     public readonly themeService: ThemeService,
     private readonly notificationService: NotificationService,
+    private readonly dmeWarrantyAlerts: DmeWarrantyAlertService,
     private readonly roleMenuService: RoleMenuService,
     private readonly menuAccess: MenuAccessService,
     private readonly spinner: NgxSpinnerService,
@@ -453,11 +455,23 @@ export class AppComponent implements OnInit, DoCheck, OnDestroy {
     // });
   }
   
+  /** DME facility login: equipment under warranty / expiring soon → header bell. */
+  private refreshWarrantyAlerts(activeRole: string): void {
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    const userId = Number(loginData?.user_id ?? loginData?.userId ?? 0);
+    if (activeRole === 'DME' && userId > 0) {
+      this.dmeWarrantyAlerts.refresh(userId);
+    } else {
+      this.dmeWarrantyAlerts.clear();
+    }
+  }
+
   private updateMenu() {
     const rawRoleId = sessionStorage.getItem('roleId') || localStorage.getItem('roleId');
     const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     const roleId = rawRoleId ? parseInt(rawRoleId, 10) : (loginData?.roleid ? parseInt(loginData.roleid, 10) : null);
     const activeRole = (this.role || this.basicAuthentication.getRole().roleName || localStorage.getItem('roleName') || loginData?.user_type || '').toUpperCase().trim();
+    this.refreshWarrantyAlerts(activeRole);
 
     if (roleId && !isNaN(roleId)) {
       this.currentRoleId = roleId;

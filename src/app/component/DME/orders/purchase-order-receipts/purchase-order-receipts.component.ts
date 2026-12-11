@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { Router } from '@angular/router';
@@ -59,7 +59,7 @@ interface PoReceiptDeskRow {
   templateUrl: './purchase-order-receipts.component.html',
   styleUrls: ['./purchase-order-receipts.component.css'],
 })
-export class PurchaseOrderReceiptsComponent implements OnInit {
+export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
   readonly pager = new ListPager();
   private readonly apiRoot = `${environment.apiUrl}/DMEOrder/`;
 
@@ -70,12 +70,27 @@ export class PurchaseOrderReceiptsComponent implements OnInit {
 
   selectedFinancialYearId = 0;
   selectedItemCode = '0';
+  /** '' = all, 'received', 'pending' (dispatched, not received), 'notdispatched' */
+  selectedReceiptStatus = '';
+  searchText = '';
+  readonly receiptStatusOptions = [
+    { value: '', label: 'All Status' },
+    { value: 'received', label: 'Received' },
+    { value: 'pending', label: 'Pending Receipt' },
+    { value: 'notdispatched', label: 'Not Dispatched' },
+  ];
+  private searchTimer?: ReturnType<typeof setTimeout>;
   loading = false;
   userId = 0;
   authorityId = '';
 
   get hasActiveFilter(): boolean {
-    return this.selectedFinancialYearId > 0 || (this.selectedItemCode !== '0' && !!this.selectedItemCode);
+    return (
+      this.selectedFinancialYearId > 0 ||
+      (this.selectedItemCode !== '0' && !!this.selectedItemCode) ||
+      !!this.selectedReceiptStatus ||
+      !!this.searchText.trim()
+    );
   }
 
   constructor(
@@ -92,13 +107,33 @@ export class PurchaseOrderReceiptsComponent implements OnInit {
     this.loadDesk();
   }
 
+  ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
+  }
+
   onFilterChange(): void {
     this.loadDesk();
   }
 
+  /** Debounced server-side text search (PO no, item, supplier, consignee, dispatch/receipt no). */
+  onSearchChange(): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadDesk(), 400);
+  }
+
+  clearSearch(): void {
+    if (!this.searchText) return;
+    this.searchText = '';
+    clearTimeout(this.searchTimer);
+    this.loadDesk();
+  }
+
   clearFilters(): void {
+    clearTimeout(this.searchTimer);
     this.selectedFinancialYearId = 0;
     this.selectedItemCode = '0';
+    this.selectedReceiptStatus = '';
+    this.searchText = '';
     this.loadDesk();
   }
 
@@ -124,10 +159,13 @@ export class PurchaseOrderReceiptsComponent implements OnInit {
       this.selectedItemCode && this.selectedItemCode !== '0'
         ? `&itemCode=${encodeURIComponent(this.selectedItemCode)}`
         : '';
+    const statusQ = this.selectedReceiptStatus ? `&receiptStatus=${this.selectedReceiptStatus}` : '';
+    const search = this.searchText.trim();
+    const searchQ = search ? `&search=${encodeURIComponent(search)}` : '';
 
     this.http
       .get<{ Items?: unknown; items?: unknown; TotalCount?: number; totalCount?: number }>(
-        `${this.apiRoot}po-receipt-desk?userId=${this.userId}${authQ}${yearQ}${itemQ}` +
+        `${this.apiRoot}po-receipt-desk?userId=${this.userId}${authQ}${yearQ}${itemQ}${statusQ}${searchQ}` +
           `&page=${this.pager.index + 1}&pageSize=${this.pager.size}`,
       )
       .subscribe({

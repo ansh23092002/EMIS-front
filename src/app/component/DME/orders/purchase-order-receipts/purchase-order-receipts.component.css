@@ -52,14 +52,76 @@
   min-height: 0;
 }
 
+/* Toolbar: search on the left, filters grouped on the right */
 .table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.filter-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  margin-bottom: 8px;
-  flex-shrink: 0;
+  flex: 1 1 560px;
+  min-width: 0;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 300px;
+  max-width: 440px;
+  min-width: 220px;
+}
+
+/* Height, border, radius, colours and focus come from the global toolbar pill rule (styles.css) */
+.search-input {
+  width: 100%;
+  padding-right: 32px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+/* Own clear button instead of the browser's */
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.search-clear:hover {
+  background: #fed7aa;
+  color: #c2410c;
+}
+
+:host-context(html[data-theme='dark']) .search-clear {
+  background: #262b36;
+  color: #cbd5e1;
 }
 
 /* Searchable filter dropdowns (ng-select): same pill look as the old <select>, type to search */
@@ -73,6 +135,13 @@
 .filters--compact ng-select.filter-select--wide {
   flex: 1 1 260px;
   max-width: min(480px, 100%);
+}
+
+.filters--compact ng-select.filter-select--status {
+  flex: 0 0 auto;
+  width: 170px;
+  min-width: 170px;
+  max-width: 170px;
 }
 
 /* Year: only as wide as "Year: 2025-2026" plus the arrow */
@@ -136,13 +205,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 6px 14px;
-  border: 1px solid #cbd5e1;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
   border-radius: 999px;
   background: #fff;
   color: #475569;
-  font-size: 13px;
+  font-size: 12px;
+  white-space: nowrap;
   font-weight: 600;
   cursor: pointer;
 }
@@ -412,6 +482,17 @@
 }
 
 @media (max-width: 767.98px) {
+  .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .filter-group {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
   .filters--compact ng-select.filter-select {
     min-width: 0;
     width: 100%;
@@ -419,10 +500,11 @@
     flex: 1 1 100%;
   }
 
-  .filters--compact ng-select.filter-select--year {
-    flex: 0 0 auto;
-    width: 160px;
-    min-width: 160px;
-    max-width: 160px;
+  .filters--compact ng-select.filter-select--year,
+  .filters--compact ng-select.filter-select--status {
+    flex: 1 1 140px;
+    width: auto;
+    min-width: 140px;
+    max-width: none;
   }
 }

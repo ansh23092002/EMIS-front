@@ -1,48 +1,86 @@
 <div class="dme-orders-page por-page">
   <div class="datagrid">
     <div class="table-toolbar filters filters--compact">
-      <ng-select
-        class="filter-select filter-select--year"
-        aria-label="Financial Year"
-        [items]="financialYears"
-        bindLabel="Year"
-        bindValue="FinancialYearId"
-        [(ngModel)]="selectedFinancialYearId"
-        name="selectedFinancialYearId"
-        (ngModelChange)="onFilterChange()"
-        [disabled]="loading"
-        [clearable]="false"
-        [searchable]="true"
-        appendTo="body"
-        placeholder="Financial Year"
-        notFoundText="No match"
-        [class.is-placeholder]="selectedFinancialYearId === 0">
-      </ng-select>
+      <div class="search-box">
+        <input
+          type="search"
+          class="search-input"
+          aria-label="Search"
+          placeholder="Search PO no, item, supplier, consignee, dispatch / receipt no"
+          [(ngModel)]="searchText"
+          name="searchText"
+          (ngModelChange)="onSearchChange()"
+          (keydown.escape)="clearSearch()"
+          maxlength="100"
+          autocomplete="off" />
+        <button
+          *ngIf="searchText"
+          type="button"
+          class="search-clear"
+          aria-label="Clear search"
+          (click)="clearSearch()">&times;</button>
+      </div>
 
-      <ng-select
-        class="filter-select filter-select--wide"
-        aria-label="Item Name"
-        [items]="itemOptions"
-        bindLabel="ItemName"
-        bindValue="ItemCodeAsPerTender"
-        [(ngModel)]="selectedItemCode"
-        name="selectedItemCode"
-        (ngModelChange)="onFilterChange()"
-        [disabled]="loading"
-        [clearable]="false"
-        [searchable]="true"
-        appendTo="body"
-        placeholder="Item Name"
-        notFoundText="No match"
-        [class.is-placeholder]="selectedItemCode === '0'">
-      </ng-select>
+      <div class="filter-group">
+        <ng-select
+          class="filter-select filter-select--year"
+          aria-label="Financial Year"
+          [items]="financialYears"
+          bindLabel="Year"
+          bindValue="FinancialYearId"
+          [(ngModel)]="selectedFinancialYearId"
+          name="selectedFinancialYearId"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading"
+          [clearable]="false"
+          [searchable]="true"
+          appendTo="body"
+          placeholder="Financial Year"
+          notFoundText="No match"
+          [class.is-placeholder]="selectedFinancialYearId === 0">
+        </ng-select>
 
-      <button
-        *ngIf="hasActiveFilter"
-        type="button"
-        class="clear-btn"
-        (click)="clearFilters()"
-        [disabled]="loading">Clear Filter</button>
+        <ng-select
+          class="filter-select filter-select--status"
+          aria-label="Receipt Status"
+          [items]="receiptStatusOptions"
+          bindLabel="label"
+          bindValue="value"
+          [(ngModel)]="selectedReceiptStatus"
+          name="selectedReceiptStatus"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading"
+          [clearable]="false"
+          [searchable]="false"
+          appendTo="body"
+          placeholder="Receipt Status">
+        </ng-select>
+
+        <ng-select
+          class="filter-select filter-select--wide"
+          aria-label="Item Name"
+          [items]="itemOptions"
+          bindLabel="ItemName"
+          bindValue="ItemCodeAsPerTender"
+          [(ngModel)]="selectedItemCode"
+          name="selectedItemCode"
+          (ngModelChange)="onFilterChange()"
+          [disabled]="loading"
+          [clearable]="false"
+          [searchable]="true"
+          appendTo="body"
+          placeholder="Item Name"
+          notFoundText="No match"
+          [class.is-placeholder]="selectedItemCode === '0'">
+        </ng-select>
+
+        <button
+          *ngIf="hasActiveFilter"
+          type="button"
+          class="clear-btn"
+          (click)="clearFilters()"
+          [disabled]="loading">Clear Filter</button>
+      </div>
     </div>
 
     <app-dme-page-skeleton *ngIf="loading" type="table" [rows]="8" [cols]="9" />
