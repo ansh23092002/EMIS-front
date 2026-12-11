@@ -10,6 +10,13 @@ import { SecureFileService } from '../../../../service/secure-file.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
 import { SupplierPageSkeletonComponent } from '../../../Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
+import { pageMemory } from '../../shared/page-memory';
+
+interface ComplaintStatusMemory {
+  status: string;
+  pageIndex: number;
+  pageSize: number;
+}
 
 interface ComplainStatusRow {
   complaintId: number;
@@ -44,6 +51,13 @@ export class ComplaintStatusComponent implements OnInit {
   loaded = false;
   userId = 0;
 
+  /** Restores status filter + page + scroll when returning from Edit/Show. */
+  private readonly memory = pageMemory<ComplaintStatusMemory>('complaint-status', () => ({
+    status: this.status,
+    pageIndex: this.pager.index,
+    pageSize: this.pager.size,
+  }));
+
   constructor(
     private readonly http: HttpClient,
     private readonly toastr: ToastrService,
@@ -52,8 +66,12 @@ export class ComplaintStatusComponent implements OnInit {
 
   ngOnInit(): void {
     this.userId = resolveLoginUserId();
+    const saved = this.memory.restored;
+    if (saved) {
+      this.status = saved.status || 'Booked';
+    }
     if (this.userId) {
-      this.load();
+      this.load(saved ?? undefined);
     }
   }
 
@@ -70,7 +88,7 @@ export class ComplaintStatusComponent implements OnInit {
     return this.status !== 'Booked';
   }
 
-  load(): void {
+  load(restore?: ComplaintStatusMemory): void {
     if (!this.userId) {
       this.toastr.warning('Please login again.');
       return;
@@ -86,6 +104,10 @@ export class ComplaintStatusComponent implements OnInit {
           this.rows = this.mapRows(res);
           this.loaded = true;
           this.loading = false;
+          if (restore) {
+            this.pager.restore(restore.pageIndex, restore.pageSize, this.rows.length);
+            this.memory.restoreScroll();
+          }
         },
         error: (e) => {
           this.loading = false;

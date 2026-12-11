@@ -66,6 +66,7 @@
         type="text"
         class="form-control border-start-0 shadow-none bg-light"
         placeholder="Search MC/MCH, dispatch no..."
+        [value]="textFilter"
         (keyup)="applyTextFilter($event)"
       />
     </div>

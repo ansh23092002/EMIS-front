@@ -5,7 +5,7 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatSort, MatSortModule, SortDirection } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -17,6 +17,19 @@ import { ToastrService } from 'ngx-toastr';
 import { CollapseModule } from 'src/app/collapse';
 import { MaterialModule } from 'src/app/material-module';
 import { ApiService } from 'src/app/service/api.service';
+import { pageMemory } from '../shared/page-memory';
+
+interface ConsolidatedIndentAppMemory {
+  userId: number | null;
+  yearId: number | null;
+  textFilter: string;
+  /** Whether the user had already clicked Show (this page does not auto-load). */
+  loaded: boolean;
+  pageIndex: number;
+  pageSize: number;
+  sortActive: string;
+  sortDirection: SortDirection;
+}
 export interface ConsolidatedIndentItem {
   Description: string;
   IndentId: number;
@@ -89,6 +102,21 @@ displayedColumns: string[] = [
 dataSource = new MatTableDataSource<ConsolidatedIndentItem>([]);
 @ViewChild('paginator') paginator!: MatPaginator;
 @ViewChild('sort') sort!: MatSort;
+/** Search box text (kept so it can be restored on Back). */
+textFilter = '';
+private loaded = false;
+
+/** Restores authority user + year + search + page + sort + scroll when returning from Approve / Indent Report. */
+private readonly memory = pageMemory<ConsolidatedIndentAppMemory>('consolidated-indent-dme-app', () => ({
+  userId: this.selectedUserId,
+  yearId: this.selectedYearId,
+  textFilter: this.textFilter,
+  loaded: this.loaded,
+  pageIndex: this.paginator?.pageIndex ?? 0,
+  pageSize: this.paginator?.pageSize ?? 5,
+  sortActive: this.sort?.active ?? '',
+  sortDirection: this.sort?.direction ?? '',
+}));
   constructor(
     private spinner: NgxSpinnerService,
     private api: ApiService,
@@ -101,7 +129,17 @@ dataSource = new MatTableDataSource<ConsolidatedIndentItem>([]);
 
   ngOnInit(): void {
     this.loadAuthorityUsers();
-    this.loadfinancialyears()
+    this.loadfinancialyears();
+    const saved = this.memory.restored;
+    if (saved) {
+      this.selectedUserId = saved.userId ?? null;
+      this.selectedYearId = saved.yearId ?? null;
+      this.textFilter = saved.textFilter || '';
+      this.dataSource.filter = this.textFilter.trim().toLowerCase();
+      if (saved.loaded) {
+        this.loadConsolidatedIndentList(saved);
+      }
+    }
   }
 ngAfterViewInit(): void {
   this.dataSource.paginator = this.paginator;
@@ -147,7 +185,7 @@ onFinancialYearChange(year: FinancialYear | null): void {
   this.loadConsolidatedIndentList();
 }
 
-loadConsolidatedIndentList(): void {
+loadConsolidatedIndentList(restore?: ConsolidatedIndentAppMemory): void {
   const params: string[] = [];
   if (this.selectedYearId) {
     params.push(`yearId=${this.selectedYearId}`);
@@ -163,7 +201,13 @@ loadConsolidatedIndentList(): void {
     next: (res: any) => {
       const rows: ConsolidatedIndentItem[] = Array.isArray(res) ? res : [];
       this.dataSource.data = rows;
-      this.dataSource.paginator?.firstPage();
+      this.loaded = true;
+      if (restore) {
+        // Paginator/sort are bound in ngAfterViewInit; apply the saved view after it.
+        setTimeout(() => this.applyRestoredView(restore));
+      } else {
+        this.dataSource.paginator?.firstPage();
+      }
       this.spinner.hide();
     },
     error: (err: any) => {
@@ -174,8 +218,23 @@ loadConsolidatedIndentList(): void {
   });
 }
 
+private applyRestoredView(saved: ConsolidatedIndentAppMemory): void {
+  if (this.sort && saved.sortActive && saved.sortDirection) {
+    this.sort.active = saved.sortActive;
+    this.sort.direction = saved.sortDirection;
+    this.sort.sortChange.emit({ active: saved.sortActive, direction: saved.sortDirection });
+  }
+  if (this.paginator) {
+    this.paginator.pageSize = saved.pageSize || this.paginator.pageSize;
+    this.paginator.pageIndex = saved.pageIndex || 0;
+    this.dataSource.paginator = this.paginator;
+  }
+  this.memory.restoreScroll();
+}
+
 applyTextFilter(event: Event): void {
   const filterValue = (event.target as HTMLInputElement).value || '';
+  this.textFilter = filterValue;
   this.dataSource.filter = filterValue.trim().toLowerCase();
 
   if (this.dataSource.paginator) {

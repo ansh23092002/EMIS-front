@@ -19,6 +19,21 @@ export class ListPager {
     this.index = 0;
   }
 
+  /**
+   * Put back a saved page/size (e.g. returning from a detail page).
+   * Pass `total` for client-side lists so the index is clamped to the last page.
+   */
+  restore(index: number | undefined, size: number | undefined, total?: number): void {
+    if (size && this.sizes.includes(size)) {
+      this.size = size;
+    }
+    let next = Math.max(0, Number(index) || 0);
+    if (total != null) {
+      next = Math.min(next, Math.max(0, Math.ceil(total / this.size) - 1));
+    }
+    this.index = next;
+  }
+
   onPage(e: PageEvent): void {
     this.index = e.pageIndex;
     this.size = e.pageSize;

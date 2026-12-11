@@ -9,6 +9,15 @@ import { apiErrorMessage, resolveLoginAuthorityId } from '../../shared/session.u
 import { SecureFileService } from '../../../../service/secure-file.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { pageMemory } from '../../shared/page-memory';
+
+interface FacilityComplaintStatusMemory {
+  status: string;
+  /** Whether the user had already clicked Show (this page does not auto-load). */
+  loaded: boolean;
+  pageIndex: number;
+  pageSize: number;
+}
 
 interface ComplainStatusRow {
   complaintId: number;
@@ -47,6 +56,14 @@ export class ComplaintStatusFacilityComponent implements OnInit {
   loaded = false;
   locationId = 0;
 
+  /** Restores status + shown list + page + scroll when returning from Edit. */
+  private readonly memory = pageMemory<FacilityComplaintStatusMemory>('complaint-status-facility', () => ({
+    status: this.status,
+    loaded: this.loaded,
+    pageIndex: this.pager.index,
+    pageSize: this.pager.size,
+  }));
+
   constructor(
     private readonly http: HttpClient,
     private readonly toastr: ToastrService,
@@ -55,9 +72,16 @@ export class ComplaintStatusFacilityComponent implements OnInit {
 
   ngOnInit(): void {
     this.locationId = Number(resolveLoginAuthorityId()) || 0;
+    const saved = this.memory.restored;
+    if (saved) {
+      this.status = saved.status || 'Booked';
+      if (saved.loaded && this.locationId) {
+        this.load(saved);
+      }
+    }
   }
 
-  load(): void {
+  load(restore?: FacilityComplaintStatusMemory): void {
     if (!this.locationId) {
       this.toastr.warning('Could not resolve facility location.');
       return;
@@ -73,6 +97,10 @@ export class ComplaintStatusFacilityComponent implements OnInit {
           this.rows = this.mapRows(res);
           this.loaded = true;
           this.loading = false;
+          if (restore) {
+            this.pager.restore(restore.pageIndex, restore.pageSize, this.rows.length);
+            this.memory.restoreScroll();
+          }
         },
         error: (e) => {
           this.loading = false;

@@ -14,6 +14,7 @@ import {
 } from '../../shared/session.util';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { pageMemory } from '../../shared/page-memory';
 
 interface FinancialYearOption {
   FinancialYearId: number;
@@ -35,6 +36,15 @@ interface PoReceiptBatch {
   SuppliedQty: number;
   SupplyStatus: string;
   ReceiptId?: number;
+}
+
+interface PoReceiptDeskMemory {
+  financialYearId: number;
+  itemCode: string;
+  receiptStatus: string;
+  searchText: string;
+  pageIndex: number;
+  pageSize: number;
 }
 
 interface PoReceiptDeskRow {
@@ -84,6 +94,16 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
   userId = 0;
   authorityId = '';
 
+  /** Restores filters + search + page + scroll when returning from Receipt Entry / Installation Report. */
+  private readonly memory = pageMemory<PoReceiptDeskMemory>('po-receipt-desk', () => ({
+    financialYearId: this.selectedFinancialYearId,
+    itemCode: this.selectedItemCode,
+    receiptStatus: this.selectedReceiptStatus,
+    searchText: this.searchText,
+    pageIndex: this.pager.index,
+    pageSize: this.pager.size,
+  }));
+
   get hasActiveFilter(): boolean {
     return (
       this.selectedFinancialYearId > 0 ||
@@ -104,7 +124,18 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
     this.authorityId = resolveLoginAuthorityId();
     this.loadFinancialYears();
     this.loadItemOptions();
-    this.loadDesk();
+
+    const saved = this.memory.restored;
+    if (saved) {
+      this.selectedFinancialYearId = Number(saved.financialYearId) || 0;
+      this.selectedItemCode = saved.itemCode || '0';
+      this.selectedReceiptStatus = saved.receiptStatus || '';
+      this.searchText = saved.searchText || '';
+      this.pager.restore(saved.pageIndex, saved.pageSize);
+      this.loadDesk(false, true);
+    } else {
+      this.loadDesk();
+    }
   }
 
   ngOnDestroy(): void {
@@ -143,7 +174,7 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
   }
 
   /** Server-side paging: API returns only the current page (with batches) plus `totalCount`. */
-  loadDesk(resetPage = true): void {
+  loadDesk(resetPage = true, restoreScroll = false): void {
     if (!this.userId) {
       this.toastr.warning('Please login again — user id missing.');
       return;
@@ -173,6 +204,14 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
           this.rows = this.mapRows(res?.Items ?? res?.items);
           this.totalCount = Number(res?.TotalCount ?? res?.totalCount ?? 0);
           this.loading = false;
+          if (restoreScroll) {
+            // Saved page no longer exists (e.g. row moved out of the filter after saving) → first page.
+            if (!this.rows.length && this.pager.index > 0) {
+              this.loadDesk(true);
+              return;
+            }
+            this.memory.restoreScroll();
+          }
         },
         error: (e) => {
           this.loading = false;
@@ -216,7 +255,6 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
     this.http.get<FinancialYearOption[]>(`${this.apiRoot}financial-years`).subscribe({
       next: (res) => {
         this.financialYears = this.mapYears(res);
-        this.selectedFinancialYearId = 0;
       },
       error: (e) => this.toastr.error(apiErrorMessage(e, 'Could not load financial years.')),
     });
@@ -226,7 +264,6 @@ export class PurchaseOrderReceiptsComponent implements OnInit, OnDestroy {
     this.http.get<PoEquipmentOption[]>(`${this.apiRoot}po-receipt-items`).subscribe({
       next: (res) => {
         this.itemOptions = this.mapItems(res);
-        this.selectedItemCode = '0';
       },
       error: (e) => this.toastr.error(apiErrorMessage(e, 'Could not load items.')),
     });
