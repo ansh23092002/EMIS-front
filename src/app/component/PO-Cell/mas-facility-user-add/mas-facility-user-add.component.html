@@ -7,9 +7,7 @@
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="fu-field">
       <span>Facility Type <em>*</em></span>
-      <ng-select formControlName="facilityTypeId" [items]="data.facilityTypes" bindLabel="FacilityTypeName"
-        bindValue="FacilityTypeId" placeholder="Select facility type" [clearable]="false"></ng-select>
-      <small class="fu-err" *ngIf="invalid('facilityTypeId')">Facility type is required</small>
+      <input class="form-control" aria-label="Facility Type" [value]="data.FacilityTypeName" readonly />
     </div>
 
     <div class="fu-field">
@@ -23,7 +21,7 @@
       <span>Location <em>*</em></span>
       <ng-select formControlName="locationId" [items]="freeLocations" bindLabel="LocationName" bindValue="LocationId"
         [loading]="loadingLocations"
-        [placeholder]="form.value.facilityTypeId && form.value.districtId ? 'Select location' : 'Select facility type and district first'"
+        [placeholder]="form.value.districtId ? 'Select location' : 'Select district first'"
         notFoundText="No location without a User ID"></ng-select>
       <small class="fu-hint" *ngIf="locations.length && !loadingLocations">
         {{ freeLocations.length }} of {{ locations.length }} locations have no User ID yet
@@ -34,7 +32,7 @@
     <div class="fu-field">
       <span>Login ID (Email) <em>*</em></span>
       <input type="email" class="form-control" formControlName="emailId" placeholder="something@ems.in" />
-      <small class="fu-hint">Facility user (FU) is created with the default password.</small>
+      <small class="fu-hint">Facility user is created with the default password.</small>
       <small class="fu-err" *ngIf="invalid('emailId')">Enter a valid email</small>
     </div>
 

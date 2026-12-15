@@ -1,357 +1,172 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { EMSNEWPOComponent } from '../emsnewpo/emsnewpo.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { MatTableExporterModule } from 'mat-table-exporter';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import {
-  SupplierBankAccDetail_model,
-  vendorBankDetail_model,
-  UpdateBankDetails_model,
-  UpdateAnnualTurnover_model,
-  GetAnnualTurnoverDetail,
-  BankMandateDetail,
-  MassuppliergstDetails,
-  GstReturnDetails,
-} from 'src/app/Model/VendorRegisDetail';
+import { Subscription, finalize } from 'rxjs';
 import { ApiService } from 'src/app/service/api.service';
-import { CollapseModule } from 'src/app/collapse';
-import { NgForm } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
-import { MatTableExporterModule } from 'mat-table-exporter';
-import { MaterialModule } from 'src/app/material-module';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
-declare var bootstrap: any;
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { MatOptionModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTabsModule } from '@angular/material/tabs';
+import { SecureFileService } from 'src/app/service/secure-file.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-emspodashboard',
-    standalone: true,
-  imports: [
-    NgSelectModule,
-    CommonModule,
-    FormsModule,
-    CollapseModule,
-    NgbCollapseModule,
-    ReactiveFormsModule,
-    MatTabsModule,
-    MaterialModule,
-    MatSortModule,
-    MatPaginatorModule,
-    MatTableModule,
-    MatDialogModule,
-    MatSelectModule,
-    MatOptionModule,
-    MatTableExporterModule,
-  ],
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink, MatDialogModule, NgSelectModule, MatSortModule,
+    MatPaginatorModule, MatTableModule, MatTableExporterModule],
   templateUrl: './emspodashboard.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './emspodashboard.component.css'],
 })
-export class EMSPODashboardComponent implements OnInit, AfterViewInit {
-mappingForm!: FormGroup;
-  showForm: boolean = true;
-
+export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   yearlist: any[] = [];
   Tenderlist: any[] = [];
   Supplierrlist: any[] = [];
-yearId:any = '';
-statusvalue:any = '';
-suppId:any = '';
-  dispatchData: any[] = [];
-  dataSource!: MatTableDataSource<any>;
-  @ViewChild('paginator') paginator!: MatPaginator;
-  @ViewChild('sort') sort!: MatSort;
-  
-  displayedColumns: string[] = [
-  'sno',
-  'contractNumber', 
-  'contractDate', 
-  'supplierId',      // <-- Ensure this is listed here so the template can render it
-  'supplierName', 
-  'tenderNo', 
-  'tenderDate', 
-  'contractDuration', 
-  'contractSignDate', 
-  'contractEndDate',
-  'status'
-];
+  yearId: number | null = null;
+  tenderId: number | null = null;
+  suppId: number | null = null;
+  statusvalue: string | null = null;
+  readonly status = [
+    { value: '0', name: 'All' }, { value: 'Completed', name: 'Completed' },
+    { value: 'InComplete', name: 'Incomplete' },
+    { value: 'Waiting For Approval', name: 'Waiting For Approval' },
+    { value: 'Order Placed', name: 'Order Placed' },
+  ];
+  readonly columns = [
+    ['PoNo', 'PO No'], ['PoDate', 'PO Date'], ['OutwardNo', 'Dispatch No'],
+    ['ItemName', 'Item'], ['Code', 'Item Code'], ['PoItemsKey', 'Consignees'],
+    ['PoQty', 'PO Qty'], ['PoValue', 'PO Value (₹)'], ['SupplierName', 'Supplier'],
+    ['TenderNo', 'Tender No'], ['Year', 'Year'], ['Status', 'Status'], ['PoType', 'PO Type'],
+  ];
+  /** Legacy EMSPODashboard file columns: Reagent List, Accessories List, Download Specification. */
+  readonly fileColumns = [['Reagent', 'Reagent List'], ['Accessories', 'Accessories List'], ['Specification', 'Specification']];
+  readonly displayedColumns = ['sno', ...[...this.columns, ...this.fileColumns].map(([key]) => key)];
+  /** File buttons are left out of the Excel export. */
+  readonly exportHiddenColumns = this.fileColumns.map(([key]) => this.displayedColumns.indexOf(key));
+  readonly dataSource = new MatTableDataSource<any>();
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+  private orders?: Subscription;
+  private suppliers?: Subscription;
+  private tenders?: Subscription;
 
-  selectedItems: number[] = [];
-status=[{value:0,name:'All'},{value:'Completed',name:'Completed'},{value:'InComplete',name:'Incomplete'}
-,{value:'Waiting For Approval',name:'Waiting For Approval'},{value:'Order Placed',name:'Order Placed'}
-]
-  tenderId: any = '';
-  constructor(
-    private spinner: NgxSpinnerService,
-    private api: ApiService,
-    public toastr: ToastrService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private router: Router
-  ) {
-    this.dataSource = new MatTableDataSource<any>([]);
-    
+  private popup?: Subscription;
 
+  constructor(private api: ApiService, private spinner: NgxSpinnerService, private toastr: ToastrService,
+              private dialog: MatDialog, private route: ActivatedRoute, private router: Router,
+              private secureFile: SecureFileService) {}
+
+  /** File icon is active only when the row has the file (legacy shows inactive.png otherwise). */
+  hasFile(row: any, key: string): boolean {
+    if (key === 'Reagent') return !!row.FilePathReagent?.trim() && row.PoId > 0;
+    if (key === 'Accessories') return !!row.FilePathAccessories?.trim() && row.PoId > 0;
+    return row.ItemId > 0;
+  }
+
+  openFile(row: any, key: string) {
+    const url = key === 'Specification'
+      ? `${environment.apiUrl}/ReportSpecification/items/${row.ItemId}/download`
+      : `${environment.apiUrl}/DMEOrder/pocell-po-attachment?poId=${row.PoId}&fileType=${key.toLowerCase()}`;
+    this.secureFile.openInNewTab(url, `${key}_${row.PoNo || row.PoId}.pdf`);
+  }
+
+  openNewPo() {
+    if (this.dialog.getDialogById('new-po')) return;
+    const ref = this.dialog.open(EMSNEWPOComponent, {
+      id: 'new-po', width: '1040px', maxWidth: '96vw', maxHeight: '92dvh',
+      autoFocus: 'dialog', ariaLabelledBy: 'new-po-title',
+    });
+    ref.afterClosed().subscribe(saved => {
+      if (saved) this.loadOrders();
+    });
   }
 
   ngOnInit() {
-    this.Getyear();
-    this.GetRCreports(); // load all POs up front; no filter needed
+    this.api.get('GenerateNasti/Getyear').subscribe({
+      next: (years: any) => this.yearlist = years,
+      error: () => this.toastr.error('Failed to load financial years.'),
+    });
+    this.loadOrders();
+    this.popup = this.route.queryParamMap.subscribe(params => {
+      if (params.get('newPo') === '1') {
+        this.openNewPo();
+        this.router.navigate([], {
+          relativeTo: this.route, queryParams: { newPo: null }, queryParamsHandling: 'merge', replaceUrl: true,
+        });
+      }
+    });
   }
 
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (row, key) =>
+      key === 'PoDate' ? (row.PoDate || '').split('/').reverse().join('') : row[key];
   }
-//https://localhost:7036/api/BME/GetSuppliersByTenderId/120
-GetSuppliersByTenderId(event: any) {
-    // Tender changed -> supplier filter no longer applies
-    this.suppId = '';
-    this.Supplierrlist = [];
-    if (event) {
-     this.tenderId= event.TenderId;
-        const selectedTenderId = event.TenderId;
-            this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`).subscribe({
-      next: (res: any) => {
-        this.Supplierrlist=res;
-      },
-      error: (err: any) => {
-        console.log('Error fetching suppliers:', err);
-      }
-    });
-    } else {
-        this.tenderId = '';
-    }
-    this.GetRCreports();
-}
-// https://localhost:7036/api/GenerateNasti/Getyear
 
-  Getyear() {
-    this.api.get('GenerateNasti/Getyear').subscribe({
-      next: (res: any) => {
-       const ylist= res; 
-        //  this.yearlist  = ylist.filter((y: { financial_year_id: number; }) => y.financial_year_id >= 14);
-         this.yearlist = ylist
-  // .filter((y: { financial_year_id: number; }) => y.financial_year_id >= 14)
-  // .sort((a: { financial_year_id: number; }, b: { financial_year_id: number; }) => a.financial_year_id - b.financial_year_id);
-      },
-      error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
-      }
-    });
-  }
-    // https://localhost:7036/api/POCell/GetTenderList/RC
-  // https://localhost:7036/api/POCell/GetTenderList/RC
-  GetTenderlist(event: any) {
-    // Year changed -> tender & supplier filters no longer apply
-    this.tenderId = '';
-    this.suppId = '';
+  changeYear(id: number | null) {
+    this.yearId = id;
+    this.tenders?.unsubscribe();
     this.Tenderlist = [];
-    this.Supplierrlist = [];
-    this.yearId = event ? event.financial_year_id : '';
-    if (event) {
-    this.api.get(`POCell/GetTenderList/${'RC'}`).subscribe({
-      next: (res: any) => {
-     this.Tenderlist= res;
-      },
-      error: (err: any) => {
-        console.log('Error fetching tenders:', err);
-      }
-    });
-    }
-    this.GetRCreports();
-  }
-  OnselectSupplierrlist(event:any){
-    this.suppId = event ? event.sId : '';
-    this.GetRCreports();
-  }
-  Onselectstatus(event:any){
-    this.statusvalue = event ? event.value : '';
-    this.GetRCreports();
-  }
-// https://localhost:7036/api/BME/GetRCreports?financialYearId=14&tenderId=12&supplierId=0&status=0
-  // GetRCreports() {
-  //   debugger;
-  //   this.spinner.show();
-
-  //   this.api.get( `BME/GetRCreports?financialYearId=${this.yearId}&tenderId=${this.tenderId}&supplierId=${this.suppId}&status=${this.statusvalue}`).subscribe({
-  //     next: (res: any) => {
-  //       this.dispatchData = res.map((item: any, index: number) => ({
-  //         ...item,
-  //         sno: index + 1,
-  //       }));
-  //       console.log('this.dispatchData=',this.dispatchData);
-
-  //       this.dataSource.data = this.dispatchData;
-  //       this.dataSource.paginator = this.paginator;
-  //       this.dataSource.sort = this.sort;
-  //       this.cdr.detectChanges();
-  //       this.spinner.hide();
-  //     },
-  //     error: (err: any) => {
-  //       this.spinner.hide();
-  //       console.log('Error fetching table data:', err);
-  //     }
-  //   });
-  // }
-GetRCreports() {
-  this.spinner.show();
-// debugger
-  // 1. Setup exact JSON payload structure matching your working Curl command
-  const payload = {
-    YearId: String(this.yearId || '0'),
-    TenderId: String(this.tenderId || '0'),
-    SupplierId: String(this.suppId || ''),
-    StatusId: String(this.statusvalue || '0')
-  };
-
-  console.log('Sending Dashboard Request Payload:', payload);
-
-  // 2. Changed from .get() to .post1() to match the backend route
-  // this.api.post1('POCell/GetPoDashboardActual', payload).subscribe({
-  //   next: (res: any[]) => {
-  (this.api.post1('POCell/GetPoDashboardActual', payload) as any).subscribe({
-  next: (res: any[]) => {
-      if (res && res.length > 0) {
-        // 3. Map API camelCase response to your HTML custom structural properties
-        this.dispatchData = res.map((item: any, index: number) => ({
-          sno: index + 1,
-          
-          // Matching HTML element.ContractNumber / element.ContractDate binding patterns
-          ContractNumber: item.poNo || item.outwardNo || '-',
-          ContractDate: item.poDate || '-',
-          SupplierId: item.supplierId,
-          SupplierName: item.supplierName || 'N/A',
-          ContractType: item.poType || 'Normal PO',
-          ContractDescription: item.remarks || 'No Description',
-          TenderNo: item.tenderNo || '-',
-          TenderDate: item.poDate || '-', // Safe fallback fallback placement
-          TenderId: item.tenderId,
-          ContractDuration: item.poItemsKey ? `${item.poItemsKey} Items` : '0 Items',
-          ContractSignDate: item.poDate || '-',
-          ContractEndDate: item.poDate || '-',
-          DocumentType: item.potype || 'Normal',
-          DocumentNumber: item.poNo || '-',
-          DocumentDate: item.poDate || '-',
-          DocumentExpiryDate: '-',
-          FinancialYearId: item.financialYearId,
-          Year: item.year || '-',
-          DocumentValue: item.totalPoValue || item.poValue || 0,
-          AwardOfContractId: item.poId,
-          Status: item.status === 'Completed' || item.status === 'C' ? 'C' : 'I' // UI Status match
-        }));
-      } else {
-        this.dispatchData = [];
-      }
-
-      console.log('Processed Material Table Data:', this.dispatchData);
-
-      // 4. Update Angular Material DataSource pipelines
-      this.dataSource.data = this.dispatchData;
-      this.dataSource.paginator = this.paginator;
-      this.dataSource.sort = this.sort;
-      this.cdr.detectChanges();
-      this.spinner.hide();
-    },
-    error: (err: any) => {
-      this.spinner.hide();
-      console.error('Error fetching dashboard table data:', err);
-      this.toastr.error("Failed to load dashboard report matrix.");
-    }
-  });
-}
-  applyTextFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  // ==========================================
-  // Checkbox Selection Logic
-  // ==========================================
-  isSelected(itemId: number): boolean {
-    return this.selectedItems.includes(itemId);
-  }
-
-  toggleAll(event: any): void {
-    if (event.target.checked) {
-      this.selectedItems = this.dataSource.data.map((item: any) => item.ItemId);
-    } else {
-      this.selectedItems = [];
-    }
-  }
-
-  toggleSelection(itemId: number): void {
-    const index = this.selectedItems.indexOf(itemId);
-    if (index > -1) {
-      this.selectedItems.splice(index, 1);
-    } else {
-      this.selectedItems.push(itemId);
-    }
-  }
-
-
- AddnewRC() {
-  // this.router.navigate(['/EMSNEWRC']);
-  this.router.navigate(['/EMSNEWPO']);
-}
-  // ==========================================
-  // Submit Logic (API Call)
-  // ==========================================
-  onSubmit(): void {
-    this.spinner.show();
-    
-    if (this.mappingForm.valid && this.selectedItems.length > 0) {
-      
-      const payload = {
-        MainItemTypeId: this.mappingForm.value.MainItemTypeId,
-        SelectedItemIds: this.selectedItems
-      };
-      
-      this.api.post2('BME/MapExistingItems', payload).subscribe({
-        next: (response: any) => {
-          this.spinner.hide();
-          this.toastr.success(response.message || 'Items Successfully Mapped!', 'Success');
-          
-          this.mappingForm.reset();
-          this.selectedItems = [];
-
-          // this.GetEquipmentIte(); 
-        },
-        error: (err: any) => {
-          this.spinner.hide();
-          console.error('API Error:', err);
-          this.toastr.error(err.error?.message || 'Something went wrong.', 'Error');
-        },
+    if (id) {
+      this.tenders = this.api.get('POCell/GetTenderList/RC').subscribe({
+        next: (rows: any) => this.Tenderlist = rows,
+        error: () => this.toastr.error('Failed to load tenders.'),
       });
-
-    } else {
-      this.spinner.hide();
-      
-      if (this.selectedItems.length === 0) {
-        this.toastr.warning('Please select at least one item from the table to map.', 'Warning');
-      } else {
-        this.mappingForm.markAllAsTouched();
-        this.toastr.warning('Please select a Main Item Type.', 'Warning');
-      }
     }
+    this.changeTender(null);
   }
 
+  changeTender(id: number | null) {
+    this.tenderId = id;
+    this.suppId = null;
+    this.suppliers?.unsubscribe();
+    this.Supplierrlist = [];
+    if (id) {
+      this.suppliers = this.api.get('BME/GetSuppliersByTenderId/' + id).subscribe({
+        next: (rows: any) => this.Supplierrlist = rows,
+        error: () => this.toastr.error('Failed to load suppliers.'),
+      });
+    }
+    this.loadOrders();
+  }
 
-  // https://localhost:7036/api/BME/GetSuppliersByTenderId/680
+  loadOrders() {
+    this.orders?.unsubscribe();
+    this.spinner.show();
+    this.orders = this.api.post1('POCell/GetPoDashboardActual', {
+      YearId: String(this.yearId || 0), TenderId: String(this.tenderId || 0),
+      SupplierId: String(this.suppId || ''), StatusId: this.statusvalue || '0',
+    }).pipe(finalize(() => this.spinner.hide())).subscribe({
+      next: (rows: any) => {
+        this.dataSource.data = (rows || []).map((row: any, index: number) => ({
+          ...row, sno: index + 1,
+        }));
+        this.paginator?.firstPage();
+      },
+      error: () => {
+        this.dataSource.data = [];
+        this.toastr.error('Failed to load purchase orders.');
+      },
+    });
+  }
 
+  applyTextFilter(event: Event) {
+    this.dataSource.filter = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.paginator.firstPage();
+  }
 
+  ngOnDestroy() {
+    this.popup?.unsubscribe();
+    this.dialog.getDialogById('new-po')?.close();
+    this.orders?.unsubscribe();
+    this.suppliers?.unsubscribe();
+    this.tenders?.unsubscribe();
+  }
 }

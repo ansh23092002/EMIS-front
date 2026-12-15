@@ -21,7 +21,7 @@ import { MaterialModule } from 'src/app/material-module';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 declare var bootstrap: any;
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatOptionModule } from '@angular/material/core';
@@ -33,6 +33,7 @@ import { MatTabsModule } from '@angular/material/tabs';
   selector: 'app-emsnewrc',
   standalone: true,
   imports: [
+    RouterLink,
     NgSelectModule,
     CommonModule,
     FormsModule,
@@ -124,17 +125,67 @@ year:any;
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
   ) {
     this.dataSource = new MatTableDataSource<any>([]);
   }
 switchTab(tabNumber: number) {
   this.activeTab = tabNumber;
 }
+  statusView = false;
+  readOnly = false;
+  statusError = '';
+  /** Contract date shown in the summary card (dd/MM/yyyy). */
+  summaryContractDate = '';
+
   ngOnInit() {
-    this.Getyear();
-    this.GetTaxlist();
-  // this.GetTenderItemDetails(0);
-    // this.GetmappedItemsReport();
+    const award = this.route.snapshot.paramMap.get('awardId');
+    if (award === null) {
+      this.Getyear();
+      this.GetTaxlist();
+      return;
+    }
+
+    this.statusView = true;
+    const id = Number(award);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      this.statusError = 'Invalid contract ID.';
+      return;
+    }
+    this.api.get('BME/GetRCreports', { params: { awardOfContractId: id } }).subscribe({
+      next: (rows: any) => {
+        const row = rows.find((r: any) => r.AwardOfContractId === id);
+        if (!row?.ContractNumber || !['I', 'C'].includes(row.Status)) {
+          this.statusError = 'Contract unavailable.';
+          return;
+        }
+        this.readOnly = row.Status === 'C';
+        this.awardOfContractId = id;
+        this.contractNumber = row.ContractNumber;
+        this.contractData = { ...row, ContractDate: row.ContractDate?.split('/').reverse().join('-') };
+        this.summaryContractDate = row.ContractDate || '';
+        // Same defaults as legacy EMSNEWRC: sign date, else contract date; duration, else 24 months.
+        const startDate = row.ContractSignDate || row.ContractDate || '';
+        this.finalizeData = {
+          ContractSignDate: startDate ? startDate.split('/').reverse().join('-') : '',
+          ContractDuration: Number(row.ContractDuration) > 0 ? Number(row.ContractDuration) : 24,
+        };
+        this.calculateEndDate();
+        this.year = row.Year;
+        this.Tenderno = row.TenderNo;
+        this.sName = row.SupplierName;
+        this.tenderId = row.TenderId;
+        this.suppId = row.SupplierId;
+        if (this.readOnly) {
+          this.displayedColumns = this.displayedColumns.filter(key => key !== 'actions');
+        } else {
+          this.GetTaxlist();
+          this.GetTenderItemDetails(this.tenderId, this.suppId, 0);
+        }
+        this.getContractItems();
+      },
+      error: () => this.statusError = 'Unable to load this contract.',
+    });
   }
   //https://localhost:7036/api/BME/GetSuppliersByTenderId/120
   GetSuppliersByTenderId(event: any) {
@@ -262,12 +313,14 @@ getContractItems() {
 
   this.api.get(`BME/GetContractItemsByContractNo?contractNo=${encodedContractNo}`).subscribe({
     next: (res: any) => {
-      this.dispatchData = res.map((item: any, index: number) => ({
+      this.showtable = false;
+      this.dispatchData = res.filter((item: any) => item.AwardOfContractId === this.awardOfContractId)
+        .map((item: any, index: number) => ({
         ...item,
         sno: index + 1,
       }));
       
-      console.log('Contract Items Data =', this.dispatchData);
+      this.cdr.detectChanges();
 
       this.dataSource.data = this.dispatchData;
       this.dataSource.paginator = this.paginator;
@@ -313,6 +366,9 @@ onSubmit(form: any): void {
       this.spinner.hide();
        this.awardOfContractId=response.awardOfContractId;
       this.contractNumber=response.contractNumber;
+      this.summaryContractDate = payload.ContractDate ? payload.ContractDate.split('-').reverse().join('/') : '';
+      this.finalizeData = { ContractSignDate: payload.ContractDate || '', ContractDuration: 24 };
+      this.calculateEndDate();
       // "awardOfContractId": 671,
       // "contractNumber": "Cont/150/1/2021-2022"
       this.toastr.success(response.message || 'Contract Generated Successfully!', 'Success');
@@ -375,8 +431,8 @@ onSubmitItem(form: any): void {
       
       form.resetForm();
       this.itemData = { DomesticImported: '0' }; 
-       this.showtable=false;
-      // this.getContractItems();
+      this.getContractItems();
+      this.GetTenderItemDetails(this.tenderId, this.suppId, 0);
     },
     error: (err: any) => {
       this.spinner.hide();
@@ -434,7 +490,7 @@ onFinalizeRC(form: any): void {
       this.spinner.hide();
       this.toastr.success(res.message || 'RC Finalized Successfully!', 'Success');
       
-      // this.router.navigate(['/EMSRCDashboard']);
+      this.router.navigate(['/contracts/dashboard']);
     },
     error: (err: any) => {
       this.spinner.hide();
@@ -450,12 +506,14 @@ onFinalizeRC(form: any): void {
 
 
 editItem(rowData: any) {
-  this.isEditMode = true; 
+  this.activeTab = 1;
+  this.isEditMode = true;
 
   this.itemData = {
     ContractItemId: rowData.ContractItemId, 
     AwardOfContractId: rowData.AwardOfContractId,
     ItemId: rowData.ItemId,
+    ItemName: rowData.ItemName,
     NoOfDaysForSupply: rowData.NoOfDaysForSupply,
     BasicRate: rowData.BasicRate,
     TaxTypeId: rowData.TaxTypeId,
@@ -500,7 +558,7 @@ onUpdateContractItem(form: any): void {
       this.isEditMode = false;
       this.itemData = { DomesticImported: '0' }; 
       
-      // this.getContractItems(); 
+      this.getContractItems();
     },
     error: (err: any) => {
       this.spinner.hide();

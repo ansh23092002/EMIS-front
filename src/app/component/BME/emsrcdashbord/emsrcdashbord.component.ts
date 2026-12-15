@@ -30,7 +30,7 @@ import { MaterialModule } from 'src/app/material-module';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 declare var bootstrap: any;
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatOptionModule } from '@angular/material/core';
@@ -41,7 +41,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 @Component({
   selector: 'app-emsrcdashbord',
    standalone: true,
-  imports: [
+  imports: [RouterLink,
     NgSelectModule,
     CommonModule,
     FormsModule,

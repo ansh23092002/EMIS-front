@@ -8,17 +8,10 @@ import { DHSFacilityGridDto, DistrictDto } from 'src/app/Model/models';
 import { MasterApiService } from 'src/app/service/master-api.service';
 
 export interface FacilityUserAddData {
-  /** Pre-selected facility type (from the grid row's "Make User ID"); empty when opened from "Add User". */
-  fid?: number;
-  /** Facility types shown on the Health Facility Users grid. */
-  facilityTypes: { FacilityTypeId: number; FacilityTypeName: string }[];
+  readonly FacilityTypeId: number;
+  readonly FacilityTypeName: string;
 }
 
-/**
- * Popup form: create a Health Facility User (FU) login for a location.
- * Mirrors legacy MasFacilityUsers "Make User ID" → DHSAddFacility.aspx; reuses
- * Master/dhs-facility-grid (locations) and Master/dhs-add-facility-user (insert).
- */
 @Component({
   selector: 'app-mas-facility-user-add',
   standalone: true,
@@ -43,7 +36,6 @@ export class MasFacilityUserAddComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: FacilityUserAddData,
   ) {
     this.form = this.fb.group({
-      facilityTypeId: [data.fid ?? null, Validators.required],
       districtId: [null, Validators.required],
       locationId: [null, Validators.required],
       emailId: ['', [Validators.required, Validators.email]],
@@ -55,13 +47,12 @@ export class MasFacilityUserAddComponent implements OnInit {
       next: (res) => (this.districts = res),
       error: () => this.toastr.error('Failed to load districts.'),
     });
-    this.form.get('facilityTypeId')!.valueChanges.subscribe(() => this.loadLocations());
     this.form.get('districtId')!.valueChanges.subscribe(() => this.loadLocations());
   }
 
   loadLocations(): void {
     // Read the controls, not form.value: a child's valueChanges fires before the parent form value is updated.
-    const facilityTypeId = this.form.get('facilityTypeId')!.value;
+    const facilityTypeId = this.data.FacilityTypeId;
     const districtId = this.form.get('districtId')!.value;
     this.form.patchValue({ locationId: null }, { emitEvent: false });
     this.locations = [];

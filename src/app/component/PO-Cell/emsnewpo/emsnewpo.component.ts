@@ -21,7 +21,7 @@ import { MaterialModule } from 'src/app/material-module';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 declare var bootstrap: any;
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatOptionModule } from '@angular/material/core';
@@ -58,7 +58,9 @@ export class EMSNEWPOComponent {
   showtable: boolean = true;
 
   mappedFundsReport: any[] = [];
-  TenderItem: any;
+  TenderItem: any[] = [];
+  itemsLoading = false;
+  itemsFailed = false;
   Programlist: any;
   FacilityList: any;
   MappedFundslist: any;
@@ -129,7 +131,7 @@ export class EMSNEWPOComponent {
     public toastr: ToastrService,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
-    private router: Router,
+    public dialogRef: MatDialogRef<EMSNEWPOComponent, boolean>,
   ) {
     this.dataSource = new MatTableDataSource<any>([]);
   }
@@ -226,19 +228,26 @@ export class EMSNEWPOComponent {
   Onselectfund(event: any) {
     // debugger;
     // this.statusvalue = event.FacilityAutCode;
-    this.fetchMappedFunds(event.FacilityAutId, 0);
+    this.newPoData.fundSourceValue = null;
+    this.mappedFundsReport = [];
+    if (event) this.fetchMappedFunds(event.FacilityAutId, 0);
   }
 
-  //// https://localhost:7036/api/POCell/GetActiveContractItemsReport
   GetTenderItemDetails() {
-    //  debugger
-    this.api.get(`POCell/GetActiveContractItemsReport`).subscribe({
-      next: (res: any) => {
-        this.TenderItem = res;
-        console.log('this.TenderItem', this.TenderItem);
+    if (this.itemsLoading) return;
+    this.itemsLoading = true;
+    this.itemsFailed = false;
+    this.api.get('POCell/GetActiveContractItemsReport').subscribe({
+      next: (rows: any) => {
+        this.TenderItem = rows.map((row: any) => ({
+          ...row,
+          ItemName: row.ItemName?.trim() || row.CoreItemName || row.ItemCodeAsPerTender || 'Item #' + row.ItemId,
+        }));
+        this.itemsLoading = false;
       },
-      error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+      error: () => {
+        this.itemsLoading = false;
+        this.itemsFailed = true;
       },
     });
   }
@@ -459,14 +468,10 @@ newPoData: any = {
   }
 // Item Dropdown change hone par ye function trigger hoga
 Onselecttitem(selectedItem: any): void {
-  console.log('Selected Item Complete Meta:', selectedItem);
-      this.GetSupplyDaysReport(selectedItem.ItemId);
-  if (!selectedItem) {
-    this.toastr.warning("Please select a valid item.");
-    return;
-  }
-
-  // AUTO FILL LOGIC: Ek-ek karke incoming JSON data fields ko form models me assign karein
+  this.Dayslist = [];
+  this.newPoData.supplyDaysValue = null;
+  if (!selectedItem) return;
+  this.GetSupplyDaysReport(selectedItem.ItemId);
   this.newPoData.itemId = selectedItem.ItemId;
   this.newPoData.tenderId = selectedItem.TenderId;
   this.newPoData.supplierEmail = selectedItem.EmailId;      // EmailId maps to supplierEmail
@@ -475,12 +480,14 @@ Onselecttitem(selectedItem: any): void {
   this.newPoData.percentage = selectedItem.Percentage;      // GST percentage mapping
   this.newPoData.singleUnitPrice = selectedItem.SingleUnitPrice;
   
-  // Extra mapping features as fallback context reminders
-  this.newPoData.supplierId = selectedItem.TenderId; // Agar direct index missing ho toh change framework matching rule
+  this.newPoData.supplierId = selectedItem.SupplierId ?? null;
 
   this.toastr.success(`Form auto-filled for: ${selectedItem.CoreItemName}`, 'Data Synced');
 }
+saving = false;
+
 onSubmitItem(form: any): void {
+  if (this.saving) return;
   if (form.invalid) {
     this.toastr.warning('Please fill all required fields properly.', 'Validation Warning');
     return;
@@ -514,22 +521,19 @@ onSubmitItem(form: any): void {
     GemPoText: this.newPoData.gemPoText ? this.newPoData.gemPoText.trim() : ''
   };
 
-  console.log('Dispatching Final Form Generated Payload Context:', payload);
-
-  // Fixed targeting route endpoint payload logic channel mapping execution
-  // Typecast with 'as any' if you encounter the ArrayBuffer compilation overload issue
+  this.saving = true;
+  this.dialogRef.disableClose = true;
   (this.api.post1('POCell/GeneratePurchaseOrderActual', payload) as any).subscribe({
     next: (response: any) => {
       this.spinner.hide();
       this.toastr.success(response.message || 'Purchase Order Created Successfully!', 'Success');
 
-      // Clear layout properties inputs
-      form.resetForm();
-      this.newPoData = { poId: 0, covidPoValue: '0' };
-      this.showtable = false;
+      this.dialogRef.close(true);
     },
     error: (err: any) => {
       this.spinner.hide();
+      this.saving = false;
+      this.dialogRef.disableClose = false;
       console.error('API Pipeline Validation Mismatch:', err);
       this.toastr.error(err.error?.message || 'Server Exception occurred inside PO generation loops.');
     }

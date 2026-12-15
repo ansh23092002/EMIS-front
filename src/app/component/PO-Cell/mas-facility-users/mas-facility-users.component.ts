@@ -38,7 +38,7 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MasFacilityUsersLocationsmasterComponent } from '../../mas-facility-users-locationsmaster/mas-facility-users-locationsmaster.component';
 import { MatSelectModule } from '@angular/material/select';
-import { MasFacilityUserAddComponent } from '../mas-facility-user-add/mas-facility-user-add.component';
+import { FacilityUserAddData, MasFacilityUserAddComponent } from '../mas-facility-user-add/mas-facility-user-add.component';
 import { FacilityDetailDialogComponent } from './facility-detail-dialog.component';
 import { MatTabsModule } from '@angular/material/tabs';
 
@@ -222,16 +222,12 @@ ShowUsers(element: any) {
     });
 }
 
-/** Opens the "Make User ID" form; fid pre-selects the facility type (row button). */
-MakeUserID(fid?: number){
+MakeUserID(row: FacilityUserAddData){
     const ref = this.dialog.open(MasFacilityUserAddComponent, {
       width: '560px',
       maxWidth: '95vw',
       autoFocus: false,
-      data: {
-        fid,
-        facilityTypes: this.dispatchData.map((r: any) => ({ FacilityTypeId: r.FacilityTypeId, FacilityTypeName: r.FacilityTypeName })),
-      },
+      data: row,
     });
     ref.afterClosed().subscribe((saved) => {
       if (saved) this.GetEquipmentIte();

@@ -294,7 +294,7 @@ const routes: Routes = [
     loadComponent: () => import('./component/posummary-drill-dwn-qty-powise/posummary-drill-dwn-qty-powise.component').then(m => m.POSummaryDrillDwnQtyPOWiseComponent),
   },
   { path: 'POSummaryDrillDwnQty', loadComponent: () => import('./component/posummary-drill-dwn-qty/posummary-drill-dwn-qty.component').then(m => m.POSummaryDrillDwnQtyComponent) },
-  { path: 'EMSNEWPO', loadComponent: () => import('./component/PO-Cell/emsnewpo/emsnewpo.component').then(m => m.EMSNEWPOComponent) },
+  { path: 'EMSNEWPO', redirectTo: '/EMSPODashboard?newPo=1', pathMatch: 'full' },
   {
     path: 'IndentEditDHSPO',
     loadComponent: () => import('./component/PO-Cell/indent-edit-dhs-po/indent-edit-dhs-po.component').then(m => m.IndentEditDHSPOComponent),
@@ -859,6 +859,11 @@ const routes: Routes = [
   },
   {
     path: 'contracts/new-rc',
+    loadComponent: () => import('./component/BME/emsnewrc/emsnewrc.component').then(m => m.EMSNEWRCComponent),
+    canActivate: [RouteGuardService],
+  },
+  {
+    path: 'contracts/status/:awardId',
     loadComponent: () => import('./component/BME/emsnewrc/emsnewrc.component').then(m => m.EMSNEWRCComponent),
     canActivate: [RouteGuardService],
   },
