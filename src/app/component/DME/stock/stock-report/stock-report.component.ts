@@ -42,7 +42,7 @@ export class StockReportComponent implements OnInit {
 
   pageIndex = 0;
   pageSize = 20;
-  pageSizeOptions = [20, 50, 100];
+  pageSizeOptions = [25, 50, 100, 150];
 
   get pagedRows(): CovidStockRow[] {
     const start = this.pageIndex * this.pageSize;

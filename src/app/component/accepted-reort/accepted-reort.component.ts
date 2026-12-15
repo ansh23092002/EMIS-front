@@ -152,6 +152,7 @@ isSupplierDisabled: boolean = false;
   } else {
     this.isSupplierDisabled = false;
   }
+    this.GetTenderSupplierData(); // auto-run as soon as a tender is picked / cleared
   }
   onSelectedItem1(supplier: any) {
     this.supplier_id = supplier?.supplier_id ?? null;
@@ -161,6 +162,7 @@ isSupplierDisabled: boolean = false;
   } else {
     this.isTenderDisabled = false;
   }
+    this.GetTenderSupplierData(); // auto-run as soon as a supplier is picked / cleared
   }
 
   //  https://localhost:7036/api/Contract/GetTenderSupplierData?FilterType=tender&TenderId=65

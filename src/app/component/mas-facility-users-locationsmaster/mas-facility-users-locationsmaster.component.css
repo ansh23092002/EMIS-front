@@ -1,92 +1,21 @@
-.form-container {
-  max-width: 800px;
-  margin: 20px auto;
-  padding: 30px;
-  background-color: #fff;
-  border-radius: 8px;
+/* Same look as the Make User ID popup (mas-facility-user-add) */
+.fu-dialog { padding: 24px; }
+.fu-page { max-width: 820px; margin: 20px auto; background: #fff; border-radius: 8px; }
+.fu-head { position: relative; margin-bottom: 16px; }
+.fu-head h2 { margin: 0; font-size: 1.25rem; text-align: center; }
+.fu-head .btn-close { position: absolute; top: 0; right: 0; }
+
+.fu-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.fu-span { grid-column: 1 / -1; }
+.fu-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; min-width: 0; }
+.fu-field > label { font-weight: 600; font-size: 0.875rem; }
+.fu-field em { color: #dc3545; font-style: normal; }
+.fu-field textarea { resize: vertical; }
+.fu-err { color: #dc3545; }
+.fu-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+@media (max-width: 600px) {
+  .fu-grid { grid-template-columns: 1fr; }
 }
 
-.dialog-head {
-  position: relative;
-}
-
-.dialog-head .btn-close {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-h2 {
-  text-align: center;
-  color: #3f51b5; /* Primary Material Color */
-  margin-bottom: 20px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.action-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-
-
-
-.custom-search-box {
-  position: sticky;
-  top: 0;
-  background-color: white;
-  z-index: 100;
-  padding: 8px 16px;
-  box-shadow: 0px 2px 4px rgba(0,0,0,0.1); /* Halka sa shadow */
-}
-
-.custom-search-box input {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  outline: none;
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.custom-search-box input:focus {
-  border-color: #3f51b5; /* Angular Material ka primary color */
-}
-/* Dark theme — matches the unified EMIS / supplier palette */
-:host-context(html[data-theme='dark']) .form-container,
-:host-context(html[data-theme='dark']) .custom-search-box {
-  background-color: #0c0e12;
-}
-
-:host-context(html[data-theme='dark']) h2 {
-  color: #60a5fa;
-}
-
-:host-context(html[data-theme='dark']) .custom-search-box input {
-  background-color: #0c0e12;
-  border-color: #262b36;
-  color: #e2e8f0;
-}
-
-:host-context(html[data-theme='dark']) .custom-search-box input:focus {
-  border-color: #2563eb;
-}
-
-/* Popup mode: drop page margins so the form fills the dialog */
-:host-context(.mat-mdc-dialog-container) .form-container {
-  margin: 0;
-  max-width: none;
-  box-shadow: none;
-}
+:host-context(html[data-theme='dark']) .fu-page { background: #0c0e12; }

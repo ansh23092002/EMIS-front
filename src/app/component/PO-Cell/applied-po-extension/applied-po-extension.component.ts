@@ -71,7 +71,7 @@ export class AppliedPoExtensionComponent {
   selectedvalue:any;
   Tenderid: any = null;
 AwardOfContractId: any = null;
-  CategoryType ='contract'; //1;
+  CategoryType ='applied'; // default so the grid loads without a Show click
  txtContNewEndDate:any;
 isTenderDisabled: boolean = false;
 isSupplierDisabled: boolean = false;
@@ -147,6 +147,7 @@ isSupplierDisabled: boolean = false;
 
   ngOnInit() {
     this.GetConTenterlist();
+    this.GetTenderSupplierData(); // auto-load the default category; no Show click needed
   }
 
   // https://localhost:7036/api/Contract/GetAccTenterlist
@@ -263,6 +264,7 @@ onCategoryChange() {
   }
     // force UI refresh
   this.cd.detectChanges();
+  this.GetTenderSupplierData(); // reload as soon as the category changes
 }
 ExtendContract1(){
  if (!this.txtContNewEndDate || !this.AwardOfContractId) {

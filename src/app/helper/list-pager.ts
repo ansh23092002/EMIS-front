@@ -4,7 +4,7 @@ import { PageEvent } from '@angular/material/paginator';
 export class ListPager {
   index = 0;
   size = 25;
-  readonly sizes = [25, 50, 100];
+  readonly sizes = [25, 50, 100, 150];
 
   get start(): number {
     return this.index * this.size;

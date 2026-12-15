@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ChangeDetectorRef, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -62,16 +61,16 @@ import { MatTabsModule } from '@angular/material/tabs';
   templateUrl: './emspodashboard.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './emspodashboard.component.css'],
 })
-export class EMSPODashboardComponent {
-mappingForm!: FormGroup; 
-  showForm: boolean = true; 
-  
-  yearlist: any[] = []; 
-  Tenderlist: any[] = []; 
-  Supplierrlist: any[] = []; 
-yearId:any;
-statusvalue:any;
-suppId:any;
+export class EMSPODashboardComponent implements OnInit, AfterViewInit {
+mappingForm!: FormGroup;
+  showForm: boolean = true;
+
+  yearlist: any[] = [];
+  Tenderlist: any[] = [];
+  Supplierrlist: any[] = [];
+yearId:any = '';
+statusvalue:any = '';
+suppId:any = '';
   dispatchData: any[] = [];
   dataSource!: MatTableDataSource<any>;
   @ViewChild('paginator') paginator!: MatPaginator;
@@ -95,7 +94,7 @@ suppId:any;
 status=[{value:0,name:'All'},{value:'Completed',name:'Completed'},{value:'InComplete',name:'Incomplete'}
 ,{value:'Waiting For Approval',name:'Waiting For Approval'},{value:'Order Placed',name:'Order Placed'}
 ]
-  tenderId: any;
+  tenderId: any = '';
   constructor(
     private spinner: NgxSpinnerService,
     private api: ApiService,
@@ -110,34 +109,34 @@ status=[{value:0,name:'All'},{value:'Completed',name:'Completed'},{value:'InComp
   }
 
   ngOnInit() {
-    this.Getyear(); 
-    // this.GetTenderlist(); 
-    // this.GetmappedItemsReport(); 
+    this.Getyear();
+    this.GetRCreports(); // load all POs up front; no filter needed
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
 //https://localhost:7036/api/BME/GetSuppliersByTenderId/120
 GetSuppliersByTenderId(event: any) {
+    // Tender changed -> supplier filter no longer applies
+    this.suppId = '';
+    this.Supplierrlist = [];
     if (event) {
-      debugger
-    //  this.tenderId= event.Tenderid;
-    //     const selectedTenderId = event.Tenderid;
      this.tenderId= event.TenderId;
         const selectedTenderId = event.TenderId;
-        console.log('Selected Tender ID:', selectedTenderId);
             this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`).subscribe({
       next: (res: any) => {
         this.Supplierrlist=res;
-        console.log('Supplierrlist',res)
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching suppliers:', err);
       }
     });
-        
-        // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
     } else {
-        console.log('Tender cleared');
-        // this.supplierList = []; 
+        this.tenderId = '';
     }
+    this.GetRCreports();
 }
 // https://localhost:7036/api/GenerateNasti/Getyear
 
@@ -158,38 +157,31 @@ GetSuppliersByTenderId(event: any) {
     // https://localhost:7036/api/POCell/GetTenderList/RC
   // https://localhost:7036/api/POCell/GetTenderList/RC
   GetTenderlist(event: any) {
-  //  if (event) {
-    this.yearId=event.financial_year_id;
-  //   console.log('yearId',  this.yearId)
-
-  //       const selectedyearId = event.financial_year_id;
-  //       // console.log('financial_year_id:', selectedyearId);
-
-  //   this.api.get(`BME/GetTenderlist/${selectedyearId}`).subscribe({
+    // Year changed -> tender & supplier filters no longer apply
+    this.tenderId = '';
+    this.suppId = '';
+    this.Tenderlist = [];
+    this.Supplierrlist = [];
+    this.yearId = event ? event.financial_year_id : '';
+    if (event) {
     this.api.get(`POCell/GetTenderList/${'RC'}`).subscribe({
       next: (res: any) => {
-     this.Tenderlist= res; 
+     this.Tenderlist= res;
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching tenders:', err);
       }
     });
-        
-    //     // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
-    // } else {
-    //     console.log('Tender cleared');
-    //     // this.supplierList = []; 
-    // }
+    }
+    this.GetRCreports();
   }
   OnselectSupplierrlist(event:any){
-    // debugger;
- this.suppId=event.sId;
-   console.log(' this.suppId', this.suppId)
+    this.suppId = event ? event.sId : '';
+    this.GetRCreports();
   }
   Onselectstatus(event:any){
-    // debugger;
- this.statusvalue=event.value;
-    console.log('staus',  this.statusvalue)
+    this.statusvalue = event ? event.value : '';
+    this.GetRCreports();
   }
 // https://localhost:7036/api/BME/GetRCreports?financialYearId=14&tenderId=12&supplierId=0&status=0
   // GetRCreports() {

@@ -194,6 +194,11 @@ let  directorateId =5 ;
     // debugger
 let yearid1 = yearid ? yearid : this.yearid;
 let Diectorateid1 = Diectorateid ? Diectorateid : this.Diectorateid;
+    // Guard: without both Year and Directorate the URL became yearId=undefined&directorateId=undefined → 400.
+    if (!yearid1 || !Diectorateid1) {
+      this.toastr.warning('Please select Year and Directorate.');
+      return;
+    }
     try {
       this.spinner.show();
       this.api.get(`POCell/GetConsolidationReport?yearId=${yearid1}&directorateId=${Diectorateid1}`).subscribe(
@@ -228,14 +233,18 @@ let Diectorateid1 = Diectorateid ? Diectorateid : this.Diectorateid;
   }
 
 onSelectedItem(years: any) {
-  this.yearid=years.financial_year_id;
-  console.log(years.financial_year_id);
-  console.log(years.year);
+  this.yearid = years ? years.financial_year_id : undefined;
+  this.maybeAutoLoad();
 }
 onSelectedDiectorate(Diectorate: any) {
-  this.Diectorateid=Diectorate.facility_aut_id;
-  console.log(Diectorate.financial_year_id);
-  console.log(Diectorate.year);
+  this.Diectorateid = Diectorate ? Diectorate.facility_aut_id : undefined;
+  this.maybeAutoLoad();
+}
+/** Auto-load once both Year and Directorate are chosen (no Show click needed). */
+private maybeAutoLoad() {
+  if (this.yearid && this.Diectorateid) {
+    this.Getitemwisedetail(this.yearid, this.Diectorateid);
+  }
 }
 onSelectedDistricts(Districts: any) {
   this.Districtsid=Districts.DP_DistrictID;

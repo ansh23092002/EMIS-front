@@ -1,0 +1,10 @@
+.fu-dialog { padding: 24px; }
+.fu-head { position: relative; margin-bottom: 16px; }
+.fu-head h2 { margin: 0; font-size: 1.25rem; text-align: center; }
+.fu-head .btn-close { position: absolute; top: 0; right: 0; }
+.fu-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; width: 100%; }
+.fu-field > span { font-weight: 600; font-size: 0.875rem; }
+.fu-field em { color: #dc3545; font-style: normal; }
+.fu-hint { color: #6c757d; }
+.fu-err { color: #dc3545; }
+.fu-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }

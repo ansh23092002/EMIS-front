@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -29,7 +29,7 @@ import { MasterApiService } from '../../../service/master-api.service';
   templateUrl: './mas-facility-users-locations.component.html',
   styleUrls: ['./mas-facility-users-locations.component.css'],
 })
-export class MasFacilityUsersLocationsComponent implements OnInit {
+export class MasFacilityUsersLocationsComponent implements OnInit, OnDestroy {
   loading = false;
   saving = false;
   showForm = false;
@@ -163,6 +163,21 @@ export class MasFacilityUsersLocationsComponent implements OnInit {
       ContactPerson: '',
       EmailId: '',
     };
+    this.closeForm();
+  }
+
+  /** Open the Add Location modal. Adds emis-modal-open so the sidebar drops below the overlay. */
+  openForm(): void {
+    this.showForm = true;
+    document.body.classList.add('emis-modal-open');
+  }
+
+  closeForm(): void {
     this.showForm = false;
+    document.body.classList.remove('emis-modal-open');
+  }
+
+  ngOnDestroy(): void {
+    document.body.classList.remove('emis-modal-open');
   }
 }

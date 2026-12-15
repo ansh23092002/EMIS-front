@@ -1,0 +1,46 @@
+<div class="fu-dialog">
+  <div class="fu-head">
+    <h2>Make User ID</h2>
+    <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="fu-field">
+      <span>Facility Type <em>*</em></span>
+      <ng-select formControlName="facilityTypeId" [items]="data.facilityTypes" bindLabel="FacilityTypeName"
+        bindValue="FacilityTypeId" placeholder="Select facility type" [clearable]="false"></ng-select>
+      <small class="fu-err" *ngIf="invalid('facilityTypeId')">Facility type is required</small>
+    </div>
+
+    <div class="fu-field">
+      <span>District <em>*</em></span>
+      <ng-select formControlName="districtId" [items]="districts" bindLabel="DBStart_Name_En"
+        bindValue="DP_DistrictID" placeholder="Select district"></ng-select>
+      <small class="fu-err" *ngIf="invalid('districtId')">District is required</small>
+    </div>
+
+    <div class="fu-field">
+      <span>Location <em>*</em></span>
+      <ng-select formControlName="locationId" [items]="freeLocations" bindLabel="LocationName" bindValue="LocationId"
+        [loading]="loadingLocations"
+        [placeholder]="form.value.facilityTypeId && form.value.districtId ? 'Select location' : 'Select facility type and district first'"
+        notFoundText="No location without a User ID"></ng-select>
+      <small class="fu-hint" *ngIf="locations.length && !loadingLocations">
+        {{ freeLocations.length }} of {{ locations.length }} locations have no User ID yet
+      </small>
+      <small class="fu-err" *ngIf="invalid('locationId')">Location is required</small>
+    </div>
+
+    <div class="fu-field">
+      <span>Login ID (Email) <em>*</em></span>
+      <input type="email" class="form-control" formControlName="emailId" placeholder="something@ems.in" />
+      <small class="fu-hint">Facility user (FU) is created with the default password.</small>
+      <small class="fu-err" *ngIf="invalid('emailId')">Enter a valid email</small>
+    </div>
+
+    <div class="fu-actions">
+      <button type="button" class="btn btn-light border" (click)="close()" [disabled]="saving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</button>
+    </div>
+  </form>
+</div>

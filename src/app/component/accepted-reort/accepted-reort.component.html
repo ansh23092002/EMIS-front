@@ -5,7 +5,6 @@
       <select aria-label="Category Type" [(ngModel)]="CategoryType" (change)="onCategoryChange()"> <option [ngValue]="undefined" disabled hidden>Category Type</option> <option value="tender">Tender Wise</option> <option value="supplier">Supplier Wise</option> </select>
       <ng-select *ngIf="CategoryType === 'tender'" [items]="Tenterlist" bindLabel="tender_no" bindValue="tender_id" [(ngModel)]="tender_id" appendTo="body" placeholder="Select Tender" aria-label="Select Tender" (change)="onSelectedItem($event)"> </ng-select>
       <ng-select *ngIf="CategoryType === 'supplier'" [items]="Supplierlist" bindLabel="name" bindValue="supplier_id" [(ngModel)]="supplier_id" appendTo="body" placeholder="Select Supplier" aria-label="Select Supplier" (change)="onSelectedItem1($event)"> </ng-select>
-      <button type="button" class="show-btn" (click)="GetTenderSupplierData()">Show Data</button>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
       <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'PriceAccepted', sheet: 'PriceAccepted', Props: { Author: 'cgmsc' }})">Export Excel</button>
     </div>
@@ -74,6 +73,6 @@
                     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
                   </table>
     </div>
-    <mat-paginator #paginator [pageSizeOptions]="[5, 15, 30]" showFirstLastButtons></mat-paginator>
+    <mat-paginator #paginator [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
   </div>
 </div>

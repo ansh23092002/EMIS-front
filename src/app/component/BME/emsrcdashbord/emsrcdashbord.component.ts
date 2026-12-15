@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ChangeDetectorRef, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -62,16 +61,16 @@ import { MatTabsModule } from '@angular/material/tabs';
   templateUrl: './emsrcdashbord.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './emsrcdashbord.component.css'],
 })
-export class EMSRCDashbordComponent {
+export class EMSRCDashbordComponent implements OnInit, AfterViewInit {
 mappingForm!: FormGroup; 
   showForm: boolean = true; 
   
   yearlist: any[] = []; 
   Tenderlist: any[] = []; 
   Supplierrlist: any[] = []; 
-yearId:any;
-statusvalue:any;
-suppId:any;
+yearId:any = '';
+statusvalue:any = '';
+suppId:any = '';
   dispatchData: any[] = [];
   dataSource!: MatTableDataSource<any>;
   @ViewChild('paginator') paginator!: MatPaginator;
@@ -94,7 +93,7 @@ displayedColumns: string[] = [
 status=[{value:0,name:'All'},{value:'C',name:'Completed'},{value:'I',name:'Incomplete'}
 
 ]
-  tenderId: any;
+  tenderId: any = '';
   constructor(
     private spinner: NgxSpinnerService,
     private api: ApiService,
@@ -109,31 +108,34 @@ status=[{value:0,name:'All'},{value:'C',name:'Completed'},{value:'I',name:'Incom
   }
 
   ngOnInit() {
-    this.Getyear(); 
-    // this.GetTenderlist(); 
-    // this.GetmappedItemsReport(); 
+    this.Getyear();
+    this.GetRCreports(); // load all contracts up front; no filter needed
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
 //https://localhost:7036/api/BME/GetSuppliersByTenderId/120
 GetSuppliersByTenderId(event: any) {
+    // Tender changed -> supplier filter no longer applies
+    this.suppId = '';
+    this.Supplierrlist = [];
     if (event) {
      this.tenderId= event.Tenderid;
         const selectedTenderId = event.Tenderid;
-        console.log('Selected Tender ID:', selectedTenderId);
             this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`).subscribe({
       next: (res: any) => {
         this.Supplierrlist=res;
-        console.log('Supplierrlist',res)
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching suppliers:', err);
       }
     });
-        
-        // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
     } else {
-        console.log('Tender cleared');
-        // this.supplierList = []; 
+        this.tenderId = '';
     }
+    this.GetRCreports();
 }
 // https://localhost:7036/api/GenerateNasti/Getyear
 
@@ -153,37 +155,34 @@ GetSuppliersByTenderId(event: any) {
   }
   // https://localhost:7036/api/BME/GetTenderlist
   GetTenderlist(event: any) {
+    // Year changed -> tender & supplier filters no longer apply
+    this.tenderId = '';
+    this.suppId = '';
+    this.Tenderlist = [];
+    this.Supplierrlist = [];
    if (event) {
     this.yearId=event.financial_year_id;
-    console.log('yearId',  this.yearId)
-
         const selectedyearId = event.financial_year_id;
-        // console.log('financial_year_id:', selectedyearId);
-
     this.api.get(`BME/GetTenderlist/${selectedyearId}`).subscribe({
       next: (res: any) => {
-     this.Tenderlist= res; 
+     this.Tenderlist= res;
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching tenders:', err);
       }
     });
-        
-        // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
     } else {
-        console.log('Tender cleared');
-        // this.supplierList = []; 
+        this.yearId = '';
     }
+    this.GetRCreports();
   }
   OnselectSupplierrlist(event:any){
-    // debugger;
- this.suppId=event.sId;
-   console.log(' this.suppId', this.suppId)
+    this.suppId = event ? event.sId : '';
+    this.GetRCreports();
   }
   Onselectstatus(event:any){
-    // debugger;
- this.statusvalue=event.value;
-    console.log('staus',  this.statusvalue)
+    this.statusvalue = event ? event.value : '';
+    this.GetRCreports();
   }
 // https://localhost:7036/api/BME/GetRCreports?financialYearId=14&tenderId=12&supplierId=0&status=0
   GetRCreports() {

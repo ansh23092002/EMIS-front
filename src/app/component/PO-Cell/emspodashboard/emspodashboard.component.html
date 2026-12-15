@@ -7,7 +7,6 @@
       <ng-select [items]="Tenderlist" appendTo="body" bindLabel="TenderNo" bindValue="TenderId" (change)="GetSuppliersByTenderId($event)" placeholder="Tender" aria-label="Tender"></ng-select>
       <ng-select [items]="Supplierrlist" appendTo="body" bindLabel="sName" (change)="OnselectSupplierrlist($event)" bindValue="sId" placeholder="Supplier" aria-label="Supplier"></ng-select>
       <ng-select [items]="status" appendTo="body" bindLabel="name" bindValue="value" (change)="Onselectstatus($event)" placeholder="Status" aria-label="Status"></ng-select>
-      <button type="button" class="show-btn" (click)="GetRCreports()">Show Data</button>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
       <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
       <button type="button" class="add-btn" (click)="AddnewRC()">New RC</button>
@@ -198,11 +197,11 @@
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length ">
                             <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            No mapped items found matching your criteria.
+                            No purchase orders found matching your criteria.
                         </td>
                     </tr>
                 </table>
     </div>
-    <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50]" showFirstLastButtons></mat-paginator>
+    <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
   </div>
 </div>
