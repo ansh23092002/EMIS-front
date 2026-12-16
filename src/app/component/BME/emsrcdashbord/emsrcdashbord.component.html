@@ -8,13 +8,13 @@
       <ng-select [items]="Supplierrlist" appendTo="body" bindLabel="sName" (change)="OnselectSupplierrlist($event)" bindValue="sId" placeholder="Supplier" aria-label="Supplier"></ng-select>
       <ng-select [items]="status" appendTo="body" bindLabel="name" bindValue="value" (change)="Onselectstatus($event)" placeholder="Status" aria-label="Status"></ng-select>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
-      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
+      <button type="button" class="export-btn" (click)="exportExcel()">Export Excel</button>
       <button type="button" class="add-btn" (click)="AddnewRC()">New RC</button>
     </div>
 
     <div class="table-wrap">
-      <table class="po-grid" mat-table matTableExporter
-                    [dataSource]="dataSource" #exporter="matTableExporter" matSort #sort="matSort">
+      <table class="po-grid" mat-table
+                    [dataSource]="dataSource" matSort #sort="matSort">
 
                     <ng-container matColumnDef="sno" sticky>
                         <th mat-header-cell *matHeaderCellDef class="text-center"
@@ -199,6 +199,6 @@
                     </tr>
                 </table>
     </div>
-    <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
+    <mat-paginator #paginator class="bg-transparent" [length]="totalCount" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[25, 50, 100, 150]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
   </div>
 </div>

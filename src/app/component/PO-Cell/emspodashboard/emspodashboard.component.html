@@ -8,12 +8,12 @@
       <ng-select [items]="Supplierrlist" appendTo="body" bindLabel="sName" [ngModel]="suppId" (ngModelChange)="suppId = $event; loadOrders()" bindValue="sId" placeholder="Supplier" aria-label="Supplier"></ng-select>
       <ng-select [items]="status" appendTo="body" bindLabel="name" bindValue="value" [ngModel]="statusvalue" (ngModelChange)="statusvalue = $event; loadOrders()" placeholder="Status" aria-label="Status"></ng-select>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (input)="applyTextFilter($event)" />
-      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Purchase_Orders', sheet: 'Purchase_Orders', Props: { Author: 'cgmsc' }})">Export Excel</button>
+      <button type="button" class="export-btn" (click)="exportExcel()">Export Excel</button>
       <button type="button" class="add-btn" (click)="openNewPo()">New PO</button>
     </div>
 
     <div class="table-wrap">
-      <table class="po-grid" mat-table matTableExporter [hiddenColumns]="exportHiddenColumns" [dataSource]="dataSource" #exporter="matTableExporter" matSort>
+      <table class="po-grid" mat-table [dataSource]="dataSource" matSort>
         <ng-container matColumnDef="sno" sticky>
           <th mat-header-cell *matHeaderCellDef>S.No</th>
           <td mat-cell *matCellDef="let row">{{ row.sno }}</td>
@@ -48,6 +48,6 @@
         </tr>
       </table>
     </div>
-    <mat-paginator [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
+    <mat-paginator [length]="totalCount" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[25, 50, 100, 150]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
   </div>
 </div>

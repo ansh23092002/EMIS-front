@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { EMSNEWPOComponent } from '../emsnewpo/emsnewpo.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { MatTableExporterModule } from 'mat-table-exporter';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
-import { Subscription, finalize } from 'rxjs';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import * as XLSX from 'xlsx';
 import { ApiService } from 'src/app/service/api.service';
 import { SecureFileService } from 'src/app/service/secure-file.service';
 import { environment } from 'src/environments/environment';
@@ -20,7 +20,7 @@ import { environment } from 'src/environments/environment';
   selector: 'app-emspodashboard',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, MatDialogModule, NgSelectModule, MatSortModule,
-    MatPaginatorModule, MatTableModule, MatTableExporterModule],
+    MatPaginatorModule, MatTableModule],
   templateUrl: './emspodashboard.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './emspodashboard.component.css'],
 })
@@ -47,8 +47,6 @@ export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy
   /** Legacy EMSPODashboard file columns: Reagent List, Accessories List, Download Specification. */
   readonly fileColumns = [['Reagent', 'Reagent List'], ['Accessories', 'Accessories List'], ['Specification', 'Specification']];
   readonly displayedColumns = ['sno', ...[...this.columns, ...this.fileColumns].map(([key]) => key)];
-  /** File buttons are left out of the Excel export. */
-  readonly exportHiddenColumns = this.fileColumns.map(([key]) => this.displayedColumns.indexOf(key));
   readonly dataSource = new MatTableDataSource<any>();
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -57,6 +55,14 @@ export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy
   private tenders?: Subscription;
 
   private popup?: Subscription;
+  private searchSub?: Subscription;
+  private readonly search$ = new Subject<string>();
+
+  /** Server-side paging: each call fetches only the rows of the current paginator page. */
+  totalCount = 0;
+  pageIndex = 0;
+  pageSize = 50;
+  searchText = '';
 
   constructor(private api: ApiService, private spinner: NgxSpinnerService, private toastr: ToastrService,
               private dialog: MatDialog, private route: ActivatedRoute, private router: Router,
@@ -93,6 +99,10 @@ export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy
       error: () => this.toastr.error('Failed to load financial years.'),
     });
     this.loadOrders();
+    this.searchSub = this.search$.pipe(debounceTime(400), distinctUntilChanged()).subscribe(text => {
+      this.searchText = text;
+      this.loadOrders();
+    });
     this.popup = this.route.queryParamMap.subscribe(params => {
       if (params.get('newPo') === '1') {
         this.openNewPo();
@@ -104,10 +114,14 @@ export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit() {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-    this.dataSource.sortingDataAccessor = (row, key) =>
-      key === 'PoDate' ? (row.PoDate || '').split('/').reverse().join('') : row[key];
+    // Sorting is done by the API across all rows, not on the current page only.
+    this.sort.sortChange.subscribe(() => this.loadOrders());
+  }
+
+  onPage(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.fetchPage();
   }
 
   changeYear(id: number | null) {
@@ -137,33 +151,68 @@ export class EMSPODashboardComponent implements OnInit, AfterViewInit, OnDestroy
     this.loadOrders();
   }
 
+  /** Filters, search or sort changed: go back to the first page. */
   loadOrders() {
-    this.orders?.unsubscribe();
-    this.spinner.show();
-    this.orders = this.api.post1('POCell/GetPoDashboardActual', {
+    this.pageIndex = 0;
+    this.fetchPage();
+  }
+
+  private requestBody(page: number) {
+    const sortDir = this.sort?.direction || '';
+    return {
       YearId: String(this.yearId || 0), TenderId: String(this.tenderId || 0),
       SupplierId: String(this.suppId || ''), StatusId: this.statusvalue || '0',
-    }).pipe(finalize(() => this.spinner.hide())).subscribe({
-      next: (rows: any) => {
-        this.dataSource.data = (rows || []).map((row: any, index: number) => ({
-          ...row, sno: index + 1,
-        }));
-        this.paginator?.firstPage();
-      },
-      error: () => {
-        this.dataSource.data = [];
-        this.toastr.error('Failed to load purchase orders.');
-      },
-    });
+      Page: page, PageSize: this.pageSize, Search: this.searchText || null,
+      SortBy: sortDir ? this.sort.active : null, SortDir: sortDir || null,
+    };
+  }
+
+  private fetchPage() {
+    this.orders?.unsubscribe();
+    this.spinner.show();
+    const offset = this.pageIndex * this.pageSize;
+    this.orders = this.api.post1('POCell/GetPoDashboardActual', this.requestBody(this.pageIndex + 1))
+      .pipe(finalize(() => this.spinner.hide())).subscribe({
+        next: (res: any) => {
+          this.totalCount = res?.TotalCount ?? 0;
+          this.dataSource.data = (res?.Items || []).map((row: any, index: number) => ({
+            ...row, sno: offset + index + 1,
+          }));
+        },
+        error: () => {
+          this.totalCount = 0;
+          this.dataSource.data = [];
+          this.toastr.error('Failed to load purchase orders.');
+        },
+      });
   }
 
   applyTextFilter(event: Event) {
-    this.dataSource.filter = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.paginator.firstPage();
+    this.search$.next((event.target as HTMLInputElement).value.trim());
+  }
+
+  /** Excel needs every matching row, so it asks the API for the full list (Page 0). */
+  exportExcel() {
+    this.spinner.show();
+    this.api.post1('POCell/GetPoDashboardActual', this.requestBody(0))
+      .pipe(finalize(() => this.spinner.hide())).subscribe({
+        next: (rows: any) => {
+          const sheet = XLSX.utils.json_to_sheet((rows || []).map((row: any, index: number) => {
+            const out: Record<string, any> = { 'S.No': index + 1 };
+            for (const [key, label] of this.columns) out[label] = row[key];
+            return out;
+          }));
+          const book = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(book, sheet, 'Purchase_Orders');
+          XLSX.writeFile(book, 'Purchase_Orders.xlsx');
+        },
+        error: () => this.toastr.error('Failed to export purchase orders.'),
+      });
   }
 
   ngOnDestroy() {
     this.popup?.unsubscribe();
+    this.searchSub?.unsubscribe();
     this.dialog.getDialogById('new-po')?.close();
     this.orders?.unsubscribe();
     this.suppliers?.unsubscribe();
