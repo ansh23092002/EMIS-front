@@ -1363,6 +1363,13 @@ html[data-theme='dark'] .supplier-po-page .table-toolbar.filters .date-pill {
   overflow: hidden;
 }
 
+/* Pages render inside .mat-drawer-content, which is its own stacking layer below the sidebar
+   (.mat-drawer), so a fixed popup there sits behind the sidebar whatever its z-index. While a
+   popup is open, lift the content layer above the sidebar. */
+.mat-drawer-content:has(.emis-modal) {
+  z-index: 1050;
+}
+
 .emis-modal.emis-modal--sm {
   width: min(560px, calc(100vw - 32px));
 }

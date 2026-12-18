@@ -1,18 +1,19 @@
 <div class="supplier-po-page">
 
-<div class="slide-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
-
-<aside class="slide-panel shadow" [class.open]="showForm" role="dialog" aria-label="Add New Item">
-    <div class="slide-panel-header d-flex justify-content-between align-items-center border-bottom px-3 py-3">
-        <h5 class="fw-bold text-secondary mb-0"><i class="bi bi-tools me-2"></i>Equipment Details</h5>
+<!-- Add New Item popup (centred, same as other EMIS forms) -->
+<div class="emis-modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
+<div class="emis-modal" *ngIf="showForm" role="dialog" aria-modal="true" aria-labelledby="addEquipmentTitle"
+    (keydown.escape)="closeForm()">
+    <div class="emis-modal-header">
+        <h5 id="addEquipmentTitle"><i class="bi bi-tools me-2"></i>Equipment Details</h5>
         <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()"></button>
     </div>
 
-    <div class="slide-panel-body p-3">
+    <div class="emis-modal-body">
         <form [formGroup]="equipmentForm" (ngSubmit)="onSubmit()">
             <div class="row g-3">
 
-                <div class="col-12">
+                <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold text-muted">Equipment Code <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" formControlName="ItemCode" placeholder="Enter Code for Tender" />
                     <div *ngIf="equipmentForm.get('ItemCode')?.invalid && equipmentForm.get('ItemCode')?.touched" class="text-danger mt-1 small">
@@ -20,15 +21,7 @@
                     </div>
                 </div>
 
-                <div class="col-12">
-                    <label class="form-label fw-semibold text-muted">Equipment Name <span class="text-danger">*</span></label>
-                    <textarea rows="2" class="form-control" formControlName="ItemName" placeholder="Enter full equipment name"></textarea>
-                    <div *ngIf="equipmentForm.get('ItemName')?.invalid && equipmentForm.get('ItemName')?.touched" class="text-danger mt-1 small">
-                        Name is required.
-                    </div>
-                </div>
-
-                <div class="col-12">
+                <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold text-muted">Select Category <span class="text-danger">*</span></label>
                     <select class="form-select" formControlName="CategoryId">
                         <option selected disabled value="">Choose Category...</option>
@@ -41,7 +34,15 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-sm-6">
+                <div class="col-12">
+                    <label class="form-label fw-semibold text-muted">Equipment Name <span class="text-danger">*</span></label>
+                    <textarea rows="2" class="form-control" formControlName="ItemName" placeholder="Enter full equipment name"></textarea>
+                    <div *ngIf="equipmentForm.get('ItemName')?.invalid && equipmentForm.get('ItemName')?.touched" class="text-danger mt-1 small">
+                        Name is required.
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold text-muted">Rate (Approx in Rs)</label>
                     <div class="input-group">
                         <span class="input-group-text text-muted">₹</span>
@@ -49,7 +50,7 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-sm-6">
+                <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold text-muted">Preventive Period</label>
                     <div class="input-group">
                         <input type="number" class="form-control" formControlName="PreventivePeriod" placeholder="Enter duration" />
@@ -61,7 +62,7 @@
                     <h6 class="fw-bold border-bottom pb-2 mb-0">Service &amp; Configurations</h6>
                 </div>
 
-                    <div class="col-6">
+                    <div class="col-6 col-md-3">
                         <label class="form-label fw-semibold text-muted d-block">Warranty</label>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" formControlName="Warranty" value="t" id="warYes">
@@ -72,7 +73,7 @@
                             <label class="form-check-label" for="warNo">No</label>
                         </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-6 col-md-3">
                         <label class="form-label fw-semibold text-muted d-block">AMC</label>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" formControlName="AMC" value="t" id="amcYes">
@@ -83,7 +84,7 @@
                             <label class="form-check-label" for="amcNo">No</label>
                         </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-6 col-md-3">
                         <label class="form-label fw-semibold text-muted d-block">Prev. Maintenance</label>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" formControlName="PrevMaint" value="t" id="pmYes">
@@ -94,7 +95,7 @@
                             <label class="form-check-label" for="pmNo">No</label>
                         </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-6 col-md-3">
                         <label class="form-label fw-semibold text-muted d-block">Installation</label>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" formControlName="Installation" value="t" id="insYes">
@@ -116,7 +117,7 @@
             </div>
         </form>
     </div>
-</aside>
+</div>
 
   <div class="datagrid">
     <div class="table-toolbar filters">
@@ -211,6 +212,6 @@
                 </tr>
             </table>
     </div>
-    <mat-paginator class=" bg-transparent" #paginator [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
+    <mat-paginator class=" bg-transparent" #paginator [pageSize]="25" [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
   </div>
 </div>

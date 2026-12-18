@@ -1,0 +1,123 @@
+<div class="supplier-po-page">
+  <!-- Add Item popup (legacy ItemsBME.aspx equipment form + specification PDF) -->
+  <div class="emis-modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
+  <div class="emis-modal" *ngIf="showForm" role="dialog" aria-modal="true" aria-labelledby="addItemTitle"
+    (keydown.escape)="closeForm()">
+    <div class="emis-modal-header">
+      <h5 id="addItemTitle">Equipment Details</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()"></button>
+    </div>
+    <div class="emis-modal-body">
+      <form #f="ngForm" (ngSubmit)="save(f)" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold" for="itemCode">Item Code <span class="text-danger">*</span></label>
+            <input id="itemCode" type="text" class="form-control" name="ItemCode" [(ngModel)]="form.ItemCode" #code="ngModel"
+              required placeholder="Code as per tender" [class.is-invalid]="code.invalid && code.touched" />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold" for="itemType">Item Type <span class="text-danger">*</span></label>
+            <select id="itemType" class="form-select" name="CategoryId" [(ngModel)]="form.CategoryId" #type="ngModel" required
+              [class.is-invalid]="type.touched && !form.CategoryId">
+              <option [ngValue]="0" disabled>Select Item Type</option>
+              <option *ngFor="let t of itemTypes" [ngValue]="t.Id">{{ t.Name }}</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="itemName">Equipment Name <span class="text-danger">*</span></label>
+            <textarea id="itemName" rows="2" class="form-control" name="ItemName" [(ngModel)]="form.ItemName" #name="ngModel"
+              required placeholder="Full equipment name" [class.is-invalid]="name.invalid && name.touched"></textarea>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold" for="price">Rate (Approx in Rs)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input id="price" type="number" min="0" class="form-control" name="Price" [(ngModel)]="form.Price" placeholder="0.00" />
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label small fw-semibold" for="period">Preventive Period</label>
+            <div class="input-group">
+              <input id="period" type="number" min="0" step="1" class="form-control" name="PreventivePeriod"
+                [(ngModel)]="form.PreventivePeriod" placeholder="Enter duration" />
+              <span class="input-group-text">Months</span>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <h6 class="fw-bold border-bottom pb-2 mb-0">Service &amp; Configurations</h6>
+          </div>
+          <div class="col-6" *ngFor="let opt of flagOptions">
+            <span class="form-label small fw-semibold d-block" [id]="opt.key + 'Label'">{{ opt.label }}</span>
+            <div role="radiogroup" [attr.aria-labelledby]="opt.key + 'Label'">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" [name]="opt.key" value="t" [id]="opt.key + 'Yes'" [(ngModel)]="form[opt.key]" />
+                <label class="form-check-label" [for]="opt.key + 'Yes'">Yes</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" [name]="opt.key" value="f" [id]="opt.key + 'No'" [(ngModel)]="form[opt.key]" />
+                <label class="form-check-label" [for]="opt.key + 'No'">No</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="specFile">Specification (PDF, max 2 MB)</label>
+            <input id="specFile" type="file" class="form-control" accept=".pdf,application/pdf" (change)="onSpecFile($event)" />
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-light border" (click)="closeForm()" [disabled]="saving">Cancel</button>
+          <button type="submit" class="btn btn-success px-4" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item list -->
+  <div class="datagrid">
+    <div class="table-toolbar filters">
+      <select class="po-select" name="itemTypeFilter" [(ngModel)]="itemTypeFilter" (change)="load()" aria-label="Item Type">
+        <option [ngValue]="0">All Item Types</option>
+        <option *ngFor="let t of itemTypes" [ngValue]="t.Id">{{ t.Name }}</option>
+      </select>
+      <input type="text" class="toolbar-search" placeholder="Search code / name…" aria-label="Search"
+        name="search" [(ngModel)]="search" (keyup.enter)="load()" />
+      <button type="button" class="show-btn" (click)="load()" [disabled]="loading">{{ loading ? 'Loading…' : 'Show' }}</button>
+      <button type="button" class="clear-btn" (click)="clear()" [disabled]="loading">Clear</button>
+      <button type="button" class="add-btn" (click)="openForm()">+ Add Item</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="po-grid emis-full-width-table">
+        <thead>
+          <tr>
+            <th class="text-center">S.No</th>
+            <th>Item Code</th>
+            <th>Item Name</th>
+            <th>Item Type</th>
+            <th class="text-end">Rate (Rs)</th>
+            <th class="text-center">Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of items | slice: pager.start : pager.end; index as i" [class.alt-row]="i % 2 === 1">
+            <td class="text-center">{{ pager.start + i + 1 }}</td>
+            <td>{{ row.ItemCode || '—' }}</td>
+            <td>{{ row.ItemName || '—' }}</td>
+            <td>{{ row.ItemType || '—' }}</td>
+            <td class="text-end">{{ row.Rate != null ? (row.Rate | number: '1.0-2') : '—' }}</td>
+            <td class="text-center">{{ row.HasSpecification ? 'Uploaded' : 'Not Uploaded' }}</td>
+          </tr>
+          <tr *ngIf="loading"><td colspan="6" class="text-center py-4">Loading…</td></tr>
+          <tr *ngIf="!loading && !items.length">
+            <td colspan="6" class="text-center py-4 text-muted">No items found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator *ngIf="items.length" [length]="items.length" [pageIndex]="pager.index" [pageSize]="pager.size"
+      [pageSizeOptions]="pager.sizes" (page)="pager.onPage($event)" showFirstLastButtons></mat-paginator>
+  </div>
+</div>

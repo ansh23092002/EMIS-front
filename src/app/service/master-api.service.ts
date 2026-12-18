@@ -13,6 +13,9 @@ import {
   MedFacilityGridDto,
   SupplierDetailDto,
   StoreHomeDto,
+  ItemMasterOptionDto,
+  ItemMasterGridDto,
+  ItemMasterAddRequest,
 } from '../Model/models';
 
 @Injectable({ providedIn: 'root' })
@@ -97,6 +100,23 @@ export class MasterApiService {
       `${this.base}/item-spec-upload/${itemId}`,
       formData,
     );
+  }
+
+  // Item Master (Directorate of Medical Education)
+  getItemMasterTypes(): Observable<ItemMasterOptionDto[]> {
+    return this.http.get<ItemMasterOptionDto[]>(`${this.base}/item-master-types`);
+  }
+
+  /** Items flagged masitems.DME_ITEM = 'Y' only. */
+  getItemMasterGrid(itemType: number, search: string): Observable<ItemMasterGridDto[]> {
+    const params: Record<string, string> = {};
+    if (itemType) params['itemType'] = String(itemType);
+    if (search.trim()) params['search'] = search.trim();
+    return this.http.get<ItemMasterGridDto[]>(`${this.base}/item-master-grid`, { params });
+  }
+
+  addItemMasterItem(req: ItemMasterAddRequest): Observable<{ message: string; itemId: number }> {
+    return this.http.post<{ message: string; itemId: number }>(`${this.base}/item-master-add`, req);
   }
 
   getMedicalCollegeUsers(): Observable<MedicalCollegeUserDto[]> {

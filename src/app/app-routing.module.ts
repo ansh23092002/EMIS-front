@@ -1,5 +1,5 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { NgModule, inject } from '@angular/core';
+import { Router, RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './component/auth/login/login.component';
 import { LogoutComponent } from './component/auth/logout/logout.component';
 import { RouteGuardService } from './service/authentication/route-guard.service';
@@ -726,6 +726,20 @@ const routes: Routes = [
     path: 'masters/report-specification',
     loadComponent: () => import('./component/DME/masters/report-specification/report-specification.component').then(m => m.ReportSpecificationComponent),
     canActivate: [RouteGuardService],
+  },
+  {
+    path: 'masters/cme-eel-items',
+    redirectTo: 'masters/item-master',
+    pathMatch: 'full',
+  },
+  {
+    path: 'masters/item-master',
+    loadComponent: () => import('./component/DME/masters/item-master/item-master.component').then(m => m.ItemMasterComponent),
+    // Directorate of Medical Education only (masrole 4 'DME'); roleid 9 'DME Facility' is sent home.
+    canActivate: [
+      RouteGuardService,
+      () => (sessionStorage.getItem('roleId') || localStorage.getItem('roleId')) === '4' || inject(Router).parseUrl('/home'),
+    ],
   },
   {
     path: 'masters/cme-eel-suggestion',
