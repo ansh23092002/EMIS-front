@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatOptionModule } from '@angular/material/core';
@@ -18,6 +19,7 @@ import { CollapseModule } from 'src/app/collapse';
 import { MaterialModule } from 'src/app/material-module';
 import { ApiService } from 'src/app/service/api.service';
 import { pageMemory } from '../shared/page-memory';
+import { environment } from 'src/environments/environment';
 
 interface ConsolidatedIndentAppMemory {
   userId: number | null;
@@ -125,7 +127,8 @@ private readonly memory = pageMemory<ConsolidatedIndentAppMemory>('consolidated-
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -253,11 +256,52 @@ onShowIndentReport(row: ConsolidatedIndentItem): void {
 }
 
 onDownloadFacilityLetter(row: ConsolidatedIndentItem): void {
-  console.log('Download Facility Indent Letter:', row);
+  this.downloadIndentLetter(row, 'facility-letter', `facility_indent_${row.IndentId}.pdf`);
 }
 
 onDownloadDirectorateLetter(row: ConsolidatedIndentItem): void {
-  console.log('Download Directorate Indent Letter:', row);
+  this.downloadIndentLetter(row, 'directorate-letter', `directorate_indent_${row.IndentId}.pdf`);
+}
+
+/** Legacy ConsolidatedIndentDME_App.aspx Download / Downloaddir row commands. */
+private downloadIndentLetter(row: ConsolidatedIndentItem, kind: 'facility-letter' | 'directorate-letter', fallbackName: string): void {
+  if (!row?.IndentId) {
+    this.toastr.warning('Indent id missing.');
+    return;
+  }
+  this.spinner.show();
+  this.http
+    .get(`${environment.apiUrl}/DMEIndent/Indent/${row.IndentId}/${kind}`, { responseType: 'blob', observe: 'response' })
+    .subscribe({
+      next: (res) => {
+        this.spinner.hide();
+        const blob = res.body;
+        if (!blob || blob.size === 0) {
+          this.toastr.error('File not found.');
+          return;
+        }
+        const cd = res.headers.get('content-disposition') || '';
+        const match = /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd);
+        const fileName = match ? decodeURIComponent(match[1].trim()) : fallbackName;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      },
+      error: async (e) => {
+        this.spinner.hide();
+        let msg = 'File not found.';
+        try {
+          if (e?.error instanceof Blob) {
+            const parsed = JSON.parse(await e.error.text());
+            msg = parsed?.message || msg;
+          }
+        } catch { /* keep default */ }
+        this.toastr.error(msg);
+      },
+    });
 }
 
 onValidateAndApprove(row: ConsolidatedIndentItem): void {
