@@ -6,7 +6,7 @@
       *ngIf="header && !header.IsCompleted"
       (click)="openFinalizeModal()"
       [disabled]="!cart.length"
-      [title]="cart.length ? 'Verify OTP, upload covering letter + specification and send this indent to CME' : 'Add at least one item first'">
+      [title]="cart.length ? 'Verify OTP, upload covering letter (+ optional specification) and send this indent to CME' : 'Add at least one item first'">
       <i class="bi bi-send-check-fill" aria-hidden="true"></i>
       <span>Finalize &amp; Upload Letter</span>
     </button>
@@ -221,8 +221,8 @@
         <button type="button" class="modal-close" (click)="closeFinalizeModal()" [disabled]="finalizeLoading">×</button>
       </div>
       <p class="finalize-hint">
-        Print indent report, get seal/signature, enter dispatch details<ng-container *ngIf="!skipOtp">, verify OTP</ng-container>, then upload covering letter (≤2&nbsp;MB)
-        and specification PDF (≤5&nbsp;MB).
+        Print indent report, get seal/signature, enter dispatch details<ng-container *ngIf="!skipOtp">, verify OTP</ng-container>, then upload covering letter (≤2&nbsp;MB, required)
+        and optionally a specification PDF (≤5&nbsp;MB).
       </p>
       <div class="finalize-grid">
         <p class="facility-name" *ngIf="finalizeFacilityName">{{ finalizeFacilityName }}</p>
@@ -267,11 +267,11 @@
             name="finalizeDispatchDate" />
         </label>
         <label class="file-label">
-          <span>Covering Letter (PDF ≤2 MB) :-</span>
+          <span>Covering Letter (PDF ≤2 MB) <span class="text-danger">*</span> :-</span>
           <input type="file" accept=".pdf,application/pdf" (change)="onLetterSelected($event)" />
         </label>
         <label class="file-label">
-          <span>Specification (PDF ≤5 MB) :-</span>
+          <span>Specification (PDF ≤5 MB, optional) :-</span>
           <input type="file" accept=".pdf,application/pdf" (change)="onSpecSelected($event)" />
         </label>
       </div>

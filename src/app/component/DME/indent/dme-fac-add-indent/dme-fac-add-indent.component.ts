@@ -471,11 +471,11 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       this.toastr.warning('Please Select Document to Upload.');
       return;
     }
-    if (!this.specFile) {
-      this.toastr.warning('Please Upload Specificaiton in Single PDF File');
-      return;
-    }
-    if (!this.letterFile.name.toLowerCase().endsWith('.pdf') || !this.specFile.name.toLowerCase().endsWith('.pdf')) {
+    // Covering letter is mandatory; specification PDF is optional.
+    if (
+      !this.letterFile.name.toLowerCase().endsWith('.pdf') ||
+      (this.specFile && !this.specFile.name.toLowerCase().endsWith('.pdf'))
+    ) {
       this.toastr.warning('Please upload pdf file only');
       return;
     }
@@ -483,7 +483,7 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
       this.toastr.warning("You can't upload file more then 2 mb.");
       return;
     }
-    if (this.specFile.size > 5_000_000) {
+    if (this.specFile && this.specFile.size > 5_000_000) {
       this.toastr.warning("You can't upload file more then 5 mb.");
       return;
     }
@@ -496,7 +496,7 @@ export class DmeFacAddIndentComponent implements OnInit, OnDestroy {
     const [y, m, d] = this.finalizeDispatchDate.trim().split('-');
     form.append('dispatchDate', d ? `${d}/${m}/${y}` : this.finalizeDispatchDate.trim());
     form.append('letter', this.letterFile, this.letterFile.name);
-    form.append('spec', this.specFile, this.specFile.name);
+    if (this.specFile) form.append('spec', this.specFile, this.specFile.name);
 
     this.finalizeLoading = true;
     this.http
