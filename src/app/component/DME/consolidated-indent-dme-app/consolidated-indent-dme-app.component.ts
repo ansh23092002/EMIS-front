@@ -25,7 +25,7 @@ interface ConsolidatedIndentAppMemory {
   userId: number | null;
   yearId: number | null;
   textFilter: string;
-  /** Whether the user had already clicked Show (this page does not auto-load). */
+  /** Kept for older saved state; the list now always loads on open. */
   loaded: boolean;
   pageIndex: number;
   pageSize: number;
@@ -39,6 +39,8 @@ export interface ConsolidatedIndentItem {
   DirectorateId: number;
   FinancialYearId: number;
   ConsolidatedDate: string;
+  /** dd/MM/yyyy string from the API. */
+  Entrydate: string;
   FinalQty: number;
   NosIndentQty: number;
   EStatus: string;
@@ -95,7 +97,7 @@ displayedColumns: string[] = [
   'ConsolidatedDate',
   'DispatchNo',
   'DispatchDT',
-  'Entrydate',
+  // 'Entrydate',
   'NosIndentQty',
   'validateApprove',
   'indentReport',
@@ -140,10 +142,9 @@ private readonly memory = pageMemory<ConsolidatedIndentAppMemory>('consolidated-
       this.selectedYearId = saved.yearId ?? null;
       this.textFilter = saved.textFilter || '';
       this.dataSource.filter = this.textFilter.trim().toLowerCase();
-      if (saved.loaded) {
-        this.loadConsolidatedIndentList(saved);
-      }
     }
+    // Latest indents load straight away (no Show button); filters re-query on change.
+    this.loadConsolidatedIndentList(saved ?? undefined);
   }
 ngAfterViewInit(): void {
   this.dataSource.paginator = this.paginator;
@@ -181,13 +182,12 @@ loadfinancialyears(): void {
 
 onFinancialYearChange(year: FinancialYear | null): void {
   this.selectedYearId = year ? year.FinancialYearId : null;
+  this.loadConsolidatedIndentList();
 }
   onAuthorityUserChange(user: AuthorityUser | null): void {
     this.selectedUserId = user ? user.UserId : null;
+    this.loadConsolidatedIndentList();
   }
- onShowClick(): void {
-  this.loadConsolidatedIndentList();
-}
 
 
 loadConsolidatedIndentList(restore?: ConsolidatedIndentAppMemory): void {
@@ -275,24 +275,38 @@ private downloadIndentLetter(row: ConsolidatedIndentItem, kind: 'facility-letter
     .subscribe({
       next: (res) => {
         this.spinner.hide();
-        const blob = res.body;
-        if (!blob || blob.size === 0) {
+        const body = res.body;
+        if (!body || body.size === 0) {
           this.toastr.error('File not found.');
+          return;
+        }
+        // A JSON body here is an API message, not the PDF.
+        if (body.type?.includes('application/json')) {
+          body.text().then((t) => {
+            try { this.toastr.error(JSON.parse(t)?.message || 'File not found.'); }
+            catch { this.toastr.error('File not found.'); }
+          });
           return;
         }
         const cd = res.headers.get('content-disposition') || '';
         const match = /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd);
         const fileName = match ? decodeURIComponent(match[1].trim()) : fallbackName;
+        const blob = body.type === 'application/pdf' ? body : new Blob([body], { type: 'application/pdf' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
         a.click();
-        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+        document.body.removeChild(a);
+        setTimeout(() => window.URL.revokeObjectURL(url), 10000);
       },
       error: async (e) => {
         this.spinner.hide();
-        let msg = 'File not found.';
+        let msg = e?.status === 0
+          ? 'Could not reach the server (network/CORS).'
+          : `Download failed (HTTP ${e?.status}).`;
         try {
           if (e?.error instanceof Blob) {
             const parsed = JSON.parse(await e.error.text());
