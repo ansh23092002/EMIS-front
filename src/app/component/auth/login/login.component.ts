@@ -856,6 +856,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
               sessionStorage.setItem('userid', userIdVal);
               sessionStorage.setItem('divisionID', userIdVal);
               sessionStorage.setItem('facilityid', userIdVal);
+              if (this.currentTab === 'DME') {
+              sessionStorage.setItem('facilityid1', userIdVal);
+              }
             }
             const userNameVal = String(
               updatedRes?.username ?? res?.username ?? this.firstname ?? '',
