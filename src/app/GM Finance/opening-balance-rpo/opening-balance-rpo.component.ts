@@ -30,7 +30,7 @@ export class OpeningBalanceRpoComponent implements OnInit {
   directorateList: any[] = [];
   mainFundHeadList: any[] = [];
   bgidList: any[] = [];
-
+roleName:any;
   filterModel: {
     directorateId: number | null;
     mhid: number | null;
@@ -69,6 +69,8 @@ export class OpeningBalanceRpoComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.roleName = localStorage.getItem('roleName');
+    // alert('Role Name: ' + this.roleName); // Debugging alert to check the role name
     this.loadDirectoratesDropdown();
     this.loadMainFundHeads(0);
     this.loadReceiptRecordsGrid(0, 0, 0);
@@ -112,13 +114,16 @@ export class OpeningBalanceRpoComponent implements OnInit {
   }
 
   loadReceiptRecordsGrid(dirId: number = 0, bgid: number = 0, mhid: number = 0): void {
-    debugger;
+    // debugger;
+    // https://localhost:7036/api/GMFI/GetFundReceiptsGridSummary/12/1/0?mhid=0
+    // userid
+    const facilityid = Number(sessionStorage.getItem('facilityid1')) || 0;
     const cleanDirId = Number(dirId) || 0;
     const cleanBgid = Number(bgid) || 0;
     const cleanMhid = Number(mhid) || 0;
 
     this.api
-      .get(`GMFI/GetFundReceiptsGridSummary/${cleanDirId}/${cleanBgid}?mhid=${cleanMhid}`)
+      .get(`GMFI/GetFundReceiptsGridSummary/${cleanDirId}/${cleanBgid}/${facilityid}?mhid=${cleanMhid}`)
       .subscribe({
         next: (res: any) => {
           const rows = Array.isArray(res) ? res : [];

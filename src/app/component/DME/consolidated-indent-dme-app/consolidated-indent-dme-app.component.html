@@ -113,6 +113,12 @@
           {{ element.DispatchDT ? (element.DispatchDT | date:'dd/MM/yyyy') : '-' }}
         </td>
       </ng-container>
+      <ng-container matColumnDef="Entrydate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center px-3">Entry Date</th>
+        <td mat-cell *matCellDef="let element" class="text-center font-monospace small">
+          {{ element.Entrydate ? (element.Entrydate | date:'dd/MM/yyyy') : '-' }}
+        </td>
+      </ng-container>
 
       <!-- No of Items -->
       <ng-container matColumnDef="NosIndentQty">
