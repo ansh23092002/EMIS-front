@@ -1587,12 +1587,7 @@ const routes: Routes = [
     loadComponent: () => import('./GM Finance/opening-balance/opening-balance.component').then(m => m.OpeningBalanceComponent),
     canActivate: [RouteGuardService],
   },
-  {
-    path: 'OpeningBalanceReport',
-    loadComponent: () => import('./GM Finance/opening-balance-rpo/opening-balance-rpo.component').then(m => m.OpeningBalanceRpoComponent),
-    canActivate: [RouteGuardService],
-    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF'] },
-  },
+
   {
     path: 'openingbalance',
     redirectTo: 'OpeningBalance',
@@ -1605,10 +1600,9 @@ const routes: Routes = [
     path: 'OpeningBalanceReport',
     loadComponent: () => import('./GM Finance/opening-balance-rpo/opening-balance-rpo.component').then(m => m.OpeningBalanceRpoComponent),
     canActivate: [RouteGuardService],
-    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF'] },
+    data: { allowedRoles: ['AUGMF', 'GM FINANCE', 'GM Finance', 'GMF','DME','DME Facility'] },
   },
   {
-    // Legacy/DB menu link (EMSA/reports/openingbalancerport) → Opening Balance report.
     path: 'reports/openingbalancerport',
     redirectTo: 'OpeningBalanceReport',
     pathMatch: 'full',

@@ -93,6 +93,7 @@ displayedColumns: string[] = [
   'ConsolidatedDate',
   'DispatchNo',
   'DispatchDT',
+  'Entrydate',
   'NosIndentQty',
   'validateApprove',
   'indentReport',
@@ -185,7 +186,9 @@ onFinancialYearChange(year: FinancialYear | null): void {
   this.loadConsolidatedIndentList();
 }
 
+
 loadConsolidatedIndentList(restore?: ConsolidatedIndentAppMemory): void {
+
   const params: string[] = [];
   if (this.selectedYearId) {
     params.push(`yearId=${this.selectedYearId}`);
