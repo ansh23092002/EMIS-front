@@ -59,6 +59,8 @@ export class ReportSpecificationComponent implements OnInit {
 
   selectedCategoryId = 0;
   searchInput = '';
+  /** True while the grid shows one equipment picked from the search box. */
+  searchPicked = false;
   loading = false;
   editingItemId: number | null = null;
   selectedFile: File | null = null;
@@ -97,11 +99,9 @@ export class ReportSpecificationComponent implements OnInit {
     });
   }
 
-  onCategoryDropdownChange(): void {
-    this.showAllChecked = this.selectedCategoryId === 0;
-    this.syncActiveSummaryFromSelection();
-    this.loadSearchOptions();
-    this.reloadItems();
+  /** A category pill (not Total) or a searched equipment is narrowing the list: only then show Clear Filter. */
+  get hasActiveFilter(): boolean {
+    return this.activeSummaryKey !== 'ALL' || this.searchPicked;
   }
 
   onShowAllCheckChange(): void {
@@ -146,14 +146,6 @@ export class ReportSpecificationComponent implements OnInit {
     return match?.EqpCatId ?? 0;
   }
 
-  private syncActiveSummaryFromSelection(): void {
-    if (this.selectedCategoryId === 0) {
-      this.activeSummaryKey = 'ALL';
-      return;
-    }
-    const cat = this.categories.find((c) => c.EqpCatId === this.selectedCategoryId);
-    this.activeSummaryKey = cat?.EqpCatName?.trim() ?? null;
-  }
 
   private reloadItems(): void {
     this.loading = true;
@@ -165,6 +157,7 @@ export class ReportSpecificationComponent implements OnInit {
         next: (res) => {
           this.pager.reset();
           this.items = this.mapItems(res);
+          this.searchPicked = false;
           this.loading = false;
         },
         error: (e) => {
@@ -211,6 +204,7 @@ export class ReportSpecificationComponent implements OnInit {
         this.pager.reset();
         this.items = [this.mapItem(res)];
         this.searchInput = '';
+        this.searchPicked = true;
         this.loading = false;
       },
       error: (e) => {

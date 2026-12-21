@@ -42,7 +42,7 @@ import { openPrintWindow } from 'src/app/helper/print-window';
             <tr mat-row *matRowDef="let row; columns: itemColumns;"></tr>
           </table>
           <div class="empty-row" *ngIf="!items.length">Enter PO ID and click Show.</div>
-          <mat-paginator #itemPaginator [pageSizeOptions]="[10,15,30]" showFirstLastButtons></mat-paginator>
+          <mat-paginator #itemPaginator [pageSizeOptions]="[15, 30]" showFirstLastButtons></mat-paginator>
         </div>
       </mat-tab>
       <mat-tab label="Receipt Details ({{ receipts.length }})">
@@ -61,7 +61,7 @@ import { openPrintWindow } from 'src/app/helper/print-window';
             <tr mat-row *matRowDef="let row; columns: receiptColumns;"></tr>
           </table>
           <div class="empty-row" *ngIf="!receipts.length">No receipt data.</div>
-          <mat-paginator #receiptPaginator [pageSizeOptions]="[10,15,30]" showFirstLastButtons></mat-paginator>
+          <mat-paginator #receiptPaginator [pageSizeOptions]="[15, 30]" showFirstLastButtons></mat-paginator>
         </div>
       </mat-tab>
     </mat-tab-group>

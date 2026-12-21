@@ -20,6 +20,7 @@ import { LogoutComponent } from './component/auth/logout/logout.component';
 import { ToastrModule } from 'ngx-toastr';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
+import { MAT_PAGINATOR_DEFAULT_OPTIONS } from '@angular/material/paginator';
 import { APP_BASE_HREF } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
@@ -78,6 +79,8 @@ import { restoreSessionFromOtherTabs } from './service/authentication/session-sy
     }),
 ], providers: [DatePipe, 
       { provide: APP_BASE_HREF, useValue: '/EMSA/' },
+      // Every table shows 25 rows per page unless its paginator sets [pageSize] itself
+      { provide: MAT_PAGINATOR_DEFAULT_OPTIONS, useValue: { pageSize: 25 } },
       provideAppInitializer(restoreSessionFromOtherTabs),
          provideHttpClient(withInterceptors([authInterceptor])),
       provideHttpClient(withInterceptorsFromDi()),

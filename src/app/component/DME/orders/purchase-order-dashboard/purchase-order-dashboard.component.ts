@@ -2,6 +2,7 @@ import { CommonModule, Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
@@ -43,7 +44,7 @@ interface PoDashboardRow {
 @Component({
   selector: 'app-purchase-order-dashboard',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
+  imports: [MatPaginatorModule, CommonModule, FormsModule, NgSelectModule, DmePageSkeletonComponent],
   templateUrl: './purchase-order-dashboard.component.html',
   styleUrls: ['./purchase-order-dashboard.component.css'],
 })
@@ -227,10 +228,10 @@ export class PurchaseOrderDashboardComponent implements OnInit {
 
   private mapYears(raw: unknown): FinancialYearOption[] {
     const arr = Array.isArray(raw) ? raw : [];
-    return arr.map((r: Record<string, unknown>) => ({
-      FinancialYearId: Number(r['FinancialYearId'] ?? r['financialYearId'] ?? 0),
-      Year: String(r['Year'] ?? r['year'] ?? ''),
-    }));
+    return arr.map((r: Record<string, unknown>) => {
+      const id = Number(r['FinancialYearId'] ?? r['financialYearId'] ?? 0);
+      return { FinancialYearId: id, Year: String(r['Year'] ?? r['year'] ?? '') };
+    });
   }
 
   private mapEquipment(raw: unknown): PoEquipmentOption[] {

@@ -164,7 +164,7 @@
           [style.background]="getRowBg(row)"></tr>
       </table>
 
-      <mat-paginator #paginator [pageSizeOptions]="[10, 20, 50]" showFirstLastButtons></mat-paginator>
+      <mat-paginator #paginator [pageSizeOptions]="[20, 50]" showFirstLastButtons></mat-paginator>
       <div class="empty-row" *ngIf="!gridData.length">No records found.</div>
     </div>
   </div>

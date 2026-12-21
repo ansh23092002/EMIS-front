@@ -66,6 +66,7 @@
         type="text"
         class="form-control border-start-0 shadow-none bg-light"
         placeholder="Search MC/MCH, dispatch no..."
+        [value]="textFilter"
         (keyup)="applyTextFilter($event)"
       />
     </div>
@@ -215,7 +216,7 @@
   </div>
 
   <div class="card-footer bg-white border-top p-0 px-3">
-    <mat-paginator #paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
+    <mat-paginator #paginator [pageSizeOptions]="[5, 25, 50]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
   </div>
 </div>
 </section>

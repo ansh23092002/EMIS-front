@@ -74,7 +74,7 @@ import { DmePageSkeletonComponent } from '../DME/shared/dme-page-skeleton/dme-pa
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
       <div class="empty-row" *ngIf="!dataSource.data.length">Search PO to view file records.</div>
-      <mat-paginator #paginator [pageSizeOptions]="[10,15,30]" showFirstLastButtons></mat-paginator>
+      <mat-paginator #paginator [pageSizeOptions]="[15, 30]" showFirstLastButtons></mat-paginator>
     </div>
   </div>
 </div>`,

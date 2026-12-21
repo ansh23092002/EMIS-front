@@ -11,12 +11,14 @@
         <option *ngFor="let i of itemOptions" [ngValue]="i.ItemCodeAsPerTender">{{ i.ItemName }}</option>
       </select>
 
+      <!-- Tender list depends on the item: hidden (not shown disabled) until an item is picked -->
       <select
+        *ngIf="selectedItemCode && selectedItemCode !== '0'"
         aria-label="Tender No"
         [(ngModel)]="selectedTenderId"
         name="selectedTenderId"
         (ngModelChange)="onTenderChange()"
-        [disabled]="!selectedItemCode || selectedItemCode === '0' || tendersLoading || loading"
+        [disabled]="tendersLoading || loading"
         [class.is-placeholder]="selectedTenderId === 0">
         <option [ngValue]="0">{{ tendersLoading ? 'Loading tenders…' : 'Select Tender' }}</option>
         <option *ngFor="let t of tenderOptions" [ngValue]="t.TenderId">{{ t.TenderNo }}</option>
@@ -29,9 +31,7 @@
         (click)="clearFilters()"
         [disabled]="loading">Clear Filter</button>
 
-      <button type="button" class="export-btn" (click)="exportExcel()" [disabled]="loading || !rows.length">
-        Export
-      </button>
+      <button type="button" class="export-btn" (click)="exportExcel()" [disabled]="loading || !rows.length">Export Excel</button>
     </div>
 
     <app-dme-page-skeleton *ngIf="loading" type="table" [rows]="8" [cols]="9" />

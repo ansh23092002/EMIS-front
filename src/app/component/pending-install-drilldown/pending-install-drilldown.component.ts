@@ -44,7 +44,7 @@ import { ActivatedRoute } from '@angular/router';
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
       <div class="empty-row" *ngIf="!dataSource.data.length">Enter PO ID and click Show.</div>
-      <mat-paginator #paginator [pageSizeOptions]="[10,15,30,50]" showFirstLastButtons></mat-paginator>
+      <mat-paginator #paginator [pageSizeOptions]="[15, 30, 50]" showFirstLastButtons></mat-paginator>
     </div>
   </div>
 </div>`,

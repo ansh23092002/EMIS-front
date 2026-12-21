@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatSort, MatSortModule, SortDirection } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
 import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-page-skeleton.component';
+import { pageMemory } from '../../shared/page-memory';
 import { FundHead, FundSubHead, mapFundHeads } from '../dme-fac-heads/dme-fac-heads.component';
 
 export interface FinancialYearOption {
@@ -30,6 +31,15 @@ export interface FacilityIndentRow {
   NosIndentQty: number;
   EStatus: string;
   UploadStatus: string;
+}
+
+interface AnnualIndentMemory {
+  financialYearId: number;
+  searchQuery: string;
+  pageIndex: number;
+  pageSize: number;
+  sortActive: string;
+  sortDirection: SortDirection;
 }
 
 @Component({
@@ -93,6 +103,16 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
   newAsDateIso = '';
   saving = false;
 
+  /** Restores year + search + page + sort + scroll when returning from Add Items / Indent Report. */
+  private readonly memory = pageMemory<AnnualIndentMemory>('annual-indent', () => ({
+    financialYearId: this.selectedFinancialYearId,
+    searchQuery: this.searchQuery,
+    pageIndex: this.paginator?.pageIndex ?? 0,
+    pageSize: this.paginator?.pageSize ?? 25,
+    sortActive: this.sort?.active ?? '',
+    sortDirection: this.sort?.direction ?? '',
+  }));
+
   /** New Annual Indent may only be raised for the latest two financial years. */
   get newIndentFinancialYears(): FinancialYearOption[] {
     return this.financialYears.filter((y) => y.FinancialYearId > 0).slice(0, 2);
@@ -108,14 +128,19 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     this.userId = resolveLoginUserId();
     this.loadFinancialYears();
     this.loadFundHeads();
-    this.show();
+    const saved = this.memory.restored;
+    if (saved) {
+      this.selectedFinancialYearId = Number(saved.financialYearId) || 0;
+      this.searchQuery = saved.searchQuery || '';
+    }
+    this.show(saved ?? undefined);
   }
 
   ngOnDestroy(): void {
     document.body.classList.remove('emis-modal-open');
   }
 
-  show(): void {
+  show(restore?: AnnualIndentMemory): void {
     if (!this.userId) {
       this.toastr.warning('Please login again — user id missing.');
       return;
@@ -130,6 +155,10 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
           this.allRows = this.mapIndents(res);
           this.applyFilter();
           this.loading = false;
+          if (restore) {
+            // Table (and MatSort) render after loading=false; apply on the next tick.
+            setTimeout(() => this.applyRestoredView(restore));
+          }
         },
         error: (e) => {
           this.loading = false;
@@ -156,6 +185,24 @@ export class ConsolidatedIndentDmeComponent implements OnInit, OnDestroy {
     this.dataSource.data = filtered;
     if (this.sort) this.dataSource.sort = this.sort;
     if (this.paginator) this.dataSource.paginator = this.paginator;
+  }
+
+  private applyRestoredView(saved: AnnualIndentMemory): void {
+    if (this.sort) {
+      this.dataSource.sort = this.sort;
+      if (saved.sortActive && saved.sortDirection) {
+        this.sort.active = saved.sortActive;
+        this.sort.direction = saved.sortDirection;
+        this.sort.sortChange.emit({ active: saved.sortActive, direction: saved.sortDirection });
+      }
+    }
+    if (this.paginator) {
+      this.paginator.pageSize = saved.pageSize || this.paginator.pageSize;
+      this.paginator.pageIndex = saved.pageIndex || 0;
+      // Re-assigning makes MatTableDataSource re-slice with the restored page (clamped to last page).
+      this.dataSource.paginator = this.paginator;
+    }
+    this.memory.restoreScroll();
   }
 
   onSearchChange(): void {

@@ -2,14 +2,27 @@
   <div class="datagrid">
     <div class="sticky-top">
       <div class="table-toolbar filters filters--compact">
-        <select
-          aria-label="Equipment Category"
-          [(ngModel)]="selectedCategoryId"
-          name="selectedCategoryId"
-          (ngModelChange)="onCategoryDropdownChange()"
-          [class.is-placeholder]="selectedCategoryId === 0">
-          <option *ngFor="let c of categories" [ngValue]="c.EqpCatId">{{ c.EqpCatName }}</option>
-        </select>
+        <div
+          class="summary-pills"
+          *ngIf="summary"
+          role="group"
+          [attr.aria-label]="readOnly ? 'Specification Summary' : 'Specification Upload Summary'">
+          <button
+            type="button"
+            class="summary-pill"
+            *ngFor="let row of summary.Categories"
+            [class.active]="activeSummaryKey === row.CategoryName"
+            (click)="filterBySummaryCategory(row)">
+            {{ row.CategoryName }} · {{ row.Uploaded }}/{{ row.Total }}
+          </button>
+          <button
+            type="button"
+            class="summary-pill summary-total"
+            [class.active]="activeSummaryKey === 'ALL'"
+            (click)="filterBySummaryTotal()">
+            Total · {{ summary.TotalUploaded }}/{{ summary.TotalItems }}
+          </button>
+        </div>
 
         <label class="show-all-check">
           <input type="checkbox" [(ngModel)]="showAllChecked" name="showAllChecked" (change)="onShowAllCheckChange()" />
@@ -31,29 +44,9 @@
         <button type="button" class="show-btn" (click)="showAllItems()" [disabled]="loading">
           {{ loading ? 'Loading…' : 'Show All' }}
         </button>
-        <button type="button" class="clear-btn" (click)="clearAll()" [disabled]="loading">Clear Filter</button>
+        <button *ngIf="hasActiveFilter" type="button" class="clear-btn" (click)="clearAll()" [disabled]="loading">Clear Filter</button>
       </div>
 
-      <div class="summary-bar" *ngIf="summary">
-        <div class="summary-title">{{ readOnly ? 'Specification Summary' : 'Specification Upload Summary' }}</div>
-        <div class="summary-pills">
-          <button
-            type="button"
-            class="summary-pill"
-            *ngFor="let row of summary.Categories"
-            [class.active]="activeSummaryKey === row.CategoryName"
-            (click)="filterBySummaryCategory(row)">
-            {{ row.CategoryName }} · {{ row.Uploaded }}/{{ row.Total }}
-          </button>
-          <button
-            type="button"
-            class="summary-pill summary-total"
-            [class.active]="activeSummaryKey === 'ALL'"
-            (click)="filterBySummaryTotal()">
-            Total · {{ summary.TotalUploaded }}/{{ summary.TotalItems }}
-          </button>
-        </div>
-      </div>
     </div>
 
     <div class="table-wrap">

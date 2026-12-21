@@ -53,7 +53,8 @@
   gap: 8px;
   flex-shrink: 0;
   min-height: 64px;
-  padding: 12px 20px;
+  /* Right = top/bottom, so the 44px profile pill sits the same 12px from every edge it touches */
+  padding: 12px 12px 12px 20px;
   background: var(--header-bg);
   color: var(--header-text);
   border: none;

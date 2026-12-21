@@ -28,7 +28,7 @@
   border-right: none;
   margin-right: var(--shell-gap, 16px);
   box-shadow: var(--sidebar-shadow);
-  transition: width 0.25s ease, background 0.2s ease, color 0.2s ease;
+  transition: width var(--sidebar-anim, 0.28s ease), max-width var(--sidebar-anim, 0.28s ease), border-radius var(--sidebar-anim, 0.28s ease), box-shadow var(--sidebar-anim, 0.28s ease), background 0.2s ease, color 0.2s ease;
   overflow: visible;
   position: relative;
 }
@@ -84,10 +84,6 @@
 
 .emis-sidebar.collapsed:not(.theme-dark) .sidebar-nav {
   padding: 6px 10px 8px;
-}
-
-.emis-sidebar.collapsed:not(.theme-dark) .nav-group + .nav-group {
-  margin-top: 6px;
 }
 
 .emis-sidebar.collapsed:not(.theme-dark) .nav-link,
@@ -169,10 +165,6 @@
 
 .emis-sidebar.theme-dark.collapsed .sidebar-nav {
   padding: 6px 10px 8px;
-}
-
-.emis-sidebar.theme-dark.collapsed .nav-group + .nav-group {
-  margin-top: 6px;
 }
 
 .emis-sidebar.theme-dark.collapsed .nav-link,
@@ -307,6 +299,7 @@
 
 .emis-sidebar.collapsed .brand-copy {
   display: none;
+  opacity: 0;
 }
 
 .emis-sidebar.collapsed .brand-row {
@@ -404,6 +397,9 @@
 
 .sidebar-nav {
   flex: 1 1 auto;
+  /* let the menu scroll inside the card; without this a long menu pushes the card
+     past the screen bottom and its rounded bottom corners are never seen */
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 4px 12px 12px;
@@ -417,12 +413,33 @@
   padding: 0;
 }
 
-.nav-group + .nav-group {
-  margin-top: 2px;
-}
-
 .nav-group {
   position: relative;
+}
+
+/* One gap between every pair of links (menus, submenus, flyout; expanded or collapsed) */
+.emis-sidebar,
+.nav-flyout {
+  --nav-gap: 4px;
+}
+
+.nav-group + .nav-group,
+.subnav-list > li + li,
+.flyout-link + .flyout-link {
+  margin-top: var(--nav-gap);
+}
+
+/* Each link except the first covers the gap above it: hover never drops between links
+   and a click in the gap opens the link below. (::before is the active bar, so ::after is used.) */
+.nav-group + .nav-group > :is(.nav-link, .nav-button)::after,
+.subnav-list > li > .subnav-link::after,
+.flyout-link + .flyout-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--nav-gap);
 }
 
 .nav-link,
@@ -541,6 +558,7 @@
 .collapsed .chevron,
 .collapsed .logout-text {
   display: none;
+  opacity: 0;
 }
 
 .collapsed .subnav-list {
@@ -559,7 +577,7 @@
 }
 
 .subnav-list {
-  margin: 4px 0 6px 14px;
+  margin: var(--nav-gap) 0 0 14px;
   padding-left: 12px;
   border-left: 1px dashed var(--sidebar-border);
 }
@@ -661,6 +679,7 @@
 }
 
 .flyout-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -742,6 +761,9 @@
   padding: 12px;
   border-top: 1px solid var(--sidebar-border);
   background: var(--sidebar-footer-bg);
+  /* follow the card's own bottom curve (light, dark, collapsed and island radii all differ) */
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -931,5 +953,51 @@
 @media (max-width: 576px) {
   .emis-sidebar:not(.collapsed) {
     --sidebar-width: 100%;
+  }
+}
+
+/* ================= Smooth collapse / expand =================
+   Width is animated on the card (above) and on the drawer + page margin (styles.css).
+   Here the inner pieces follow it, so nothing snaps in a single frame:
+   - labels fade out first (display waits for the fade via allow-discrete), and fade in late on expand;
+   - section and link padding glide between the wide and the rail values. */
+.nav-text,
+.logout-text,
+.brand-copy {
+  transition: opacity 0.12s ease, display 0.12s allow-discrete;
+}
+
+.chevron {
+  /* keep the open/close rotation */
+  transition: transform 0.2s ease, opacity 0.12s ease, display 0.12s allow-discrete;
+}
+
+.sidebar-top,
+.sidebar-nav,
+.sidebar-footer {
+  transition: padding var(--sidebar-anim, 0.28s ease);
+}
+
+.nav-link,
+.nav-button {
+  transition: background 0.2s ease, color 0.2s ease, padding var(--sidebar-anim, 0.28s ease);
+}
+
+.logout-btn {
+  transition: background 0.2s ease, padding var(--sidebar-anim, 0.28s ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-text,
+  .chevron,
+  .logout-text,
+  .brand-copy,
+  .sidebar-top,
+  .sidebar-nav,
+  .sidebar-footer,
+  .nav-link,
+  .nav-button,
+  .logout-btn {
+    transition: none;
   }
 }

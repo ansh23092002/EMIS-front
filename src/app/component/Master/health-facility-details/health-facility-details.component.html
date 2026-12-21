@@ -48,9 +48,7 @@
         type="button"
         class="show-btn export-btn"
         (click)="exportCsv()"
-        [disabled]="loading || !dataSource.filteredData.length">
-        Export
-      </button>
+        [disabled]="loading || !dataSource.filteredData.length">Export CSV</button>
     </div>
 
     <!-- Skeleton Loading -->
@@ -180,7 +178,7 @@
 
     <mat-paginator
       [pageSize]="15"
-      [pageSizeOptions]="[10, 15, 25, 50, 100]"
+      [pageSizeOptions]="[15, 25, 50, 100]"
       showFirstLastButtons
       aria-label="Select page of health facilities"
     ></mat-paginator>

@@ -1,27 +1,41 @@
 <div class="dme-orders-page">
   <div class="datagrid">
     <div class="table-toolbar filters filters--compact">
-      <select
+      <ng-select
+        class="filter-select filter-select--year"
         aria-label="PO Financial Year"
+        [items]="financialYears"
+        bindLabel="Year"
+        bindValue="FinancialYearId"
         [(ngModel)]="selectedFinancialYearId"
         name="selectedFinancialYearId"
         (ngModelChange)="onFilterChange()"
         [disabled]="loading"
+        [clearable]="false"
+        [searchable]="true"
+        appendTo="body"
+        placeholder="PO Financial Year"
+        notFoundText="No match"
         [class.is-placeholder]="selectedFinancialYearId === 0">
-        <option *ngFor="let y of financialYears" [ngValue]="y.FinancialYearId">{{ y.Year }}</option>
-      </select>
+      </ng-select>
 
-      <select
+      <ng-select
+        class="filter-select filter-select--wide"
         aria-label="Equipment"
+        [items]="equipmentOptions"
+        bindLabel="ItemName"
+        bindValue="ItemCodeAsPerTender"
         [(ngModel)]="selectedItemCode"
         name="selectedItemCode"
         (ngModelChange)="onFilterChange()"
         [disabled]="loading"
+        [clearable]="false"
+        [searchable]="true"
+        appendTo="body"
+        placeholder="Equipment"
+        notFoundText="No match"
         [class.is-placeholder]="selectedItemCode === '0'">
-        <option *ngFor="let e of equipmentOptions" [ngValue]="e.ItemCodeAsPerTender">
-          {{ e.ItemName }}
-        </option>
-      </select>
+      </ng-select>
 
       <button
         *ngIf="hasActiveFilter"
