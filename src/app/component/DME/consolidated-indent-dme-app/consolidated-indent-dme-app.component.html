@@ -2,7 +2,7 @@
  <section class="container-fluid bg-light min-vh-100 py-4 px-3">
   <div class="row g-3 align-items-end">
     <!-- Left: Authority User Dropdown -->
-    <div class="col-12 col-md-6 col-lg-5">
+    <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Authority User</label>
       <ng-select
         [items]="authorityUsers"
@@ -22,8 +22,8 @@
       </ng-select>
     </div>
 
-    <!-- Middle: Financial Year Dropdown -->
-    <div class="col-12 col-md-6 col-lg-5">
+    <!-- Right: Financial Year Dropdown (each filter change reloads the list) -->
+    <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Financial Year</label>
       <ng-select
         [items]="years"
@@ -37,16 +37,6 @@
         (change)="onFinancialYearChange($event)"
         class="bg-white rounded shadow-sm form-control border">
       </ng-select>
-    </div>
-
-    <!-- Right: Show Button -->
-    <div class="col-12 col-lg-2 d-grid">
-      <button
-        type="button"
-        class="btn btn-primary shadow-sm px-4"
-        (click)="onShowClick()">
-        <i class="bi bi-search me-1"></i> Show
-      </button>
     </div>
   </div>
 
@@ -117,7 +107,7 @@
       <ng-container matColumnDef="Entrydate">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center px-3">Entry Date</th>
         <td mat-cell *matCellDef="let element" class="text-center font-monospace small">
-          {{ element.Entrydate ? (element.Entrydate | date:'dd/MM/yyyy') : '-' }}
+          {{ element.Entrydate || '-' }}
         </td>
       </ng-container>
 
@@ -178,6 +168,7 @@
         <th mat-header-cell *matHeaderCellDef class="text-center px-3">Download Facility Indent Letter</th>
         <td mat-cell *matCellDef="let element" class="text-center px-3">
           <button
+            *ngIf="element.UploadStatus === 'Uploaded'; else noFile"
             type="button"
             class="print-btn pdf-btn print-btn-sm"
             title="Download Facility Indent Letter"
@@ -192,6 +183,7 @@
         <th mat-header-cell *matHeaderCellDef class="text-center px-3">Download Directorate Indent Letter</th>
         <td mat-cell *matCellDef="let element" class="text-center px-3">
           <button
+            *ngIf="element.DirApproved === 'Approved'; else noFile"
             type="button"
             class="print-btn pdf-btn print-btn-sm"
             title="Download Directorate Indent Letter"
@@ -219,4 +211,6 @@
     <mat-paginator #paginator [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons class="border-0 bg-transparent"></mat-paginator>
   </div>
 </div>
+
+<ng-template #noFile><span class="text-muted small">-</span></ng-template>
 </section>
