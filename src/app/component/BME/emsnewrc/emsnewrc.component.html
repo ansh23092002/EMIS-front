@@ -1,8 +1,23 @@
 <section class="container-fluid bg-light min-vh-100 py-4">
 
-    <div class="mb-4">
-        <h2 class="fw-bold text-primary mb-1">Create New Rate Contracts</h2>
-        <p class="text-muted mb-0 fs-6">Manage and track supplier rate contracts.</p>
+    <div class="mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">{{ statusView ? 'Rate Contract Status' : 'Create New Rate Contracts' }}</h2>
+            <p class="text-muted mb-0 fs-6">
+                {{ statusView ? 'Add equipment, update items and finalize this rate contract.' : 'Manage and track supplier rate contracts.' }}
+            </p>
+        </div>
+        <a *ngIf="statusView" routerLink="/contracts/dashboard" class="btn btn-outline-secondary btn-sm px-3 shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Contract Dashboard
+        </a>
+    </div>
+
+    <div *ngIf="statusView && !contractNumber" aria-live="polite"
+        class="alert d-flex align-items-center shadow-sm"
+        [ngClass]="statusError ? 'alert-danger' : 'alert-info'">
+        <span *ngIf="!statusError" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        <i *ngIf="statusError" class="bi bi-exclamation-octagon-fill me-2"></i>
+        {{ statusError || 'Loading contract…' }}
     </div>
 
 
@@ -11,7 +26,7 @@
     <!-- <div class="card-header bg-white border-bottom-0 pt-3">
             <h5 class="fw-bold text-secondary mb-0"><i class="bi bi-diagram-3 me-2"></i>Select Main Item Type</h5>
         </div> -->
-    <div class="card shadow-sm border-0 rounded-3 mb-4 border-top border-primary border-4">
+    <div *ngIf="!statusView" class="card shadow-sm border-0 rounded-3 mb-4 border-top border-primary border-4">
         <div class="card-header bg-white border-bottom-0 pt-3">
             <h5 class="fw-bold text-secondary mb-0"><i class="bi bi-funnel me-2"></i>Filter Contracts</h5>
         </div>
@@ -128,13 +143,29 @@
         </div>
     </div>
     <div *ngIf="contractNumber"
-        class="card shadow-sm border-0 rounded-3 mb-4 border-top border-success border-4 animate__animated animate__fadeIn">
+        class="card shadow-sm border-0 rounded-3 mb-4 border-top border-4 animate__animated animate__fadeIn"
+        [ngClass]="statusView && !readOnly ? 'border-warning' : 'border-success'">
 
-        <div class="card-header bg-white border-bottom pt-3 pb-3 d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold text-success mb-0">
-                <i class="bi bi-check-circle-fill me-2"></i> Contract Generated Successfully
+        <div class="card-header bg-white border-bottom pt-3 pb-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                <ng-container *ngIf="!statusView">
+                    <span class="text-success"><i class="bi bi-check-circle-fill me-2"></i>Contract Generated Successfully</span>
+                </ng-container>
+                <ng-container *ngIf="statusView">
+                    <span class="text-secondary">Status</span>
+                    <span class="badge rounded-pill px-3 py-2"
+                        [ngClass]="readOnly ? 'bg-success' : 'bg-danger'">
+                        <i class="bi me-1" [ngClass]="readOnly ? 'bi-check-circle' : 'bi-hourglass-split'"></i>
+                        {{ readOnly ? 'Complete' : 'Incomplete' }}
+                    </span>
+                    <span class="badge rounded-pill px-3 py-2 border"
+                        [ngClass]="readOnly ? 'bg-light text-secondary border-secondary' : 'bg-warning bg-opacity-25 text-dark border-warning'">
+                        <i class="bi me-1" [ngClass]="readOnly ? 'bi-lock-fill' : 'bi-pencil-fill'"></i>
+                        {{ readOnly ? 'Read only' : 'Edit mode' }}
+                    </span>
+                </ng-container>
             </h5>
-            <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 fs-6">
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 fs-6">
                 <i class="bi bi-file-earmark-text me-1"></i> Contract No: {{contractNumber}}
             </span>
         </div>
@@ -142,37 +173,64 @@
         <div class="card-body p-4 bg-light bg-opacity-50">
             <h6 class="text-muted mb-3 fw-semibold"><i class="bi bi-info-circle me-1"></i> Contract Summary</h6>
 
-            <div class="table-responsive bg-white shadow-sm rounded-3 border">
-                <table class="table table-hover align-middle mb-0 text-center text-nowrap">
-                    <thead class="table-light text-secondary">
-                        <tr>
-                            <th><i class="bi bi-calendar-check me-1"></i> Contract Date</th>
-                            <th><i class="bi bi-file-earmark-ruled me-1"></i> Tender</th>
-                            <th><i class="bi bi-building me-1"></i> Supplier</th>
-                            <th><i class="bi bi-calendar3 me-1"></i> Fin. Year</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="fw-bold text-dark">{{contractData.ContractDate | date:'dd/MM/yyyy'}}</td>
-                            <td class="fw-bold text-primary">#{{Tenderno}}</td>
-                            <td class="fw-bold text-primary">#{{sName}}</td>
-                            <td class="fw-bold text-dark">{{year}}</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                        <div class="small text-muted mb-1"><i class="bi bi-calendar3 me-1"></i> Financial Year</div>
+                        <div class="fw-bold text-dark">{{ year || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                        <div class="small text-muted mb-1"><i class="bi bi-calendar-check me-1"></i> Contract Date</div>
+                        <div class="fw-bold text-dark">{{ summaryContractDate || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                        <div class="small text-muted mb-1"><i class="bi bi-file-earmark-ruled me-1"></i> Tender</div>
+                        <div class="fw-bold text-primary text-break">{{ Tenderno || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                        <div class="small text-muted mb-1"><i class="bi bi-building me-1"></i> Supplier</div>
+                        <div class="fw-bold text-primary text-break">{{ sName || '-' }}</div>
+                    </div>
+                </div>
+
+                <ng-container *ngIf="readOnly">
+                    <div class="col-12 col-sm-4">
+                        <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                            <div class="small text-muted mb-1"><i class="bi bi-pen me-1"></i> Contract Start Date</div>
+                            <div class="fw-bold text-dark">{{ contractData.ContractSignDate || summaryContractDate || '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                            <div class="small text-muted mb-1"><i class="bi bi-hourglass me-1"></i> Contract Duration</div>
+                            <div class="fw-bold text-dark">{{ contractData.ContractDuration ? contractData.ContractDuration + ' months' : '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="bg-white border rounded-3 shadow-sm p-3 h-100">
+                            <div class="small text-muted mb-1"><i class="bi bi-calendar-x me-1"></i> Contract End Date</div>
+                            <div class="fw-bold text-danger">{{ contractData.ContractEndDate || '-' }}</div>
+                        </div>
+                    </div>
+                </ng-container>
             </div>
         </div>
     </div>
 
     <!-- vvv -->
-    <div
+    <div *ngIf="!statusView || (contractNumber && !readOnly)"
         class="card shadow-sm border-0 rounded-3 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
 
         <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
             <ul class="nav nav-tabs border-bottom-0" id="contractTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-bold fs-6 px-4 py-2 bg-transparent add-btn"
+                    <button class="nav-link fw-bold fs-6 px-4 py-2 bg-transparent"
                         [ngClass]="activeTab === 1 ? 'active border-0 border-bottom border-primary border-3 text-primary' : 'border-0 text-muted hover-text-primary'"
                         (click)="switchTab(1)" type="button">
                         <i class="bi bi-box-seam me-2"></i>Add Equipments
@@ -191,7 +249,7 @@
         <div class="card-body p-4 bg-light bg-opacity-50">
             <div class="tab-content" id="contractTabsContent">
 
-                <div class="tab-pane fade show active" [ngClass]="{'show active': activeTab === 1}" id="equipments"
+                <div class="tab-pane fade" [ngClass]="{'show active': activeTab === 1}" id="equipments"
                     role="tabpanel" aria-labelledby="equipments-tab">
                     <!-- <form #addItemsForm="ngForm">
                     <div class="row g-4 align-items-center">
@@ -286,7 +344,7 @@
                         </div>
                     </div>
                 </form> -->
-                    <form #addItemsForm="ngForm" (ngSubmit)="onSubmitItem(addItemsForm)">
+                    <form #addItemsForm="ngForm" (ngSubmit)="onSubmitItem1(addItemsForm)">
                         <div class="bg-white p-4 rounded-3 shadow-sm border mb-4">
                             <div class="row g-4 align-items-center">
 
@@ -295,9 +353,10 @@
                                         <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Tender
                                             Items <span class="text-danger">*</span>:</label>
                                         <div class="col-sm-8">
-                                            <ng-select [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId"
+                                            <input *ngIf="isEditMode" class="form-control" [value]="itemData.ItemName" readonly aria-label="Item">
+                                            <ng-select *ngIf="!isEditMode" [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId"
                                                 appendTo="body" placeholder="--Select Item--"
-                                                [(ngModel)]="itemData.ItemId" name="ItemId" [disabled]="isEditMode"
+                                                [(ngModel)]="itemData.ItemId" name="ItemId"
                                                 required class="bg-white rounded shadow-sm form-control">
                                             </ng-select>
                                             <!-- <ng-select [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId"
@@ -417,6 +476,9 @@
                                         [disabled]="addItemsForm.invalid">
                                         <i class="bi bi-save me-2"></i>Save RC
                                     </button> -->
+                                    <button *ngIf="isEditMode" type="button" class="btn btn-outline-secondary px-4 py-2 rounded-pill me-2" (click)="cancelEdit(addItemsForm)">
+                                        <i class="bi bi-x-circle me-1"></i> Cancel Edit
+                                    </button>
                                     <button type="submit" class="btn px-5 py-2 shadow-sm rounded-pill fw-semibold"
                                         [ngClass]="isEditMode ? 'btn-warning text-dark' : 'btn-primary'"
                                         [disabled]="addItemsForm.invalid">
@@ -543,17 +605,21 @@
     <div class="card shadow-sm border-0 rounded-3" *ngIf="!showtable">
         <div class="card-body p-3">
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-secondary mb-0">
+                    <i class="bi bi-list-check me-1"></i> Contract Items
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary ms-1">{{ dataSource.data.length }}</span>
+                </h6>
                 <!-- <h6 class="fw-bold text-secondary mb-0">Select Items to Map (<span
                         class="text-primary">{{selectedItems.length}} Selected</span>)</h6> -->
 
                 <div class="input-group input-group-sm" style="max-width: 300px;">
                     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control border-start-0 ps-0" placeholder="Search unmapped items..."
+                    <input type="text" class="form-control border-start-0 ps-0" placeholder="Search contract items..."
                         (keyup)="applyTextFilter($event)">
                 </div>
                 <div>
-                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
+                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Contract_Items', sheet: 'Contract_Items', Props: { Author: 'cgmsc' }})">Export Excel</button>
                 </div>
             </div>
 
@@ -587,7 +653,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary text-end">
                             Basic Rate </th>
                         <td mat-cell *matCellDef="let element" class="text-end text-dark fw-medium">
-                            ₹{{element.BasicRate}} </td>
+                            ₹{{element.BasicRate | number:'1.2-2'}} </td>
                     </ng-container>
 
                     <ng-container matColumnDef="TaxTypeName">
@@ -609,7 +675,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary text-end">
                             Unit Price </th>
                         <td mat-cell *matCellDef="let element" class="text-end fw-bold text-success">
-                            ₹{{element.SingleUnitPrice}} </td>
+                            ₹{{element.SingleUnitPrice | number:'1.2-2'}} </td>
                     </ng-container>
 
                     <ng-container matColumnDef="LicenceNumber">
@@ -665,7 +731,7 @@
                 </table>
             </div>
             <div class="mt-2">
-                <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50]"
+                <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50, 100, 150]"
                     showFirstLastButtons></mat-paginator>
             </div>
 

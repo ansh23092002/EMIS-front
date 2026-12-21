@@ -38,6 +38,8 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MasFacilityUsersLocationsmasterComponent } from '../../mas-facility-users-locationsmaster/mas-facility-users-locationsmaster.component';
 import { MatSelectModule } from '@angular/material/select';
+import { FacilityUserAddData, MasFacilityUserAddComponent } from '../mas-facility-user-add/mas-facility-user-add.component';
+import { FacilityDetailDialogComponent } from './facility-detail-dialog.component';
 import { MatTabsModule } from '@angular/material/tabs';
 
 @Component({
@@ -75,7 +77,7 @@ mappingForm!: FormGroup;
   @ViewChild('paginator') paginator!: MatPaginator;
   @ViewChild('sort') sort!: MatSort;
   
-  displayedColumns: string[] = ['sno', 'FacilityTypeId', 'FacilityTypeName','NoOfConsignee', 'NoOfUser','Addlocation','adduser',];
+  displayedColumns: string[] = ['sno', 'FacilityTypeName','NoOfConsignee', 'NoOfUser','Addlocation','adduser',];
 
 
   selectedItems: number[] = [];
@@ -151,8 +153,85 @@ AddLocation(fid:any,did:any){
       if (saved) this.GetEquipmentIte();
     });
 }
-MakeUserID(){
+/** Shows the consignees (locations) behind a "No Of Consignee" count. */
+ShowConsignees(element: any) {
+  if (!element?.NoOfConsignee) return;
+  this.spinner.show();
+  this.api
+    .get(`POCell/GetConsigneeDetails?facilityTypeId=${element.FacilityTypeId}&authority=${element.Authority || 0}`)
+    .subscribe({
+      next: (rows: any) => {
+        this.spinner.hide();
+        this.dialog.open(FacilityDetailDialogComponent, {
+          width: '760px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          autoFocus: false,
+          data: {
+            title: `Consignees — ${element.FacilityTypeName}`,
+            columns: [
+              { key: 'LocationName', label: 'Consignee Name' },
+              { key: 'District', label: 'District' },
+              { key: 'ContactPerson', label: 'Contact Person' },
+              { key: 'MobileNo', label: 'Mobile' },
+              { key: 'EmailId', label: 'Email' },
+            ],
+            rows: rows || [],
+          },
+        });
+      },
+      error: (err: any) => {
+        this.spinner.hide();
+        console.log('Error fetching consignee details:', err);
+        this.toastr.error('Failed to load consignees.');
+      },
+    });
+}
 
+/** Shows the facility users behind a "No Of User" count. */
+ShowUsers(element: any) {
+  if (!element?.NoOfUser) return;
+  this.spinner.show();
+  this.api
+    .get(`POCell/GetFacilityUserDetails?facilityTypeId=${element.FacilityTypeId}`)
+    .subscribe({
+      next: (rows: any) => {
+        this.spinner.hide();
+        this.dialog.open(FacilityDetailDialogComponent, {
+          width: '760px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          autoFocus: false,
+          data: {
+            title: `Users — ${element.FacilityTypeName}`,
+            columns: [
+              { key: 'UserName', label: 'User Name' },
+              { key: 'EmailId', label: 'Login ID (Email)' },
+              { key: 'LocationName', label: 'Consignee' },
+              { key: 'District', label: 'District' },
+            ],
+            rows: rows || [],
+          },
+        });
+      },
+      error: (err: any) => {
+        this.spinner.hide();
+        console.log('Error fetching user details:', err);
+        this.toastr.error('Failed to load users.');
+      },
+    });
+}
+
+MakeUserID(row: FacilityUserAddData){
+    const ref = this.dialog.open(MasFacilityUserAddComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      data: row,
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) this.GetEquipmentIte();
+    });
 }
 
 }

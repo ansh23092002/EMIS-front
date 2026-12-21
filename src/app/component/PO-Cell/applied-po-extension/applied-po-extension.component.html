@@ -4,7 +4,6 @@
   <div class="datagrid">
     <div class="table-toolbar filters">
       <select aria-label="Category Type" [(ngModel)]="CategoryType" (change)="onCategoryChange()"> <option value="contract" disabled hidden>Category Type</option> <option value="applied">Applied/Pending</option> <option value="approved">Approved</option> <option value="rejected">Rejected</option> </select>
-      <button type="button" class="show-btn" (click)="GetTenderSupplierData()">Show Data</button>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
       <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'POExtension', sheet: 'POExtension', Props: { Author: 'cgmsc' }})">Export Excel</button>
     </div>
@@ -196,6 +195,6 @@
  
     </table>
     </div>
-    <mat-paginator #paginator [pageSizeOptions]="[5, 15, 30]" showFirstLastButtons></mat-paginator>
+    <mat-paginator #paginator [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
   </div>
 </div>

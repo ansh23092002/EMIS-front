@@ -1,530 +1,146 @@
-<section class="container-fluid bg-light min-vh-100 py-4">
-
-    <div class="mb-4">
-        <h2 class="fw-bold text-primary mb-1">Create New PO</h2>
-        <p class="text-muted mb-0 fs-6">Manage and track PO.</p>
+<form #addItemsForm="ngForm" (ngSubmit)="onSubmitItem(addItemsForm)">
+  <header>
+    <div class="title">
+      <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+      <h2 id="new-po-title">Create New PO</h2>
     </div>
-    <!-- <div class="card shadow-sm border-0 rounded-3 mb-4 border-top border-primary border-4">
-        <div class="card-header bg-white border-bottom-0 pt-3">
-            <h5 class="fw-bold text-secondary mb-0"><i class="bi bi-funnel me-2"></i>Filter Contracts</h5>
+    <button type="button" class="close-po" aria-label="Close" mat-dialog-close [disabled]="saving">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+  <mat-dialog-content>
+    <fieldset>
+      <legend>Order details</legend>
+      <div class="fields">
+        <div>
+          <label for="po-financialYearId">Financial Year <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-financialYearId" class="po-select" [items]="yearlist" appendTo="body" bindLabel="year" bindValue="financial_year_id"
+            placeholder="Select year" (change)="GetTenderlist($event)"
+            [(ngModel)]="newPoData.financialYearId" name="financialYearId" required>
+          </ng-select>
         </div>
-        <div class="card-body">
-           
-            <form #contractForm="ngForm" (ngSubmit)="onSubmit(contractForm)">
-
-                <div class="row align-items-end g-3 mb-4">
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold text-muted small">Search & Select Year <span
-                                class="text-danger">*</span></label>
-                        <ng-select class="form-control" [items]="yearlist" appendTo="body" bindLabel="year"
-                            bindValue="financial_year_id" placeholder="Type to search Year..."
-                            (change)="GetTenderlist($event)" [(ngModel)]="contractData.FinancialYearId"
-                            name="FinancialYearId" required>
-                        </ng-select>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold text-muted small">Search & Select Tender <span
-                                class="text-danger">*</span></label>
-                        <ng-select class="form-control" [items]="Tenderlist" appendTo="body" bindLabel="Tenderno"
-                            (change)="GetSuppliersByTenderId($event)" bindValue="Tenderid"
-                            placeholder="Type to search Tender..." [(ngModel)]="contractData.TenderId" name="TenderId"
-                            required>
-                        </ng-select>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold text-muted small">Search & Select Supplier <span
-                                class="text-danger">*</span></label>
-                        <ng-select class="form-control" [items]="Supplierrlist" appendTo="body" bindLabel="sName"
-                            (change)="OnselectSupplierrlist($event)" bindValue="sId"
-                            placeholder="Type to search Supplier..." [(ngModel)]="contractData.SupplierId"
-                            name="SupplierId" required>
-                        </ng-select>
-                    </div>
-
-                    <div class="col-12 col-md-3">
-                        <label class="form-label fw-semibold text-muted small">Contract Date <span
-                                class="text-danger">*</span></label>
-                        <input type="date" class="form-control" [(ngModel)]="contractData.ContractDate"
-                            name="ContractDate" required>
-                    </div>
-
-                </div>
-
-                <div class="row">
-                    <div class="col-12 d-flex justify-content-center">
-                        <button type="submit" class="btn btn-primary px-4 shadow-sm me-3"
-                            [disabled]="contractForm.invalid">
-                            <i class="bi bi-save me-2"></i> Submit
-                        </button>
-
-                        <button type="button" class="btn btn-secondary px-4 shadow-sm" (click)="onReset(contractForm)">
-                            <i class="bi bi-arrow-counterclockwise me-2"></i> Reset
-                        </button>
-                    </div>
-                </div>
-
-            </form>
+        <div>
+          <label for="po-poDateStr">PO Date <span aria-hidden="true">*</span></label>
+          <input id="po-poDateStr" type="date" class="form-control" [(ngModel)]="newPoData.poDateStr" name="poDateStr" required>
         </div>
-    </div> -->
-    <!-- <div 
-        class="card shadow-sm border-0 rounded-3 mb-4 border-top border-success border-4 animate__animated animate__fadeIn">
-
-        <div class="card-header bg-white border-bottom pt-3 pb-3 d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold text-success mb-0">
-                <i class="bi bi-check-circle-fill me-2"></i> Contract Generated Successfully
-            </h5>
-            <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 fs-6">
-                <i class="bi bi-file-earmark-text me-1"></i> Contract No: {{contractNumber}}
-            </span>
-        </div>
-
-        <div class="card-body p-4 bg-light bg-opacity-50">
-            <h6 class="text-muted mb-3 fw-semibold"><i class="bi bi-info-circle me-1"></i> Contract Summary</h6>
-
-            <div class="table-responsive bg-white shadow-sm rounded-3 border">
-                <table class="table table-hover align-middle mb-0 text-center text-nowrap">
-                    <thead class="table-light text-secondary">
-                        <tr>
-                            <th><i class="bi bi-calendar-check me-1"></i> Contract Date</th>
-                            <th><i class="bi bi-file-earmark-ruled me-1"></i> Tender</th>
-                            <th><i class="bi bi-building me-1"></i> Supplier</th>
-                            <th><i class="bi bi-calendar3 me-1"></i> Fin. Year</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="fw-bold text-dark">{{contractData.ContractDate | date:'dd/MM/yyyy'}}</td>
-                            <td class="fw-bold text-primary">#{{Tenderno}}</td>
-                            <td class="fw-bold text-primary">#{{sName}}</td>
-                            <td class="fw-bold text-dark">{{year}}</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div>
+          <label for="po-itemId">Item Name <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-itemId" class="po-select" [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId" appendTo="body"
+            [loading]="itemsLoading" [readonly]="!TenderItem.length"
+            [placeholder]="itemsLoading ? 'Loading items…' : itemsFailed ? 'Items unavailable' : TenderItem.length ? 'Search items' : 'No active items'"
+            (change)="Onselecttitem($event)"
+            [(ngModel)]="newPoData.itemId" name="itemId" [disabled]="isEditMode" required>
+          </ng-select>
+          @if (!itemsLoading && !TenderItem.length) {
+            <div class="item-notice" role="status">
+              {{ itemsFailed ? 'Could not load items.' : 'No items are on an active, unfrozen rate contract today.' }}
+              <button type="button" (click)="GetTenderItemDetails()">{{ itemsFailed ? 'Retry' : 'Refresh' }}</button>
             </div>
+          }
         </div>
-    </div> -->
-
-    <!-- vvv -->
-    <div
-        class="card shadow-sm border-0 rounded-3 mb-4 border-top border-primary border-4 animate__animated animate__fadeIn">
-
-        <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
-            <ul class="nav nav-tabs border-bottom-0" id="contractTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-bold fs-6 px-4 py-2 bg-transparent add-btn"
-                        [ngClass]="activeTab === 1 ? 'active border-0 border-bottom border-primary border-3 text-primary' : 'border-0 text-muted hover-text-primary'"
-                        (click)="switchTab(1)" type="button">
-                        <i class="bi bi-box-seam me-2"></i>Add Details
-                    </button>
-                </li>
-                <!-- <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-bold fs-6 px-4 py-2 bg-transparent"
-                        [ngClass]="activeTab === 2 ? 'active border-0 border-bottom border-primary border-3 text-primary' : 'border-0 text-muted hover-text-primary'"
-                        (click)="switchTab(2)" type="button">
-                        <i class="bi bi-check2-all me-2"></i>RC Finalization
-                    </button>
-                </li> -->
-            </ul>
+        <div>
+          <label for="po-directorateId">Directorate <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-directorateId" class="po-select" [items]="FacilityList" bindLabel="FacilityAutCode" bindValue="FacilityAutId" appendTo="body"
+            placeholder="Select directorate" (change)="Onselectfund($event)"
+            [(ngModel)]="newPoData.directorateId" name="directorateId" [disabled]="isEditMode" required>
+          </ng-select>
         </div>
-
-        <div class="card-body p-4 bg-light bg-opacity-50">
-            <div class="tab-content" id="contractTabsContent">
-
-                <div class="tab-pane fade show active" [ngClass]="{'show active': activeTab === 1}" id="equipments"
-                    role="tabpanel" aria-labelledby="equipments-tab">
-                   <form #addItemsForm="ngForm" (ngSubmit)="onSubmitItem(addItemsForm)">
-    <div class="bg-white p-4 rounded-3 shadow-sm border mb-4">
-        <div class="row g-4 align-items-center">
-
-            <div class="col-12 col-md-6">
-                
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Financial Year<span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="yearlist" appendTo="body" bindLabel="year" bindValue="financial_year_id" 
-                                   placeholder="Type to search Year..." (change)="GetTenderlist($event)"
-                                   [(ngModel)]="newPoData.financialYearId" name="financialYearId" required>
-                        </ng-select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Items Name <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId" appendTo="body" 
-                                   placeholder="--Select Item--" (change)="Onselecttitem($event)"
-                                   [(ngModel)]="newPoData.itemId" name="itemId" [disabled]="isEditMode" required>
-                        </ng-select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Directorate <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="FacilityList" bindLabel="FacilityAutCode" bindValue="FacilityAutId" appendTo="body" 
-                                   placeholder="--Select Directorate--" (change)="Onselectfund($event)" 
-                                   [(ngModel)]="newPoData.directorateId" name="directorateId" [disabled]="isEditMode" required>
-                        </ng-select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">PO Type :</label>
-                    <div class="col-sm-8">
-                        <select class="form-select shadow-sm text-dark" [(ngModel)]="newPoData.covidPoValue" name="covidPoValue" required>
-                            <option value="0">--Select--</option>
-                            <option value="CP">Covid Po</option>
-                            <option value="NP">Normal PO</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Tender ID <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="number" class="form-control shadow-sm" placeholder="Enter Tender ID"
-                               [(ngModel)]="newPoData.tenderId" name="tenderId" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Supplier Email<span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="email" class="form-control shadow-sm" placeholder="Enter Supplier Email"
-                               [(ngModel)]="newPoData.supplierEmail" name="supplierEmail" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Basic Rate <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="number" class="form-control shadow-sm" placeholder="0.00"
-                               [(ngModel)]="newPoData.basicRate" name="basicRate" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Licence No <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="text" class="form-control shadow-sm" placeholder="Enter Licence No" 
-                               [(ngModel)]="newPoData.licenceNumber" name="licenceNumber" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Model <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="text" class="form-control shadow-sm" placeholder="Enter Model"
-                               [(ngModel)]="newPoData.model" name="model" required>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6">
-                
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">PO Date <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="date" class="form-control" [(ngModel)]="newPoData.poDateStr" name="poDateStr" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">GeM PO No :</label>
-                    <div class="col-sm-8">
-                        <input type="text" class="form-control" placeholder="Enter GeM PO Reference No" 
-                               [(ngModel)]="newPoData.gemPoText" name="gemPoText">
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Supplier ID <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="number" class="form-control" placeholder="Enter Supplier ID" 
-                               [(ngModel)]="newPoData.supplierId" name="supplierId" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Supply Type <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="text" class="form-control" placeholder="Supply Type" 
-                               [(ngModel)]="newPoData.supplyType" name="supplyType" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Supplier Mobile No <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="text" class="form-control" placeholder="Mobile Number" 
-                               [(ngModel)]="newPoData.supplierMobile" name="supplierMobile" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">GST (%) <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <input type="number" class="form-control" placeholder="GST Percentage" 
-                               [(ngModel)]="newPoData.percentage" name="percentage" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Fund Source <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="mappedFundsReport" bindLabel="BudgetName" bindValue="BudgetId"  appendTo="body" 
-                                   placeholder="--Select Fund Source--" [(ngModel)]="newPoData.fundSourceValue" name="fundSourceValue" required>
-                        </ng-select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Supply Days <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="Dayslist" bindLabel="DaysTaken" bindValue="DaysTaken" appendTo="body" 
-                                   placeholder="--Select Supply Days--" [(ngModel)]="newPoData.supplyDaysValue" name="supplyDaysValue" required>
-                        </ng-select>
-                    </div>
-                </div>
-
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-4 col-form-label text-muted fw-medium text-md-start">Select Program <span class="text-danger">*</span>:</label>
-                    <div class="col-sm-8">
-                        <ng-select class="bg-white rounded shadow-sm form-control" [items]="Programlist" bindLabel="ProgramName" bindValue="ProgramId" appendTo="body" 
-                                   placeholder="--Select Program--" [(ngModel)]="newPoData.programId" name="programId" required>
-                        </ng-select>
-                    </div>
-                </div>
-            </div>
-
+        <div>
+          <label for="po-covidPoValue">PO Type <span aria-hidden="true">*</span></label>
+          <select id="po-covidPoValue" class="form-select" [(ngModel)]="newPoData.covidPoValue" name="covidPoValue" required>
+            <option value="0">Select PO type</option>
+            <option value="CP">COVID PO</option>
+            <option value="NP">Normal PO</option>
+          </select>
         </div>
-
-        <div class="row mt-4">
-            <div class="col-12 text-center border-top pt-4">
-                <button type="submit" class="btn px-5 py-2 shadow-sm rounded-pill fw-semibold"
-                        [ngClass]="isEditMode ? 'btn-warning text-dark' : 'btn-primary'" [disabled]="addItemsForm.invalid">
-                    <i class="bi" [ngClass]="isEditMode ? 'bi-pencil-square' : 'bi-save'"></i>
-                    {{ isEditMode ? 'Update Item' : 'Generate PO' }}
-                </button>
-            </div>
+        <div>
+          <label for="po-gemPoText">GeM PO No</label>
+          <input id="po-gemPoText" type="text" class="form-control" placeholder="Optional"
+            [(ngModel)]="newPoData.gemPoText" name="gemPoText">
         </div>
-    </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Supplier and pricing</legend>
+      <div class="fields">
+        <div>
+          <label for="po-tenderId">Tender ID <span aria-hidden="true">*</span></label>
+          <input id="po-tenderId" type="number" class="form-control" placeholder="Enter Tender ID"
+            [(ngModel)]="newPoData.tenderId" name="tenderId" required>
+        </div>
+        <div>
+          <label for="po-supplierId">Supplier ID <span aria-hidden="true">*</span></label>
+          <input id="po-supplierId" type="number" class="form-control" placeholder="Enter Supplier ID"
+            [(ngModel)]="newPoData.supplierId" name="supplierId" required>
+        </div>
+        <div>
+          <label for="po-supplierEmail">Supplier Email <span aria-hidden="true">*</span></label>
+          <input id="po-supplierEmail" type="email" class="form-control" placeholder="Enter Supplier Email"
+            [(ngModel)]="newPoData.supplierEmail" name="supplierEmail" required>
+        </div>
+        <div>
+          <label for="po-supplierMobile">Supplier Mobile No <span aria-hidden="true">*</span></label>
+          <input id="po-supplierMobile" type="text" class="form-control" placeholder="Mobile Number"
+            [(ngModel)]="newPoData.supplierMobile" name="supplierMobile" required>
+        </div>
+        <div>
+          <label for="po-basicRate">Basic Rate <span aria-hidden="true">*</span></label>
+          <input id="po-basicRate" type="number" class="form-control" placeholder="0.00"
+            [(ngModel)]="newPoData.basicRate" name="basicRate" required>
+        </div>
+        <div>
+          <label for="po-percentage">GST (%) <span aria-hidden="true">*</span></label>
+          <input id="po-percentage" type="number" class="form-control" placeholder="GST Percentage"
+            [(ngModel)]="newPoData.percentage" name="percentage" required>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Supply and funding</legend>
+      <div class="fields">
+        <div>
+          <label for="po-licenceNumber">Licence No <span aria-hidden="true">*</span></label>
+          <input id="po-licenceNumber" type="text" class="form-control" placeholder="Enter Licence No"
+            [(ngModel)]="newPoData.licenceNumber" name="licenceNumber" required>
+        </div>
+        <div>
+          <label for="po-model">Model <span aria-hidden="true">*</span></label>
+          <input id="po-model" type="text" class="form-control" placeholder="Enter Model"
+            [(ngModel)]="newPoData.model" name="model" required>
+        </div>
+        <div>
+          <label for="po-supplyType">Supply Type <span aria-hidden="true">*</span></label>
+          <input id="po-supplyType" type="text" class="form-control" placeholder="Supply Type"
+            [(ngModel)]="newPoData.supplyType" name="supplyType" required>
+        </div>
+        <div>
+          <label for="po-supplyDaysValue">Supply Days <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-supplyDaysValue" class="po-select" [items]="Dayslist" bindLabel="DaysTaken" bindValue="DaysTaken" appendTo="body"
+            placeholder="Select supply days" [(ngModel)]="newPoData.supplyDaysValue" name="supplyDaysValue" required>
+          </ng-select>
+        </div>
+        <div>
+          <label for="po-fundSourceValue">Fund Source <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-fundSourceValue" class="po-select" [items]="mappedFundsReport" bindLabel="BudgetName" bindValue="BudgetId"  appendTo="body"
+            placeholder="Select fund source" [(ngModel)]="newPoData.fundSourceValue" name="fundSourceValue" required>
+          </ng-select>
+        </div>
+        <div>
+          <label for="po-programId">Program <span aria-hidden="true">*</span></label>
+          <ng-select labelForId="po-programId" class="po-select" [items]="Programlist" bindLabel="ProgramName" bindValue="ProgramId" appendTo="body"
+            placeholder="Select program" [(ngModel)]="newPoData.programId" name="programId" required>
+          </ng-select>
+        </div>
+      </div>
+    </fieldset>
+  </mat-dialog-content>
+  <footer>
+    <small><span aria-hidden="true">*</span> Required fields</small>
+    <button type="button" class="cancel-po" mat-dialog-close [disabled]="saving">Cancel</button>
+    <button type="submit" class="generate-po" [disabled]="addItemsForm.invalid || saving">
+      {{ saving ? 'Generating…' : 'Generate PO' }}
+    </button>
+  </footer>
 </form>
-
-
-
-                    
-                </div>
-
-                <!-- <div class="tab-pane fade" [ngClass]="{'show active': activeTab === 2}" id="finalization"
-                    role="tabpanel" aria-labelledby="finalization-tab">
-                    <div class="row justify-content-center">
-                       
-                        <div class="col-12 col-lg-8">
-                            <form #finalizeForm="ngForm" (ngSubmit)="onFinalizeRC(finalizeForm)">
-
-                                <div class="bg-white p-4 rounded-3 shadow-sm border mb-4">
-
-                                    <div class="row mb-3 align-items-center border-bottom pb-3">
-                                        <div class="col-12 col-md-6 text-muted fw-medium fs-6 mb-2 mb-md-0">
-                                            Contract Start Date <span class="text-danger">*</span>
-                                        </div>
-                                        <div class="col-12 col-md-6">
-                                            <input type="date" class="form-control shadow-sm fw-bold text-dark"
-                                                [(ngModel)]="finalizeData.ContractSignDate" name="ContractSignDate"
-                                                (ngModelChange)="calculateEndDate()" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="row mb-3 align-items-center border-bottom pb-3">
-                                        <div class="col-12 col-md-6 text-muted fw-medium fs-6 mb-2 mb-md-0">
-                                            Contract Duration <small>(Months)</small> <span class="text-danger">*</span>
-                                        </div>
-                                        <div class="col-12 col-md-6">
-                                            <input type="number" class="form-control shadow-sm  fw-bold text-dark"
-                                                placeholder="e.g., 24" min="1"
-                                                [(ngModel)]="finalizeData.ContractDuration" name="ContractDuration"
-                                                (ngModelChange)="calculateEndDate()" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="row align-items-center pt-2">
-                                        <div class="col-12 col-md-6 text-muted fw-medium fs-6 mb-2 mb-md-0">
-                                            Contract END Date
-                                        </div>
-                                        <div class="col-12 col-md-6 text-danger fw-bold fs-6">
-                                            <span *ngIf="calculatedEndDate">
-                                                <i class="bi bi-calendar-x me-1"></i> {{ calculatedEndDate |
-                                                date:'dd/MM/yyyy' }}
-                                            </span>
-                                            <span *ngIf="!calculatedEndDate" class="text-muted fw-normal fs-6">
-                                                Select start date & duration
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-warning border-warning border-start border-4 d-flex align-items-center shadow-sm"
-                                    role="alert">
-                                    <i class="bi bi-exclamation-triangle-fill fs-4 text-warning me-3"></i>
-                                    <div>
-                                        <strong>Warning!</strong> After clicking on the final button, you won't be able
-                                        to add new items to this current working contract.
-                                    </div>
-                                </div>
-
-                                <div class="text-center mt-4">
-                                    <button type="submit"
-                                        class="btn btn-teal px-5 py-2 shadow rounded-pill fw-bold text-white"
-                                        style="background-color: #008080;"
-                                        [disabled]="finalizeForm.invalid || !awardOfContractId">
-                                        <i class="bi bi-check-circle me-2"></i>Finalize RC
-                                    </button>
-                                </div>
-
-                            </form>
-                        </div>
-                    </div>
-                </div> -->
-
-            </div>
-        </div>
-    </div>
-    <!-- vvv -->
-
-
-    <div class="card shadow-sm border-0 rounded-3" *ngIf="!showtable">
-        <div class="card-body p-3">
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <!-- <h6 class="fw-bold text-secondary mb-0">Select Items to Map (<span
-                        class="text-primary">{{selectedItems.length}} Selected</span>)</h6> -->
-
-                <div class="input-group input-group-sm" style="max-width: 300px;">
-                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control border-start-0 ps-0" placeholder="Search unmapped items..."
-                        (keyup)="applyTextFilter($event)">
-                </div>
-                <div>
-                    <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
-                </div>
-            </div>
-
-            <div class="table-responsive shadow-sm border rounded-3 mt-4"
-                style="overflow-x: auto; white-space: nowrap; max-height: 500px;">
-                <table class="table table-hover align-middle mb-0 text-nowrap" mat-table matTableExporter
-                    [dataSource]="dataSource" #exporter="matTableExporter" matSort #sort="matSort">
-
-                    <ng-container matColumnDef="sno" sticky>
-                        <th mat-header-cell *matHeaderCellDef class="bg-light text-secondary text-center border-end"
-                            style="width: 60px; z-index: 100;"> S.No </th>
-                        <td mat-cell *matCellDef="let element"
-                            class="text-center text-muted fw-medium border-end bg-white"> {{element.sno}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="ItemName" sticky>
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary border-end"
-                            style="z-index: 100;"> Item Name </th>
-                        <td mat-cell *matCellDef="let element" class="fw-bold text-primary border-end bg-white">
-                            <i class="bi bi-box me-1"></i> {{element.ItemName}}
-                        </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="NoOfDaysForSupply">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header
-                            class="bg-light text-secondary text-center"> Supply Days </th>
-                        <td mat-cell *matCellDef="let element" class="text-center"> {{element.NoOfDaysForSupply}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="BasicRate">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary text-end">
-                            Basic Rate </th>
-                        <td mat-cell *matCellDef="let element" class="text-end text-dark fw-medium">
-                            ₹{{element.BasicRate}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="TaxTypeName">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header
-                            class="bg-light text-secondary text-center"> Tax Type </th>
-                        <td mat-cell *matCellDef="let element" class="text-center">
-                            <span
-                                class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary px-2 py-1">{{element.TaxTypeName}}</span>
-                        </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="Percentage">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header
-                            class="bg-light text-secondary text-center"> Tax % </th>
-                        <td mat-cell *matCellDef="let element" class="text-center"> {{element.Percentage}}% </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="SingleUnitPrice">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary text-end">
-                            Unit Price </th>
-                        <td mat-cell *matCellDef="let element" class="text-end fw-bold text-success">
-                            ₹{{element.SingleUnitPrice}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="LicenceNumber">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary"> Licence
-                            No </th>
-                        <td mat-cell *matCellDef="let element"> {{element.LicenceNumber || '-'}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="Make">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary"> Make
-                        </th>
-                        <td mat-cell *matCellDef="let element"> {{element.Make || '-'}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="Model">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header class="bg-light text-secondary"> Model
-                        </th>
-                        <td mat-cell *matCellDef="let element"> {{element.Model || '-'}} </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="SupplyCategory">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header
-                            class="bg-light text-secondary text-center"> Category </th>
-                        <td mat-cell *matCellDef="let element" class="text-center">
-                            <span class="badge"
-                                [ngClass]="element.SupplyCategory === 'Domestic' ? 'bg-info text-dark' : 'bg-warning text-dark'">
-                                {{element.SupplyCategory}}
-                            </span>
-                        </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="actions" stickyEnd>
-                        <th mat-header-cell *matHeaderCellDef class="bg-light text-secondary text-center border-start"
-                            style="z-index: 100;"> Action </th>
-                        <td mat-cell *matCellDef="let element" class="text-center border-start bg-white">
-                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm"
-                                (click)="editItem(element)">
-                                <i class="bi bi-pencil-square me-1"></i> Edit
-                            </button>
-                        </td>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-                    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-shadow-sm bg-white"
-                        style="transition: all 0.2s ease-in-out;"></tr>
-
-                    <tr class="mat-row" *matNoDataRow>
-                        <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length">
-                            <i class="bi bi-inbox fs-1 d-block mb-3 text-secondary opacity-25"></i>
-                            <h5 class="fw-light">No items added to this contract yet.</h5>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <div class="mt-2">
-                <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50]"
-                    showFirstLastButtons></mat-paginator>
-            </div>
-
-        </div>
-    </div>
-</section>

@@ -1,5 +1,5 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { NgModule, inject } from '@angular/core';
+import { Router, RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './component/auth/login/login.component';
 import { LogoutComponent } from './component/auth/logout/logout.component';
 import { RouteGuardService } from './service/authentication/route-guard.service';
@@ -294,7 +294,7 @@ const routes: Routes = [
     loadComponent: () => import('./component/posummary-drill-dwn-qty-powise/posummary-drill-dwn-qty-powise.component').then(m => m.POSummaryDrillDwnQtyPOWiseComponent),
   },
   { path: 'POSummaryDrillDwnQty', loadComponent: () => import('./component/posummary-drill-dwn-qty/posummary-drill-dwn-qty.component').then(m => m.POSummaryDrillDwnQtyComponent) },
-  { path: 'EMSNEWPO', loadComponent: () => import('./component/PO-Cell/emsnewpo/emsnewpo.component').then(m => m.EMSNEWPOComponent) },
+  { path: 'EMSNEWPO', redirectTo: '/EMSPODashboard?newPo=1', pathMatch: 'full' },
   {
     path: 'IndentEditDHSPO',
     loadComponent: () => import('./component/PO-Cell/indent-edit-dhs-po/indent-edit-dhs-po.component').then(m => m.IndentEditDHSPOComponent),
@@ -728,6 +728,20 @@ const routes: Routes = [
     canActivate: [RouteGuardService],
   },
   {
+    path: 'masters/cme-eel-items',
+    redirectTo: 'masters/item-master',
+    pathMatch: 'full',
+  },
+  {
+    path: 'masters/item-master',
+    loadComponent: () => import('./component/DME/masters/item-master/item-master.component').then(m => m.ItemMasterComponent),
+    // Directorate of Medical Education only (masrole 4 'DME'); roleid 9 'DME Facility' is sent home.
+    canActivate: [
+      RouteGuardService,
+      () => (sessionStorage.getItem('roleId') || localStorage.getItem('roleId')) === '4' || inject(Router).parseUrl('/home'),
+    ],
+  },
+  {
     path: 'masters/cme-eel-suggestion',
     loadComponent: () => import('./component/DME/masters/cme-eel-suggestion/cme-eel-suggestion.component').then(m => m.CmeEelSuggestionComponent),
     canActivate: [RouteGuardService],
@@ -859,6 +873,11 @@ const routes: Routes = [
   },
   {
     path: 'contracts/new-rc',
+    loadComponent: () => import('./component/BME/emsnewrc/emsnewrc.component').then(m => m.EMSNEWRCComponent),
+    canActivate: [RouteGuardService],
+  },
+  {
+    path: 'contracts/status/:awardId',
     loadComponent: () => import('./component/BME/emsnewrc/emsnewrc.component').then(m => m.EMSNEWRCComponent),
     canActivate: [RouteGuardService],
   },

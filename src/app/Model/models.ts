@@ -1109,6 +1109,32 @@ export interface EqpCategoryDto {
   Eqpcatname: string;
 }
 
+export interface ItemMasterOptionDto {
+  Id: number;
+  Name: string;
+}
+
+export interface ItemMasterGridDto {
+  ItemId: number;
+  ItemCode: string;
+  ItemName: string;
+  ItemType: string;
+  Rate: number | null;
+  HasSpecification: boolean;
+}
+
+export interface ItemMasterAddRequest {
+  ItemCode: string;
+  ItemName: string;
+  CategoryId: number;
+  Price: number | null;
+  PreventivePeriod: number | null;
+  Warranty: string;
+  AMC: string;
+  PrevMaint: string;
+  Installation: string;
+}
+
 export interface ItemSpecGridDto {
   ItemId: number;
   ItemCodeAsPerTender: string;

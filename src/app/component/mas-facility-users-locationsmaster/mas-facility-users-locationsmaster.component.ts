@@ -79,20 +79,30 @@ export class MasFacilityUsersLocationsmasterComponent {
     return !!this.dialogRef;
   }
 
+  saving = false;
+
+  invalid(name: string): boolean {
+    const c = this.locationForm.get(name);
+    return !!c && c.invalid && (c.touched || c.dirty);
+  }
+
+  /** Clears the form but keeps Authority / Facility Type that came from the grid row. */
+  clear(): void {
+    const { did, facilityTypeId } = this.locationForm.value;
+    this.locationForm.reset({ dpDistrictId: null, did, facilityTypeId });
+  }
+
   close(saved = false): void {
     this.dialogRef?.close(saved);
   }
   ngOnInit(): void {
     this.locationForm = this.fb.group({
       locationName: ['', Validators.required],
-      dpDistrictId: [
-        '0',
-        [Validators.required, Validators.pattern(/^(?!0$).*$/)],
-      ],
-      mobileNo: ['', [Validators.required, Validators.pattern('^[0-9]*$')]],
-      emailId: ['', [Validators.required, Validators.email]],
+      dpDistrictId: [null, Validators.required],
+      mobileNo: ['', Validators.pattern('^[0-9]*$')],
+      emailId: ['', Validators.email],
       conductPerson: [''],
-      address1: ['', Validators.required],
+      address1: [''],
       address2: [''],
       address3: [''],
       did: [''],
@@ -114,16 +124,7 @@ export class MasFacilityUsersLocationsmasterComponent {
         did: urlDid || '',
       });
     });
-
-    this.locationForm.get('did')?.valueChanges.subscribe((didValue) => {
-      const mcNameControl = this.locationForm.get('mcName');
-      if (didValue === '12') {
-        mcNameControl?.setValidators(Validators.required);
-      } else {
-        mcNameControl?.clearValidators();
-      }
-      mcNameControl?.updateValueAndValidity();
-    });
+    // MC Name field is no longer shown; mcName stays blank and the API defaults user_id to '0'.
 
     this.GetDistricts();
   }
@@ -166,8 +167,10 @@ export class MasFacilityUsersLocationsmasterComponent {
       if (requestData.facilityTypeId)
         requestData.facilityTypeId = requestData.facilityTypeId.toString();
 
+      this.saving = true;
       this.api.post('POCell/AddLocation', requestData).subscribe({
         next: (response: any) => {
+          this.saving = false;
           this.snackBar.open(
             response.message || 'Saved Successfully',
             'Close',
@@ -177,10 +180,11 @@ export class MasFacilityUsersLocationsmasterComponent {
               horizontalPosition: 'center',
             },
           );
-          this.locationForm.reset({ dpDistrictId: '0' }); 
           if (this.isDialog) this.close(true);
+          else this.clear();
         },
         error: (err) => {
+          this.saving = false;
           console.log(err);
           let errorMessage = 'An error occurred while saving.';
           if (err.error?.errors) {

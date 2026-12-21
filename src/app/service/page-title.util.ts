@@ -73,6 +73,7 @@ const EXTRA_ROUTE_TITLES: Record<string, string> = {
 
   // DME / Masters & Reports
   '/masters/cme-eel-suggestion': 'EEL Suggestion Report',
+  '/masters/item-master': 'Item Master',
   '/masters/report-specification': 'CME EEL - Specifications Upload',
   '/reports/eel-specification': 'CME EEL - Specifications Report',
   '/reports/cmc-detail': 'CMC Detail Report',

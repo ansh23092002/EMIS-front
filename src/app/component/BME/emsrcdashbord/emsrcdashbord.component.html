@@ -7,15 +7,14 @@
       <ng-select [items]="Tenderlist" appendTo="body" bindLabel="Tenderno" bindValue="Tenderid" (change)="GetSuppliersByTenderId($event)" placeholder="Tender" aria-label="Tender"></ng-select>
       <ng-select [items]="Supplierrlist" appendTo="body" bindLabel="sName" (change)="OnselectSupplierrlist($event)" bindValue="sId" placeholder="Supplier" aria-label="Supplier"></ng-select>
       <ng-select [items]="status" appendTo="body" bindLabel="name" bindValue="value" (change)="Onselectstatus($event)" placeholder="Status" aria-label="Status"></ng-select>
-      <button type="button" class="show-btn" (click)="GetRCreports()">Show Data</button>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
-      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Item_Mapping', sheet: 'Item_Mapping', Props: { Author: 'cgmsc' }})">Export Excel</button>
+      <button type="button" class="export-btn" (click)="exportExcel()">Export Excel</button>
       <button type="button" class="add-btn" (click)="AddnewRC()">New RC</button>
     </div>
 
     <div class="table-wrap">
-      <table class="po-grid" mat-table matTableExporter
-                    [dataSource]="dataSource" #exporter="matTableExporter" matSort #sort="matSort">
+      <table class="po-grid" mat-table
+                    [dataSource]="dataSource" matSort #sort="matSort">
 
                     <ng-container matColumnDef="sno" sticky>
                         <th mat-header-cell *matHeaderCellDef class="text-center"
@@ -28,7 +27,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header class=""
                             style="z-index: 100;"> Contract No. </th>
                         <td mat-cell *matCellDef="let element" class="fw-bold text-primary border-end bg-white">
-                            <i class="bi bi-file-earmark-text me-1"></i> {{element.ContractNumber}}
+                            {{element.ContractNumber}}
                         </td>
                     </ng-container>
 
@@ -36,7 +35,6 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
                             class="text-center"> Contract Date </th>
                         <td mat-cell *matCellDef="let element" class="text-center">
-                            <i class="bi bi-calendar2-check text-muted me-1" *ngIf="element.ContractDate"></i>
                             {{element.ContractDate || '-'}}
                         </td>
                     </ng-container>
@@ -52,7 +50,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header class=""> Supplier
                             Name </th>
                         <td mat-cell *matCellDef="let element" class="fw-semibold text-dark">
-                            <i class="bi bi-building text-primary opacity-75 me-2"></i>{{element.SupplierName}}
+                            {{element.SupplierName}}
                         </td>
                     </ng-container>
 
@@ -88,7 +86,6 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
                             class="text-center"> Tender Date </th>
                         <td mat-cell *matCellDef="let element" class="text-center">
-                            <i class="bi bi-calendar3 text-muted me-1" *ngIf="element.TenderDate"></i>
                             {{element.TenderDate || '-'}}
                         </td>
                     </ng-container>
@@ -103,7 +100,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
                             class="text-center"> Duration </th>
                         <td mat-cell *matCellDef="let element" class="text-center">
-                            <i class="bi bi-clock-history text-muted me-1"></i> {{element.ContractDuration}}
+                            {{element.ContractDuration}}
                         </td>
                     </ng-container>
 
@@ -118,7 +115,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
                             class="text-center"> End Date </th>
                         <td mat-cell *matCellDef="let element" class="text-center text-secondary fw-medium">
-                            <i class="bi bi-calendar-x me-1"></i> {{element.ContractEndDate || '-'}}
+                            {{element.ContractEndDate || '-'}}
                         </td>
                     </ng-container>
 
@@ -178,31 +175,30 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
                             class="text-center"> Status </th>
                         <td mat-cell *matCellDef="let element" class="text-center">
-                            <span *ngIf="element.Status === 'I'"
-                                class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger px-3 py-1">
-                                <i class="bi bi-x-circle-fill me-1"></i> In Complete
-                            </span>
-                            <span *ngIf="element.Status === 'C'"
-                                class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success  px-3 py-1">
-                                <i class="bi bi-check-circle-fill me-1"></i> Complete
-                            </span>
-                            
+                            <a *ngIf="element.AwardOfContractId > 0 && (element.Status === 'I' || element.Status === 'C'); else unavailable"
+                               [routerLink]="['/contracts/status', element.AwardOfContractId]"
+                               [ngClass]="element.Status === 'I' ? 'bg-danger text-danger border-danger' : 'bg-success text-success border-success'"
+                               class="badge rounded-pill bg-opacity-10 border px-3 py-1 text-decoration-underline"
+                               [title]="element.Status === 'I' ? 'Resume contract' : 'View completed contract'">
+                                {{ element.Status === 'I' ? 'Incomplete' : 'Complete' }}
+                            </a>
+                            <ng-template #unavailable>NA</ng-template>
                         </td>
                     </ng-container>
 
                     <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
                     <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-                        style="cursor: pointer; transition: all 0.2s ease-in-out;" class="hover-shadow-sm bg-white">
+                        style="transition: all 0.2s ease-in-out;" class="hover-shadow-sm bg-white">
                     </tr>
 
                     <tr class="mat-row" *matNoDataRow>
                         <td class="mat-cell text-center py-5 text-muted" [attr.colspan]="displayedColumns.length ">
                             <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            No mapped items found matching your criteria.
+                            No contracts found matching your criteria.
                         </td>
                     </tr>
                 </table>
     </div>
-    <mat-paginator #paginator class="bg-transparent" [pageSizeOptions]="[25, 50]" showFirstLastButtons></mat-paginator>
+    <mat-paginator #paginator class="bg-transparent" [length]="totalCount" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[25, 50, 100, 150]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
   </div>
 </div>

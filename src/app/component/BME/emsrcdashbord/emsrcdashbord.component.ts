@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ChangeDetectorRef, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -29,20 +28,22 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MatTableExporterModule } from 'mat-table-exporter';
 import { MaterialModule } from 'src/app/material-module';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 declare var bootstrap: any;
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatOptionModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-emsrcdashbord',
    standalone: true,
-  imports: [
+  imports: [RouterLink,
     NgSelectModule,
     CommonModule,
     FormsModule,
@@ -62,16 +63,16 @@ import { MatTabsModule } from '@angular/material/tabs';
   templateUrl: './emsrcdashbord.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './emsrcdashbord.component.css'],
 })
-export class EMSRCDashbordComponent {
+export class EMSRCDashbordComponent implements OnInit, AfterViewInit, OnDestroy {
 mappingForm!: FormGroup; 
   showForm: boolean = true; 
   
   yearlist: any[] = []; 
   Tenderlist: any[] = []; 
   Supplierrlist: any[] = []; 
-yearId:any;
-statusvalue:any;
-suppId:any;
+yearId:any = '';
+statusvalue:any = '';
+suppId:any = '';
   dispatchData: any[] = [];
   dataSource!: MatTableDataSource<any>;
   @ViewChild('paginator') paginator!: MatPaginator;
@@ -94,7 +95,23 @@ displayedColumns: string[] = [
 status=[{value:0,name:'All'},{value:'C',name:'Completed'},{value:'I',name:'Incomplete'}
 
 ]
-  tenderId: any;
+  tenderId: any = '';
+
+  /** Server-side paging: each call fetches only the rows of the current paginator page. */
+  totalCount = 0;
+  pageIndex = 0;
+  pageSize = 50;
+  searchText = '';
+  private readonly search$ = new Subject<string>();
+  private searchSub?: Subscription;
+  private reportSub?: Subscription;
+  /** Excel export columns (same order as the grid). */
+  private readonly exportColumns: [string, string][] = [
+    ['ContractNumber', 'Contract No.'], ['ContractDate', 'Contract Date'], ['SupplierName', 'Supplier Name'],
+    ['TenderNo', 'Tender No.'], ['TenderDate', 'Tender Date'], ['ContractDuration', 'Duration'],
+    ['ContractSignDate', 'Sign Date'], ['ContractEndDate', 'End Date'], ['Status', 'Status'],
+  ];
+
   constructor(
     private spinner: NgxSpinnerService,
     private api: ApiService,
@@ -109,31 +126,49 @@ status=[{value:0,name:'All'},{value:'C',name:'Completed'},{value:'I',name:'Incom
   }
 
   ngOnInit() {
-    this.Getyear(); 
-    // this.GetTenderlist(); 
-    // this.GetmappedItemsReport(); 
+    this.Getyear();
+    this.GetRCreports(); // first page of all contracts up front; no filter needed
+    this.searchSub = this.search$.pipe(debounceTime(400), distinctUntilChanged()).subscribe(text => {
+      this.searchText = text;
+      this.GetRCreports();
+    });
+  }
+
+  ngAfterViewInit() {
+    // Sorting is done by the API across all rows, not on the current page only.
+    this.sort.sortChange.subscribe(() => this.GetRCreports());
+  }
+
+  ngOnDestroy() {
+    this.searchSub?.unsubscribe();
+    this.reportSub?.unsubscribe();
+  }
+
+  onPage(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.fetchPage();
   }
 //https://localhost:7036/api/BME/GetSuppliersByTenderId/120
 GetSuppliersByTenderId(event: any) {
+    // Tender changed -> supplier filter no longer applies
+    this.suppId = '';
+    this.Supplierrlist = [];
     if (event) {
      this.tenderId= event.Tenderid;
         const selectedTenderId = event.Tenderid;
-        console.log('Selected Tender ID:', selectedTenderId);
             this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`).subscribe({
       next: (res: any) => {
         this.Supplierrlist=res;
-        console.log('Supplierrlist',res)
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching suppliers:', err);
       }
     });
-        
-        // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
     } else {
-        console.log('Tender cleared');
-        // this.supplierList = []; 
+        this.tenderId = '';
     }
+    this.GetRCreports();
 }
 // https://localhost:7036/api/GenerateNasti/Getyear
 
@@ -153,67 +188,103 @@ GetSuppliersByTenderId(event: any) {
   }
   // https://localhost:7036/api/BME/GetTenderlist
   GetTenderlist(event: any) {
+    // Year changed -> tender & supplier filters no longer apply
+    this.tenderId = '';
+    this.suppId = '';
+    this.Tenderlist = [];
+    this.Supplierrlist = [];
    if (event) {
     this.yearId=event.financial_year_id;
-    console.log('yearId',  this.yearId)
-
         const selectedyearId = event.financial_year_id;
-        // console.log('financial_year_id:', selectedyearId);
-
     this.api.get(`BME/GetTenderlist/${selectedyearId}`).subscribe({
       next: (res: any) => {
-     this.Tenderlist= res; 
+     this.Tenderlist= res;
       },
       error: (err: any) => {
-        console.log('Error fetching mapped items:', err);
+        console.log('Error fetching tenders:', err);
       }
     });
-        
-        // this.api.get(`BME/GetSuppliersByTenderId/${selectedTenderId}`)...
     } else {
-        console.log('Tender cleared');
-        // this.supplierList = []; 
+        this.yearId = '';
     }
+    this.GetRCreports();
   }
   OnselectSupplierrlist(event:any){
-    // debugger;
- this.suppId=event.sId;
-   console.log(' this.suppId', this.suppId)
+    this.suppId = event ? event.sId : '';
+    this.GetRCreports();
   }
   Onselectstatus(event:any){
-    // debugger;
- this.statusvalue=event.value;
-    console.log('staus',  this.statusvalue)
+    this.statusvalue = event ? event.value : '';
+    this.GetRCreports();
   }
-// https://localhost:7036/api/BME/GetRCreports?financialYearId=14&tenderId=12&supplierId=0&status=0
+// https://localhost:7036/api/BME/GetRCreports?financialYearId=14&tenderId=12&supplierId=0&status=0&page=1&pageSize=50
+  /** Filters, search or sort changed: go back to the first page. */
   GetRCreports() {
-    // debugger;
+    this.pageIndex = 0;
+    this.fetchPage();
+  }
+
+  private reportParams(page: number): Record<string, string | number> {
+    const sortDir = this.sort?.direction || '';
+    const params: Record<string, string | number> = {
+      financialYearId: this.yearId ?? '', tenderId: this.tenderId ?? '',
+      supplierId: this.suppId ?? '', status: this.statusvalue ?? '',
+      page, pageSize: this.pageSize,
+    };
+    if (this.searchText) params['search'] = this.searchText;
+    if (sortDir) { params['sortBy'] = this.sort.active; params['sortDir'] = sortDir; }
+    return params;
+  }
+
+  private fetchPage() {
+    this.reportSub?.unsubscribe();
     this.spinner.show();
-
-    this.api.get( `BME/GetRCreports?financialYearId=${this.yearId}&tenderId=${this.tenderId}&supplierId=${this.suppId}&status=${this.statusvalue}`).subscribe({
-      next: (res: any) => {
-        this.dispatchData = res.map((item: any, index: number) => ({
-          ...item,
-          sno: index + 1,
-        }));
-        console.log('this.dispatchData=',this.dispatchData);
-
-        this.dataSource.data = this.dispatchData;
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
-        this.cdr.detectChanges();
-        this.spinner.hide();
-      },
-      error: (err: any) => {
-        this.spinner.hide();
-        console.log('Error fetching table data:', err);
-      }
-    });
+    const offset = this.pageIndex * this.pageSize;
+    this.reportSub = this.api.get('BME/GetRCreports', { params: this.reportParams(this.pageIndex + 1) })
+      .pipe(finalize(() => this.spinner.hide())).subscribe({
+        next: (res: any) => {
+          this.totalCount = res?.TotalCount ?? 0;
+          this.dispatchData = (res?.Items || []).map((item: any, index: number) => ({
+            ...item,
+            sno: offset + index + 1,
+          }));
+          this.dataSource.data = this.dispatchData;
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          this.totalCount = 0;
+          this.dataSource.data = [];
+          console.log('Error fetching table data:', err);
+          this.toastr.error('Failed to load rate contracts.');
+        }
+      });
   }
 
   applyTextFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.search$.next((event.target as HTMLInputElement).value.trim());
+  }
+
+  /** Excel needs every matching row, so it asks the API for the full list (page 0). */
+  exportExcel() {
+    this.spinner.show();
+    this.api.get('BME/GetRCreports', { params: this.reportParams(0) })
+      .pipe(finalize(() => this.spinner.hide())).subscribe({
+        next: (rows: any) => {
+          const sheet = XLSX.utils.json_to_sheet((rows || []).map((row: any, index: number) => {
+            const out: Record<string, any> = { 'S.No': index + 1 };
+            for (const [key, label] of this.exportColumns) {
+              out[label] = key === 'Status'
+                ? (row.Status === 'C' ? 'Complete' : row.Status === 'I' ? 'Incomplete' : 'NA')
+                : row[key];
+            }
+            return out;
+          }));
+          const book = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(book, sheet, 'Rate_Contracts');
+          XLSX.writeFile(book, 'Rate_Contracts.xlsx');
+        },
+        error: () => this.toastr.error('Failed to export rate contracts.'),
+      });
   }
 
   // ==========================================

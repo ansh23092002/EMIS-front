@@ -1,129 +1,62 @@
-<div class="form-container mat-elevation-z4">
-  <div class="dialog-head">
-    <h2>Add New Location</h2>
+<div class="fu-dialog" [class.fu-page]="!isDialog">
+  <div class="fu-head">
+    <h2>Add New Consignee</h2>
     <button *ngIf="isDialog" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
   </div>
 
   <form [formGroup]="locationForm" (ngSubmit)="onSubmit()">
-    
-    <div class="row">
-      <!-- Location Name -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Location Name</mat-label>
-        <input matInput formControlName="locationName" placeholder="Enter Location Name">
-        <mat-error *ngIf="locationForm.get('locationName')?.hasError('required')">
-          Location Name is required
-        </mat-error>
-      </mat-form-field>
+    <div class="fu-grid">
+      <div class="fu-field">
+        <label for="cn-name">Consignee Name <em>*</em></label>
+        <input type="text" class="form-control" id="cn-name" formControlName="locationName" placeholder="Enter consignee name" />
+        <small class="fu-err" *ngIf="invalid('locationName')">Consignee Name is required</small>
+      </div>
 
-      <!-- District -->
-       <mat-form-field appearance="outline" class="full-width">
-  <mat-label>District</mat-label>
-  <mat-select formControlName="dpDistrictId">
-    
-    <!-- Custom Search Box -->
-    <div class="custom-search-box">
-      <input type="text" placeholder="Search District..." 
-             (keyup)="filterDistricts($event)" 
-             (keydown)="$event.stopPropagation()">
+      <div class="fu-field">
+        <label for="cn-district">District <em>*</em></label>
+        <ng-select labelForId="cn-district" formControlName="dpDistrictId" [items]="Districtslist" bindLabel="DBStart_Name_En"
+          bindValue="DP_DistrictID" placeholder="Select district"></ng-select>
+        <small class="fu-err" *ngIf="invalid('dpDistrictId')">District is required</small>
+      </div>
+
+      <div class="fu-field">
+        <label for="cn-mobile">Mobile Number</label>
+        <input type="text" class="form-control" id="cn-mobile" formControlName="mobileNo" maxlength="10" inputmode="numeric"
+          placeholder="10-digit mobile number" />
+        <small class="fu-err" *ngIf="invalid('mobileNo')">Enter digits only</small>
+      </div>
+
+      <div class="fu-field">
+        <label for="cn-email">Email Address</label>
+        <input type="email" class="form-control" id="cn-email" formControlName="emailId" placeholder="example@email.com" />
+        <small class="fu-err" *ngIf="invalid('emailId')">Enter a valid email</small>
+      </div>
+
+      <div class="fu-field fu-span">
+        <label for="cn-contact">Contact Person</label>
+        <input type="text" class="form-control" id="cn-contact" formControlName="conductPerson" placeholder="Contact person name" />
+      </div>
+
+      <div class="fu-field fu-span">
+        <label for="cn-addr1">Address 1</label>
+        <textarea class="form-control" id="cn-addr1" formControlName="address1" rows="2" placeholder="Primary address"></textarea>
+      </div>
+
+      <div class="fu-field">
+        <label for="cn-addr2">Address 2</label>
+        <input type="text" class="form-control" id="cn-addr2" formControlName="address2" />
+      </div>
+
+      <div class="fu-field">
+        <label for="cn-addr3">Address 3</label>
+        <input type="text" class="form-control" id="cn-addr3" formControlName="address3" />
+      </div>
     </div>
 
-    <!-- Default Option -->
-    <mat-option value="0">-- Select District --</mat-option>
-
-    <!-- Dynamic Options Binded with *ngFor -->
-    <mat-option *ngFor="let district of filteredDistricts" [value]="district.DP_DistrictID">
-      {{ district.DBStart_Name_En }}
-    </mat-option>
-
-  </mat-select>
-  <mat-error *ngIf="locationForm.get('dpDistrictId')?.invalid">
-    Please select a valid District
-  </mat-error>
-</mat-form-field>
-      <!-- <mat-form-field appearance="outline" class="full-width">
-        <mat-label>District</mat-label>
-        <mat-select formControlName="dpDistrictId">
-          <mat-option value="0">-- Select District --</mat-option>
-          <mat-option value="1">Raipur</mat-option>
-          <mat-option value="2">Bilaspur</mat-option>
-          
-        </mat-select>
-        <mat-error *ngIf="locationForm.get('dpDistrictId')?.invalid">
-          Please select a valid District
-        </mat-error>
-      </mat-form-field> -->
+    <div class="fu-actions">
+      <button *ngIf="isDialog" type="button" class="btn btn-light border" (click)="close()" [disabled]="saving">Cancel</button>
+      <button type="button" class="btn btn-light border" (click)="clear()" [disabled]="saving">Clear</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</button>
     </div>
-
-    <div class="row">
-      <!-- Mobile No -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Mobile Number</mat-label>
-        <input matInput formControlName="mobileNo" placeholder="Enter 10-digit Mobile No">
-        <mat-error *ngIf="locationForm.get('mobileNo')?.hasError('required')">Mobile No is required</mat-error>
-      </mat-form-field>
-
-      <!-- Email -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Email Address</mat-label>
-        <input matInput type="email" formControlName="emailId" placeholder="example@email.com">
-        <mat-error *ngIf="locationForm.get('emailId')?.hasError('required')">Email is required</mat-error>
-        <mat-error *ngIf="locationForm.get('emailId')?.hasError('email')">Enter a valid email</mat-error>
-      </mat-form-field>
-    </div>
-
-    <!-- Conduct Person -->
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Conduct Person</mat-label>
-      <input matInput formControlName="conductPerson" placeholder="Contact Person Name">
-    </mat-form-field>
-
-    <!-- Address Fields -->
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Address 1</mat-label>
-      <textarea matInput formControlName="address1" rows="2" placeholder="Primary Address"></textarea>
-      <mat-error *ngIf="locationForm.get('address1')?.hasError('required')">Address 1 is required</mat-error>
-    </mat-form-field>
-
-    <div class="row">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Address 2 (Optional)</mat-label>
-        <input matInput formControlName="address2">
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Address 3 (Optional)</mat-label>
-        <input matInput formControlName="address3">
-      </mat-form-field>
-    </div>
-
-    <div class="row">
-      <!-- DID -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Authority (DID)</mat-label>
-        <input matInput formControlName="did">
-      </mat-form-field>
-
-      <!-- MC Name (Shows dynamically if DID is 12) -->
-      <mat-form-field appearance="outline" class="full-width" *ngIf="locationForm.get('did')?.value === '12'">
-        <mat-label>MC Name (User ID)</mat-label>
-        <input matInput formControlName="mcName">
-        <mat-error *ngIf="locationForm.get('mcName')?.hasError('required')">MC Name is required when Authority is 12</mat-error>
-      </mat-form-field>
-
-      <!-- Facility Type -->
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Facility Type ID</mat-label>
-        <input matInput formControlName="facilityTypeId">
-      </mat-form-field>
-    </div>
-
-    <!-- Actions -->
-    <div class="action-buttons">
-      <button *ngIf="isDialog" mat-stroked-button type="button" (click)="close()">Cancel</button>
-      <button mat-raised-button color="warn" type="button" (click)="locationForm.reset({ dpDistrictId: '0', did: dialogData?.did?.toString() || '', facilityTypeId: dialogData?.fid?.toString() || '' })">Clear</button>
-      <button mat-raised-button color="primary" type="submit" [disabled]="locationForm.invalid">Save Location</button>
-    </div>
-
   </form>
 </div>
