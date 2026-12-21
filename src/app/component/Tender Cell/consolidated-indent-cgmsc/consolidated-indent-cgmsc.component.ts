@@ -98,63 +98,63 @@ export class ConsolidatedIndentCGMSCComponent implements OnInit, AfterViewInit {
   Diectorateid: number | null = null;
 
   dispatchData: ApprovedFacilityIndentReportDto[] = [];
-  // dataSource = new MatTableDataSource<ApprovedFacilityIndentReportDto>([]);
- dataSource = [
-  {
-    description: 'IND/2026/001',
-    indentid: 1001,
-    location_id: 101,
-    directorate_id: 11,
-    financial_year_id: 19,
-    CONSOLIDATED_DATE: '01/12/2026',
-    FINAL_QTY: 1500,
-    nosindentQTY: 25,
-    EStatus: 'Completed',
-    uploadStatus: 'Uploaded',
-    user_name: 'Test User',
-    USER_ID: 80,
-    Dirapproved: 'Approved',
-    DispatchNo: 'DSP/2026/001',
-    DispatchDT: '02/12/2026',
-    cgmscapp: 'Y'
-  },
-  {
-    description: 'IND/2026/002',
-    indentid: 1002,
-    location_id: 102,
-    directorate_id: 11,
-    financial_year_id: 19,
-    CONSOLIDATED_DATE: '28/11/2026',
-    FINAL_QTY: 2200,
-    nosindentQTY: 32,
-    EStatus: 'Completed',
-    uploadStatus: 'Not Uploaded',
-    user_name: 'Test User',
-    USER_ID: 80,
-    Dirapproved: 'Approved',
-    DispatchNo: 'DSP/2026/002',
-    DispatchDT: '30/11/2026',
-    cgmscapp: 'N'
-  },
-  {
-    description: 'IND/2026/003',
-    indentid: 1003,
-    location_id: 103,
-    directorate_id: 11,
-    financial_year_id: 19,
-    CONSOLIDATED_DATE: '25/11/2026',
-    FINAL_QTY: 1800,
-    nosindentQTY: 18,
-    EStatus: 'Completed',
-    uploadStatus: 'Uploaded',
-    user_name: 'Test User',
-    USER_ID: 80,
-    Dirapproved: 'Approved',
-    DispatchNo: null,
-    DispatchDT: null,
-    cgmscapp: null
-  }
-];
+  dataSource = new MatTableDataSource<ApprovedFacilityIndentReportDto>([]);
+//  dataSource = [
+//   {
+//     description: 'IND/2026/001',
+//     indentid: 1001,
+//     location_id: 101,
+//     directorate_id: 11,
+//     financial_year_id: 19,
+//     CONSOLIDATED_DATE: '01/12/2026',
+//     FINAL_QTY: 1500,
+//     nosindentQTY: 25,
+//     EStatus: 'Completed',
+//     uploadStatus: 'Uploaded',
+//     user_name: 'Test User',
+//     USER_ID: 80,
+//     Dirapproved: 'Approved',
+//     DispatchNo: 'DSP/2026/001',
+//     DispatchDT: '02/12/2026',
+//     cgmscapp: 'Y'
+//   },
+//   {
+//     description: 'IND/2026/002',
+//     indentid: 1002,
+//     location_id: 102,
+//     directorate_id: 11,
+//     financial_year_id: 19,
+//     CONSOLIDATED_DATE: '28/11/2026',
+//     FINAL_QTY: 2200,
+//     nosindentQTY: 32,
+//     EStatus: 'Completed',
+//     uploadStatus: 'Not Uploaded',
+//     user_name: 'Test User',
+//     USER_ID: 80,
+//     Dirapproved: 'Approved',
+//     DispatchNo: 'DSP/2026/002',
+//     DispatchDT: '30/11/2026',
+//     cgmscapp: 'N'
+//   },
+//   {
+//     description: 'IND/2026/003',
+//     indentid: 1003,
+//     location_id: 103,
+//     directorate_id: 11,
+//     financial_year_id: 19,
+//     CONSOLIDATED_DATE: '25/11/2026',
+//     FINAL_QTY: 1800,
+//     nosindentQTY: 18,
+//     EStatus: 'Completed',
+//     uploadStatus: 'Uploaded',
+//     user_name: 'Test User',
+//     USER_ID: 80,
+//     Dirapproved: 'Approved',
+//     DispatchNo: null,
+//     DispatchDT: null,
+//     cgmscapp: null
+//   }
+// ];
   
 approvingRowId: number | null = null;
   @ViewChild('paginator') paginator!: MatPaginator;
@@ -193,10 +193,10 @@ approvingRowId: number | null = null;
 
   ngAfterViewInit(): void {
     if (this.paginator) {
-      // this.dataSource.paginator = this.paginator;
+      this.dataSource.paginator = this.paginator;
     }
     if (this.sort) {
-      // this.dataSource.sort = this.sort;
+      this.dataSource.sort = this.sort;
     }
   }
 
@@ -299,6 +299,7 @@ approvingRowId: number | null = null;
   }
 
   Getitemwisedetail(yearid?: any, Diectorateid?: any, userId?: any): void {
+    // debugger;
     const yearid1 = yearid ? Number(yearid) : Number(this.yearid ?? this.selecteditem ?? 0);
     const Diectorateid1 = Diectorateid ? Number(Diectorateid) : Number(this.Diectorateid ?? 0);
     const userId1 =
@@ -324,15 +325,15 @@ approvingRowId: number | null = null;
             sno: index + 1,
           }));
           // console.log('GetConsolidationAprovReport=:', this.dispatchData);
-          // this.dataSource.data = this.dispatchData;
+          this.dataSource.data = this.dispatchData;
          
 
           if (this.paginator) {
-            // this.dataSource.paginator = this.paginator;
+            this.dataSource.paginator = this.paginator;
             this.paginator.firstPage();
           }
           if (this.sort) {
-            // this.dataSource.sort = this.sort;
+            this.dataSource.sort = this.sort;
           }
 
           this.cdr.detectChanges();
@@ -348,11 +349,11 @@ approvingRowId: number | null = null;
 
   applyTextFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value ?? '';
-    // this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.filter = filterValue.trim().toLowerCase();
 
-    // if (this.dataSource.paginator) {
-    //   // this.dataSource.paginator.firstPage();
-    // }
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
 
   onShowIndentReport(row: ApprovedFacilityIndentReportDto): void {
