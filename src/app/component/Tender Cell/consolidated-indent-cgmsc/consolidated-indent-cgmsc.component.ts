@@ -307,10 +307,10 @@ approvingRowId: number | null = null;
         ? Number(userId)
         : Number(this.userId ?? 0);
 
-    if (!yearid1 || !Diectorateid1) {
-      this.toastr.warning('Please select Financial Year and Directorate');
-      return;
-    }
+    // if (!yearid1 || !Diectorateid1) {
+    //   this.toastr.warning('Please select Financial Year and Directorate');
+    //   return;
+    // }
 
     this.spinner.show();
     this.api
