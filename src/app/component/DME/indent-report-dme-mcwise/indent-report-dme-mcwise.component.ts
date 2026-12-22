@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule,Location } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -135,7 +135,7 @@ sentOtpCode = '';
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,private location: Location,
   ) {
   
   }
@@ -275,9 +275,24 @@ onUpdationChange(value: 'Y' | 'N'): void {
     this.loadtable();
   }
 }
+
 goBack(): void {
-  this.router.navigate(['/ConsolidatedIndentDMEApp']);
+  // debugger;
+  if (window.history.length > 1) {
+    this.location.back();
+  } else {
+    const firstname = (sessionStorage.getItem('firstname') || '').trim();
+
+    if (firstname === 'BME(CGMSC-Cell)') {
+      this.router.navigate(['/ConsolidatedIndentCGMSC']);
+    } else if (firstname === 'Directorate of Medical Education') {
+      this.router.navigate(['/ConsolidatedIndentDMEApp']);
+    }
+  }
 }
+// goBack(): void {
+//   this.router.navigate(['/ConsolidatedIndentDMEApp']);
+// }
 
 onSaveRowQty(row: SavedIndentItem): void {
   if (this.updationRequired !== 'Y' || !this.icid) {
