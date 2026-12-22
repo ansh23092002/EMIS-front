@@ -639,14 +639,15 @@ const routes: Routes = [
     loadComponent: () => import('./component/PO-Cell/consolidated-indent-dhs-po/consolidated-indent-dhs-po.component').then(m => m.ConsolidatedIndentDHSPOComponent),
     canActivate: [RouteGuardService],
   },
+
   {
     path: 'ConsolidatedIndentCGMSC',
     loadComponent: () => import('./component/Tender Cell/consolidated-indent-cgmsc/consolidated-indent-cgmsc.component').then(m => m.ConsolidatedIndentCGMSCComponent),
     canActivate: [RouteGuardService],
   },
   {
-    path: 'IndentWiseItemRemarks',
-    loadComponent: () => import('./component/PO-Cell/indent-wise-item-remarks/indent-wise-item-remarks.component').then(m => m.IndentWiseItemRemarksComponent),
+    path: 'reports/ApproveIndentCMEReport',
+    loadComponent: () => import('./component/approve-indent-cme-report/approve-indent-cme-report.component').then(m => m.ApproveIndentCMEReportComponent),
     canActivate: [RouteGuardService],
   },
   // MD logins
