@@ -176,7 +176,7 @@ approvingRowId: number | null = null;
     'DispatchDT',
     'NosIndentQty',
     'indentReport',
-    // 'approve',
+    'approve',
     'facilityLetter',
     'directorateLetter',
   ];
@@ -397,8 +397,12 @@ onSelectedDistricts(selectedUserId: any): void {
 
     this.spinner.show();
     this.api
+      // .get(
+      //   `POCell/GetConsolidationAprovReport?yearId=${yearid1}&directorateId=${Diectorateid1}&userId=${userId1}`
+      // )
+      // https://localhost:7036/api/POCell/GetConsolidationCMEAprovReport?yearId=0&directorateId=0&userId=0
       .get(
-        `POCell/GetConsolidationAprovReport?yearId=${yearid1}&directorateId=${Diectorateid1}&userId=${userId1}`
+        `POCell/GetConsolidationCMEAprovReport?yearId=${yearid1}&directorateId=${Diectorateid1}&userId=${userId1}`
       )
       .subscribe({
         next: (res: any) => {
