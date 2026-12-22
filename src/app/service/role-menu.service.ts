@@ -95,6 +95,7 @@ const ROUTE_MAP: Record<string, string> = {
   '/reports/sanctionsrdlc.aspx': '/reports/sanctions-rdlc',
   '/reports/balancestatussupplier.aspx': '/reports/balance-status-supplier',
   '/reports/posummary.aspx': '/reports/po-summary',
+  '/reports/approveindentcmereport.aspx': '/reports/ApproveIndentCMEReport',
 
   // --- 7. Complain Module ---
   '/complain/facilitycomplainstore.aspx': '/complain/facility-store',
