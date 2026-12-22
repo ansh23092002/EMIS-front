@@ -175,9 +175,18 @@ export class EMSNEWPOComponent {
   Getyear() {
     this.api.get('GenerateNasti/Getyear').subscribe({
       next: (res: any) => {
-        const ylist = res;
-        //  this.yearlist  = ylist.filter((y: { financial_year_id: number; }) => y.financial_year_id >= 14);
-        this.yearlist = ylist;
+        const ylist: any[] = res || [];
+        // Legacy EMSNEWPO parity: only the current financial year (Apr–Mar, e.g. "2026-2027"), auto-selected.
+        const now = new Date();
+        const fyStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+        const current = ylist.filter((y: any) =>
+          String(y.year ?? '').trim().startsWith(`${fyStart}-`),
+        );
+        this.yearlist = current.length ? current : ylist;
+        if (current.length && !this.newPoData.financialYearId) {
+          this.newPoData.financialYearId = current[0].financial_year_id;
+          this.GetTenderlist(current[0]);
+        }
         // .filter(
         //   (y: { financial_year_id: number }) => y.financial_year_id >= 14,
         // )
@@ -440,7 +449,12 @@ export class EMSNEWPOComponent {
 newPoData: any = {
   poId: 0,
   financialYearId: null,
+  contractItemId: null, // item dropdown key (same item can be on several contracts)
   itemId: null,
+  tenderNo: '',
+  supplierName: '',
+  singleUnitPrice: null,
+  make: '',
   directorateId: null,
   covidPoValue: '0',
   tenderId: null,
@@ -448,7 +462,7 @@ newPoData: any = {
   basicRate: null,
   licenceNumber: '',
   model: '',
-  poDateStr: '',
+  poDateStr: new Date().toLocaleDateString('en-CA'), // today, YYYY-MM-DD (legacy defaulted PO date to today)
   gemPoText: '',
   supplierId: null,
   supplyType: '',
@@ -468,21 +482,31 @@ newPoData: any = {
   }
 // Item Dropdown change hone par ye function trigger hoga
 Onselecttitem(selectedItem: any): void {
+  // Legacy EMSNEWPO fillSupplierTender parity: item selection fills read-only tender/supplier/price/model/make/supply type.
   this.Dayslist = [];
   this.newPoData.supplyDaysValue = null;
+  Object.assign(this.newPoData, {
+    itemId: null, tenderId: null, tenderNo: '', supplierId: null, supplierName: '',
+    supplierEmail: '', supplierMobile: '', basicRate: null, percentage: null,
+    singleUnitPrice: null, model: '', make: '', supplyType: '',
+  });
   if (!selectedItem) return;
   this.GetSupplyDaysReport(selectedItem.ItemId);
-  this.newPoData.itemId = selectedItem.ItemId;
-  this.newPoData.tenderId = selectedItem.TenderId;
-  this.newPoData.supplierEmail = selectedItem.EmailId;      // EmailId maps to supplierEmail
-  this.newPoData.supplierMobile = selectedItem.MobileNo;    // MobileNo maps to supplierMobile
-  this.newPoData.basicRate = selectedItem.BasicRate;
-  this.newPoData.percentage = selectedItem.Percentage;      // GST percentage mapping
-  this.newPoData.singleUnitPrice = selectedItem.SingleUnitPrice;
-  
-  this.newPoData.supplierId = selectedItem.SupplierId ?? null;
-
-  this.toastr.success(`Form auto-filled for: ${selectedItem.CoreItemName}`, 'Data Synced');
+  Object.assign(this.newPoData, {
+    itemId: selectedItem.ItemId,
+    tenderId: selectedItem.TenderId,
+    tenderNo: selectedItem.TenderNo,
+    supplierId: selectedItem.SupplierId ?? null,
+    supplierName: selectedItem.SupplierName,
+    supplierEmail: selectedItem.EmailId,
+    supplierMobile: selectedItem.MobileNo,
+    basicRate: selectedItem.BasicRate,
+    percentage: selectedItem.Percentage,
+    singleUnitPrice: selectedItem.SingleUnitPrice,
+    model: selectedItem.Model ?? '',
+    make: selectedItem.Make ?? '',
+    supplyType: selectedItem.SupplyType ?? '',
+  });
 }
 saving = false;
 

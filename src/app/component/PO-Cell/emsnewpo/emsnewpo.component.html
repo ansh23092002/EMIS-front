@@ -27,11 +27,11 @@
         </div>
         <div>
           <label for="po-itemId">Item Name <span aria-hidden="true">*</span></label>
-          <ng-select labelForId="po-itemId" class="po-select" [items]="TenderItem" bindLabel="ItemName" bindValue="ItemId" appendTo="body"
+          <ng-select labelForId="po-itemId" class="po-select" [items]="TenderItem" bindLabel="ItemName" bindValue="ContractItemId" appendTo="body"
             [loading]="itemsLoading" [readonly]="!TenderItem.length"
             [placeholder]="itemsLoading ? 'Loading items…' : itemsFailed ? 'Items unavailable' : TenderItem.length ? 'Search items' : 'No active items'"
             (change)="Onselecttitem($event)"
-            [(ngModel)]="newPoData.itemId" name="itemId" [disabled]="isEditMode" required>
+            [(ngModel)]="newPoData.contractItemId" name="contractItemId" [disabled]="isEditMode" required>
           </ng-select>
           @if (!itemsLoading && !TenderItem.length) {
             <div class="item-notice" role="status">
@@ -66,55 +66,60 @@
       <legend>Supplier and pricing</legend>
       <div class="fields">
         <div>
-          <label for="po-tenderId">Tender ID <span aria-hidden="true">*</span></label>
-          <input id="po-tenderId" type="number" class="form-control" placeholder="Enter Tender ID"
-            [(ngModel)]="newPoData.tenderId" name="tenderId" required>
+          <label for="po-tenderNo">Tender</label>
+          <input id="po-tenderNo" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.tenderNo ?? ''">
         </div>
         <div>
-          <label for="po-supplierId">Supplier ID <span aria-hidden="true">*</span></label>
-          <input id="po-supplierId" type="number" class="form-control" placeholder="Enter Supplier ID"
-            [(ngModel)]="newPoData.supplierId" name="supplierId" required>
+          <label for="po-supplierName">Supplier</label>
+          <input id="po-supplierName" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.supplierName ?? ''">
         </div>
         <div>
-          <label for="po-supplierEmail">Supplier Email <span aria-hidden="true">*</span></label>
-          <input id="po-supplierEmail" type="email" class="form-control" placeholder="Enter Supplier Email"
-            [(ngModel)]="newPoData.supplierEmail" name="supplierEmail" required>
+          <label for="po-supplierEmail">Supplier Email</label>
+          <input id="po-supplierEmail" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.supplierEmail ?? ''">
         </div>
         <div>
-          <label for="po-supplierMobile">Supplier Mobile No <span aria-hidden="true">*</span></label>
-          <input id="po-supplierMobile" type="text" class="form-control" placeholder="Mobile Number"
-            [(ngModel)]="newPoData.supplierMobile" name="supplierMobile" required>
+          <label for="po-supplierMobile">Supplier Mobile No</label>
+          <input id="po-supplierMobile" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.supplierMobile ?? ''">
         </div>
         <div>
-          <label for="po-basicRate">Basic Rate <span aria-hidden="true">*</span></label>
-          <input id="po-basicRate" type="number" class="form-control" placeholder="0.00"
-            [(ngModel)]="newPoData.basicRate" name="basicRate" required>
+          <label for="po-basicRate">Basic Rate</label>
+          <input id="po-basicRate" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.basicRate ?? ''">
         </div>
         <div>
-          <label for="po-percentage">GST (%) <span aria-hidden="true">*</span></label>
-          <input id="po-percentage" type="number" class="form-control" placeholder="GST Percentage"
-            [(ngModel)]="newPoData.percentage" name="percentage" required>
+          <label for="po-percentage">GST (%)</label>
+          <input id="po-percentage" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.percentage ?? ''">
+        </div>
+        <div>
+          <label for="po-singleUnitPrice">Unit Price</label>
+          <input id="po-singleUnitPrice" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.singleUnitPrice ?? ''">
+        </div>
+        <div>
+          <label for="po-supplyType">Supply Type</label>
+          <input id="po-supplyType" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.supplyType ?? ''">
+        </div>
+        <div>
+          <label for="po-model">Model No</label>
+          <input id="po-model" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.model ?? ''">
+        </div>
+        <div>
+          <label for="po-make">Make</label>
+          <input id="po-make" type="text" class="form-control" readonly placeholder="Select an item"
+            [value]="newPoData.make ?? ''">
         </div>
       </div>
     </fieldset>
     <fieldset>
       <legend>Supply and funding</legend>
       <div class="fields">
-        <div>
-          <label for="po-licenceNumber">Licence No <span aria-hidden="true">*</span></label>
-          <input id="po-licenceNumber" type="text" class="form-control" placeholder="Enter Licence No"
-            [(ngModel)]="newPoData.licenceNumber" name="licenceNumber" required>
-        </div>
-        <div>
-          <label for="po-model">Model <span aria-hidden="true">*</span></label>
-          <input id="po-model" type="text" class="form-control" placeholder="Enter Model"
-            [(ngModel)]="newPoData.model" name="model" required>
-        </div>
-        <div>
-          <label for="po-supplyType">Supply Type <span aria-hidden="true">*</span></label>
-          <input id="po-supplyType" type="text" class="form-control" placeholder="Supply Type"
-            [(ngModel)]="newPoData.supplyType" name="supplyType" required>
-        </div>
         <div>
           <label for="po-supplyDaysValue">Supply Days <span aria-hidden="true">*</span></label>
           <ng-select labelForId="po-supplyDaysValue" class="po-select" [items]="Dayslist" bindLabel="DaysTaken" bindValue="DaysTaken" appendTo="body"
