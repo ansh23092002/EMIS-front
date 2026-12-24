@@ -15,13 +15,9 @@
                 bindValue="Tenderid"
                 placeholder="---Select Tender---"
                 name="Tenderid"
-                [(ngModel)]="selectedTenderId">
+                [(ngModel)]="selectedTenderId"
+                (ngModelChange)="onTenderChange($event)">
               </ng-select>
-            </td>
-          </tr>
-          <tr class="form-actions-row">
-            <td colspan="2">
-              <button type="button" class="show-btn" (click)="onShow()">Show</button>
             </td>
           </tr>
         </tbody>

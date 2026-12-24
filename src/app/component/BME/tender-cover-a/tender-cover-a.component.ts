@@ -60,6 +60,16 @@ export class TenderCoverAComponent implements OnInit {
   }
 
   // Legacy btnSave_Click ("Show"): Tender.msgCheckCOVA_WithItemList, then tender block + grid + Freeze button
+  // Picking a tender loads it at once (no Show button); clearing hides the grid
+  onTenderChange(id: any) {
+    this.selectedTenderId = id;
+    if (!id) {
+      this.show = false;
+      return;
+    }
+    this.onShow();
+  }
+
   onShow() {
     if (!this.selectedTenderId) {
       return;

@@ -54,6 +54,19 @@ export class TenderCoverAObClaimAfterComponent implements OnInit {
   }
 
   // Legacy btnSave_Click ("Show")
+  // Picking a tender loads it at once (no Show Data button); clearing hides the data
+  onTenderChange(id: any) {
+    this.tenderId = id;
+    if (!id) {
+      this.closePopup();
+      this.shown = false;
+      this.header = null;
+      this.bidders = [];
+      return;
+    }
+    this.show();
+  }
+
   show() {
     if (!this.tenderId) {
       this.toastr.warning('---Select Tender---');

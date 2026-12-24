@@ -2,23 +2,16 @@
   <div class="datagrid">
     <!-- Frequently used controls stay on top; status filter, legend and refresh sit under "Filters" -->
     <div class="table-toolbar filters filters--compact plan-toolbar">
-      <!-- Search (legacy Panel1: Search By Code / Name / Tender) - searches while typing -->
+      <!-- One search box (legacy Panel1 Search By Code / Name / Tender): matches tender no, item code or item name while typing -->
       <input
         type="text"
         class="toolbar-input"
-        aria-label="Type to Search"
-        placeholder="Type to Search"
+        aria-label="Search by tender no, item code or item name"
+        placeholder="Search tender no / item code / name"
         [(ngModel)]="filterData.searchText"
         name="SearchText"
         (ngModelChange)="onSearchInput($event)"
         (keyup.enter)="onSubmitFilter()">
-      <div class="status-radios" role="radiogroup" aria-label="Search By">
-        <span class="search-label">Search By</span>
-        <label *ngFor="let c of Category" class="status-radio">
-          <input type="radio" name="searchBy" [value]="c.Value" [(ngModel)]="filterData.categoryId" (ngModelChange)="onSearchByChange()">
-          {{ c.C_name }}
-        </label>
-      </div>
 
       <!-- Financial Year -->
       <select
@@ -49,7 +42,7 @@
         aria-controls="planFilterPanel"
         (click)="showFilters = !showFilters">
         <i class="bi bi-funnel" aria-hidden="true"></i> Filters
-        <span class="filter-count" *ngIf="filterData.typeId" aria-label="1 filter active">1</span>
+        <span class="filter-count" *ngIf="activeFilterCount" [attr.aria-label]="activeFilterCount + ' filter(s) active'">{{ activeFilterCount }}</span>
       </button>
 
       <button
@@ -74,12 +67,17 @@
       </div>
       <div class="filter-row">
         <span class="search-label">Row colours</span>
-        <!-- Legend (legacy tender_details_1.aspx row colours) -->
-        <div class="tender-legend">
-          <span class="legend-item"><span class="legend-swatch row-link-items"></span>Link Items in Tender</span>
-          <span class="legend-item"><span class="legend-swatch row-price-pending"></span>Price Not Entered</span>
-          <span class="legend-item"><span class="legend-swatch row-ar-pending"></span>Pending Accept/Reject</span>
-          <span class="legend-item"><span class="legend-swatch row-completed"></span>Tender Completed</span>
+        <!-- Legend (legacy tender_details_1.aspx row colours): click one to show only those rows, click again to show all -->
+        <div class="tender-legend" role="group" aria-label="Show only rows of this colour">
+          <button
+            *ngFor="let c of rowColours"
+            type="button"
+            class="legend-item legend-filter"
+            [class.active]="rowFilter === c.key"
+            [attr.aria-pressed]="rowFilter === c.key"
+            (click)="toggleRowFilter(c.key)">
+            <span class="legend-swatch" [ngClass]="c.key"></span>{{ c.label }}
+          </button>
         </div>
       </div>
       <div class="filter-row filter-row--actions">
@@ -116,7 +114,7 @@
 
         <ng-container matColumnDef="TotalValue">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end col-value">Value(in Cr)</th>
-          <td mat-cell *matCellDef="let element" class="text-end col-value font-medium">{{ element.TotalValue }}</td>
+          <td mat-cell *matCellDef="let element" class="text-end col-value font-medium"><span class="rupee-value">{{ element.TotalValue }}</span></td>
         </ng-container>
 
         <ng-container matColumnDef="CStatus">

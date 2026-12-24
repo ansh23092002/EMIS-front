@@ -24,6 +24,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SupplierPageSkeletonComponent } from '../../Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import { pageMemory } from '../../DME/shared/page-memory';
+
+// What Plan a Tender remembers when the user opens a row action and comes back
+interface PlanTenderMemory {
+  filterData: any;
+  rowFilter: string;
+  showFilters: boolean;
+  pageIndex: number;
+  pageSize: number;
+  sortActive: string;
+  sortDirection: 'asc' | 'desc' | '';
+}
 
 declare var bootstrap: any;
 
@@ -62,18 +74,24 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     { Value: 6, T_name: 'Cancelled' },
   ];
 
-  Category = [
-    { Value: 'C', C_name: 'Code' },
-    { Value: 'N', C_name: 'Name' },
-    { Value: 'T', C_name: 'Tender' },
-  ];
-
   filterData: any = {
     financialYearId: 19,
     typeId: 0,
-    categoryId: 'T',
     searchText: '',
   };
+
+  // Legend colours double as a filter (client-side, on the loaded rows); '' = all rows
+  rowColours = [
+    { key: 'row-link-items', label: 'Link Items in Tender' },
+    { key: 'row-price-pending', label: 'Price Not Entered' },
+    { key: 'row-ar-pending', label: 'Pending Accept/Reject' },
+    { key: 'row-completed', label: 'Tender Completed' },
+  ];
+  rowFilter = '';
+
+  get activeFilterCount(): number {
+    return (this.filterData.typeId ? 1 : 0) + (this.rowFilter ? 1 : 0);
+  }
 
   yearlist: any = [];
   showSearch = true;
@@ -130,7 +148,27 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     private route: ActivatedRoute,
   ) {
     this.dataSource = new MatTableDataSource<any>([]);
+    this.dataSource.filterPredicate = (row: any, colour: string) => this.rowClass(row) === colour;
   }
+
+  toggleRowFilter(key: string) {
+    this.rowFilter = this.rowFilter === key ? '' : key;
+    this.dataSource.filter = this.rowFilter;
+    this.dataSource.paginator?.firstPage();
+  }
+
+  // Back from a page this grid opened (Add Item, Upload, Add Bidder...) -> same search, filters, page, sort, scroll.
+  // Opening from the menu starts fresh. Data is always reloaded.
+  private readonly memory = pageMemory<PlanTenderMemory>('bme.plan-a-tender', () => ({
+    filterData: { ...this.filterData },
+    rowFilter: this.rowFilter,
+    showFilters: this.showFilters,
+    pageIndex: this.paginator?.pageIndex ?? 0,
+    pageSize: this.paginator?.pageSize ?? 25,
+    sortActive: this.sort?.active ?? '',
+    sortDirection: this.sort?.direction ?? '',
+  }));
+  private pendingRestore: PlanTenderMemory | null = null;
 
   // Search box searches by itself 400 ms after the user stops typing (no Show Data click needed)
   private searchInput$ = new Subject<string>();
@@ -140,17 +178,20 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchInput$.next((text || '').trim());
   }
 
-  onSearchByChange() {
-    if ((this.filterData.searchText || '').trim()) {
-      this.loadGrid();
-    }
-  }
-
   ngOnInit() {
     this.searchInput$
       .pipe(debounceTime(400), distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(() => this.loadGrid());
     this.Getyear();
+    const saved = this.memory.restored;
+    if (saved) {
+      this.filterData = { ...this.filterData, ...saved.filterData };
+      this.rowFilter = saved.rowFilter || '';
+      this.showFilters = !!saved.showFilters;
+      this.pendingRestore = saved;
+      this.loadGrid();
+      return;
+    }
     // Legacy: ?tenderid=<id> opens the grid on that tender's financial year, otherwise year 19
     // Home dashboard cards open the grid on one status (?status=1..6)
     const status = Number(this.route.snapshot.queryParamMap.get('status'));
@@ -208,15 +249,16 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     this.descTender = null;
   }
 
-  // Legacy btnShow_Click: search (Code/Name/Tender + text) across all years, else year + status
+  // Legacy btnShow_Click: search text across all years, else year + status
   onSubmitFilter() {
     this.loadGrid();
   }
 
   private loadGrid() {
     const search = (this.filterData.searchText || '').trim();
-    if (this.showSearch && this.filterData.categoryId && search) {
-      this.GetTenderDashboardReports(0, 0, this.filterData.categoryId, search);
+    // 'A' = API auto search: tender no OR item code OR item name (no Search By choice)
+    if (this.showSearch && search) {
+      this.GetTenderDashboardReports(0, 0, 'A', search);
     } else {
       this.GetTenderDashboardReports(this.filterData.financialYearId || 0, this.filterData.typeId || 0);
     }
@@ -234,6 +276,8 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     if (total === 0) return 'row-link-items';
     if (statusId === 5 && notFound === 0 && total !== notFound + found) return 'row-price-pending';
     if (statusId === 5 && notFound > 0 && found !== decided) return 'row-ar-pending';
+    // Legend-only in legacy (never coloured): price opened with prices entered and accept/reject done
+    if (statusId === 5) return 'row-completed';
     return '';
   }
 
@@ -266,10 +310,24 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
         }));
 
         this.dataSource.data = this.dispatchData;
+        this.dataSource.filter = this.rowFilter;
         // The paginator / sort only exist once the table has rendered (*ngIf), so attach them after that
         this.cdr.detectChanges();
+        const restore = this.pendingRestore;
+        this.pendingRestore = null;
+        if (restore && this.paginator) {
+          this.paginator.pageSize = restore.pageSize || 25;
+          this.paginator.pageIndex = restore.pageIndex || 0;
+        }
+        if (restore?.sortActive && restore.sortDirection && this.sort) {
+          this.sort.active = restore.sortActive;
+          this.sort.direction = restore.sortDirection;
+        }
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
+        if (restore) {
+          this.memory.restoreScroll();
+        }
       },
       error: (err: any) => {
         this.loading = false;

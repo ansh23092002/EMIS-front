@@ -594,6 +594,39 @@ th.mat-table-sticky-end {
 .tender-grid tr.row-price-pending td { background: rgba(255, 204, 255, 0.45); }
 .tender-grid tr.row-ar-pending td { background: rgba(153, 204, 255, 0.4); }
 .tender-grid tr.row-cancelled td { background: rgba(148, 163, 184, 0.3); }
+.tender-grid tr.row-completed td { background: rgba(153, 255, 204, 0.4); }
+
+/* Keep the row colour on hover (shared .po-grid hover would paint it over) */
+.po-grid.tender-grid tbody tr.row-link-items:hover td { background: rgba(255, 153, 204, 0.5); }
+.po-grid.tender-grid tbody tr.row-price-pending:hover td { background: rgba(255, 204, 255, 0.6); }
+.po-grid.tender-grid tbody tr.row-ar-pending:hover td { background: rgba(153, 204, 255, 0.55); }
+.po-grid.tender-grid tbody tr.row-completed:hover td { background: rgba(153, 255, 204, 0.55); }
+.po-grid.tender-grid tbody tr.row-cancelled:hover td { background: rgba(148, 163, 184, 0.45); }
+
+/* Legend chips act as a filter */
+.legend-filter {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.legend-filter:hover {
+  border-color: rgba(100, 116, 139, 0.4);
+}
+
+.legend-filter.active {
+  border-color: currentColor;
+  background: rgba(100, 116, 139, 0.12);
+}
+
+.legend-filter:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
 
 .status-radios {
   display: inline-flex;
@@ -970,4 +1003,12 @@ th.mat-table-sticky-end {
   min-height: 28px;
   padding: 4px 14px;
   font-size: 12px;
+}
+
+/* Value(in Cr): rupee sign drawn by CSS so the Excel export keeps a plain number */
+.rupee-value::before {
+  content: '\20B9';
+  margin-right: 2px;
+  font-weight: 600;
+  color: inherit;
 }
