@@ -84,6 +84,28 @@
 .accept-btn {
   background: #16a34a !important;
 }
+ 
+.nego-cell {
+  white-space: nowrap;
+}
+
+.nego-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Saved price: green button with a check mark, not clickable */
+.saved-btn:disabled {
+  opacity: 1;
+  cursor: default;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 
 .reject-btn {
   background: #dc2626 !important;

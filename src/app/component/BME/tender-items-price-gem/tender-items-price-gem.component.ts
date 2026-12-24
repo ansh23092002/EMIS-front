@@ -125,7 +125,9 @@ export class TenderItemsPriceGEMComponent implements OnInit {
     return (rows || []).map((p: any) => ({
       ...p,
       accepted: !!p.IsAccept,
-      negoPrice: p.FBasicRate ?? null,
+      // Negotiation Yes/No is not stored: a saved price that differs from Basic Rate means Yes
+      nego: p.FBasicRate != null && Number(p.FBasicRate) !== Number(p.BasicRate) ? 'Y' : 'N',
+      negoPrice: p.FBasicRate ?? p.BasicRate ?? null,
       negoDate: this.toInputDate(p.FDate),
       cmc: [p.Cmc1, p.Cmc2, p.Cmc3, p.Cmc4, p.Cmc5].map((v: any) => v ?? null),
       reagentFile: null as File | null,
@@ -174,19 +176,29 @@ export class TenderItemsPriceGEMComponent implements OnInit {
     else price.accFile = file;
   }
 
-  // Legacy btnaccepted_Click
+  // Negotiation No = the Basic Rate is saved as the negotiation price; Yes = the user types it
+  onNegoChange(price: any) {
+    price.negoPrice = price.nego === 'N' ? price.BasicRate : null;
+  }
+
+  // Legacy btnaccepted_Click ("Save"). CMC 0 is allowed; blank is not, so the DB never gets NULL.
   accept(item: any, price: any) {
     const years = ['1st', '2nd', '3rd', '4th', '5th'];
-    const missing = price.cmc.findIndex((v: any) => v === null || v === '' || Number(v) <= 0);
-    if (missing >= 0) return void this.toastr.warning(`CMC ${years[missing]} Year Should not be blank`);
-    if (price.negoPrice === null || price.negoPrice === '') return void this.toastr.warning('Enter Negotiation Price');
+    const missing = price.cmc.findIndex((v: any) => v === null || v === undefined || v === '');
+    if (missing >= 0) return void this.toastr.warning(`CMC ${years[missing]} Year Should not be blank (enter 0 if none)`);
+    const invalid = price.cmc.findIndex((v: any) => isNaN(Number(v)) || Number(v) < 0);
+    if (invalid >= 0) return void this.toastr.warning(`CMC ${years[invalid]} Year cannot be negative`);
+    if (price.nego !== 'Y' && price.nego !== 'N') return void this.toastr.warning('Select Negotiation Yes or No');
+    if (price.nego === 'N') price.negoPrice = price.BasicRate;
+    if (price.negoPrice === null || price.negoPrice === '' || Number(price.negoPrice) <= 0)
+      return void this.toastr.warning('Enter Negotiation Price');
     if (!price.negoDate) return void this.toastr.warning('Enter Negotiation Date');
 
     const fd = new FormData();
     fd.append('TPriceId', String(price.TPriceId));
     fd.append('NegoPrice', String(price.negoPrice));
     fd.append('NegoDate', price.negoDate);
-    price.cmc.forEach((v: any, i: number) => fd.append(`Cmc${i + 1}`, String(v)));
+    price.cmc.forEach((v: any, i: number) => fd.append(`Cmc${i + 1}`, String(Number(v))));
     if (price.reagentFile) fd.append('FileUploadReagent', price.reagentFile);
     if (price.accFile) fd.append('FileUploadAccessories', price.accFile);
 
@@ -194,7 +206,7 @@ export class TenderItemsPriceGEMComponent implements OnInit {
     this.api.post1('BME/AcceptTenderPrice', fd).subscribe({
       next: () => {
         this.spinner.hide();
-        this.toastr.success('Price Accepted');
+        this.toastr.success('Saved Successfully');
         this.reloadPrices(item);
       },
       error: (err: any) => {

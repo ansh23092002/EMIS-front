@@ -187,6 +187,7 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
       isDirectPurchase: false,
       tenderValue: 0,
       tenderValueUnit: 'Cr',
+      gemBidNo: '',
     };
   }
 
@@ -523,6 +524,8 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     this.spinner.show();
     const payload = {
       TenderNo: String(this.newTender1.tenderNo).replace(/\s+/g, ''),
+      // Optional, as in legacy: empty is sent as null and saved as NULL in eProcID
+      GemBidNo: String(this.newTender1.gemBidNo || '').trim() || null,
       TenderDescription: this.newTender1.description,
       TenderDate: tenderDateIso,
       FinancialYearId: this.newTender1.finYearId,

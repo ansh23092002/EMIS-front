@@ -331,16 +331,23 @@
             </div>
 
             <div class="col-md-6">
-              <label class="modal-form-label">E-Proc Tender Number / GeM Bid No <span class="text-danger">*</span></label>
+              <label class="modal-form-label">Tender No <span class="text-danger">*</span></label>
               <input type="text" class="form-control tp-modal-input" name="tenderNo"
                 [(ngModel)]="newTender1.tenderNo" #tNo="ngModel" (input)="stripTenderNoSpaces($event)"
                 [ngClass]="{'is-invalid': tNo.invalid && (tNo.dirty || tNo.touched)}"
                 [placeholder]="newTender1.isGemTender ? 'e.g. GEM/2026/B/7412059' : 'e.g. 255(R1)/EQP/CGMSC/2026-27,Dt:05/08/2026'"
                 maxlength="150" [pattern]="tenderNoPattern" required>
-              <div class="invalid-feedback" *ngIf="tNo.errors?.['required'] && (tNo.dirty || tNo.touched)">E-Proc tender number / GeM bid no is required.</div>
+              <div class="invalid-feedback" *ngIf="tNo.errors?.['required'] && (tNo.dirty || tNo.touched)">Tender number is required.</div>
               <div class="invalid-feedback" *ngIf="tNo.errors?.['pattern'] && (tNo.dirty || tNo.touched)">
                 Only letters, numbers and / ( ) - . , : _ &amp; # are allowed (spaces are removed).
               </div>
+            </div>
+
+            <!-- Same as legacy tender_details_1.aspx: separate, optional Gem Bid No; empty is saved as NULL -->
+            <div class="col-md-6">
+              <label class="modal-form-label">Gem Bid No</label>
+              <input type="text" class="form-control tp-modal-input" name="gemBidNo"
+                [(ngModel)]="newTender1.gemBidNo" maxlength="150" placeholder="e.g. GEM/2026/B/7412059">
             </div>
 
             <div class="col-md-12">

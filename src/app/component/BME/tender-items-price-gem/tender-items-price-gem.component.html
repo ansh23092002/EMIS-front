@@ -58,6 +58,7 @@
                       <th class="text-start">Supplier</th>
                       <th class="text-end">Basic Rate</th>
                       <th class="text-center">GST %</th>
+                      <th class="text-center">Negotiation</th>
                       <th class="text-end">Negotiation Price</th>
                       <th class="text-end">CMC 1st Yr</th>
                       <th class="text-end">CMC 2nd Yr</th>
@@ -76,8 +77,16 @@
                       <td class="text-start supplier-cell">{{ p.SupplierName }}</td>
                       <td class="text-end">{{ p.BasicRate }}</td>
                       <td class="text-center">{{ p.Gst }}</td>
+                      <td class="text-center nego-cell">
+                        <label class="nego-opt">
+                          <input type="radio" value="Y" [(ngModel)]="p.nego" [name]="'ng' + i + '_' + j" (ngModelChange)="onNegoChange(p)" [disabled]="p.accepted"> Yes
+                        </label>
+                        <label class="nego-opt">
+                          <input type="radio" value="N" [(ngModel)]="p.nego" [name]="'ng' + i + '_' + j" (ngModelChange)="onNegoChange(p)" [disabled]="p.accepted"> No
+                        </label>
+                      </td>
                       <td class="text-end">
-                        <input type="number" min="0" class="cell-input" aria-label="Negotiation Price" [(ngModel)]="p.negoPrice" [name]="'np' + i + '_' + j" [disabled]="p.accepted">
+                        <input type="number" min="0" class="cell-input" aria-label="Negotiation Price" [(ngModel)]="p.negoPrice" [name]="'np' + i + '_' + j" [disabled]="p.accepted || p.nego !== 'Y'">
                       </td>
                       <td class="text-end" *ngFor="let c of p.cmc; let k = index; trackBy: trackIndex">
                         <input type="number" min="0" class="cell-input sm" [attr.aria-label]="'CMC year ' + (k + 1)" [(ngModel)]="p.cmc[k]" [name]="'cmc' + i + '_' + j + '_' + k" [disabled]="p.accepted">
@@ -94,8 +103,11 @@
                         <input type="date" class="cell-input date" aria-label="Negotiation Date" [(ngModel)]="p.negoDate" [name]="'nd' + i + '_' + j" [disabled]="p.accepted">
                       </td>
                       <td class="text-center">
-                        <button type="button" class="show-btn small accept-btn" *ngIf="!p.accepted" (click)="accept(item, p)">Accept</button>
-                        <span *ngIf="p.accepted" class="rc-valid">{{ p.IsAccept === 'N' ? 'Rejected' : 'Accepted' }}</span>
+                        <button type="button" class="show-btn small accept-btn" *ngIf="!p.accepted" (click)="accept(item, p)">Save</button>
+                        <button type="button" class="show-btn small accept-btn saved-btn" *ngIf="p.accepted && p.IsAccept !== 'N'" disabled title="Saved">
+                          <i class="bi bi-check-circle-fill"></i> Saved
+                        </button>
+                        <span *ngIf="p.IsAccept === 'N'" class="rc-invalid">Rejected</span>
                       </td>
                     </tr>
                     <!-- Legacy add row -->
@@ -122,13 +134,13 @@
                           <option *ngFor="let g of gstOptions" [ngValue]="g">{{ g }}</option>
                         </select>
                       </td>
-                      <td colspan="9"></td>
+                      <td colspan="10"></td>
                       <td class="text-center">
                         <button type="button" class="small add-btn" (click)="addPrice(item)">Add</button>
                       </td>
                     </tr>
                     <tr *ngIf="!item.prices.length && item.RejectDate">
-                      <td colspan="14" class="empty-row">No price entered.</td>
+                      <td colspan="15" class="empty-row">No price entered.</td>
                     </tr>
                   </tbody>
                 </table>
