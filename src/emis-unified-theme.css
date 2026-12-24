@@ -381,7 +381,7 @@ html[data-theme='dark'] .emis-page-content:not(.content-area--login) :is(
   textarea,
   input[type='text'],
   input[type='number'],
-  input[type='date'],
+  input:is([type='date'], .emis-date-input),
   input[type='email'],
   input[type='search'],
   input[type='password'],

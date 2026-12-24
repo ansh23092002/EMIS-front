@@ -30,12 +30,13 @@ import { MatTabsModule } from '@angular/material/tabs';
 import Swal from 'sweetalert2';
 import { environment } from 'src/environments/environment';
 import { SecureFileService } from 'src/app/service/secure-file.service';
+import { DateInputDirective } from '../../directives/date-input.directive';
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-budget-details-provisional',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

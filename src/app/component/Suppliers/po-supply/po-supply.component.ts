@@ -13,6 +13,7 @@ import { SupplierPageSkeletonComponent } from '../supplier-page-skeleton/supplie
 import { SecureFileService } from '../../../service/secure-file.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 interface FinancialYearOption {
   financialYearId: number;
@@ -52,7 +53,7 @@ interface SdPaymentMode {
 @Component({
   selector: 'app-po-supply',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, MatPaginatorModule, CommonModule, FormsModule, SupplierPageSkeletonComponent],
   templateUrl: './po-supply.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './po-supply.component.css'],
 })

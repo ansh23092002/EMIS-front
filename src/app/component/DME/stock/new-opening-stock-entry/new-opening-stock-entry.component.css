@@ -146,7 +146,7 @@
 .field select,
 .field input[type='text'],
 .field input[type='number'],
-.field input[type='date'],
+.field input:is([type='date'], .emis-date-input),
 .field textarea {
   width: 100%;
   min-height: 34px;
@@ -181,7 +181,7 @@
 :host-context(html[data-theme='dark']) .field select,
 :host-context(html[data-theme='dark']) .field input[type='text'],
 :host-context(html[data-theme='dark']) .field input[type='number'],
-:host-context(html[data-theme='dark']) .field input[type='date'],
+:host-context(html[data-theme='dark']) .field input:is([type='date'], .emis-date-input),
 :host-context(html[data-theme='dark']) .field textarea {
   background: #0c0e12;
   border-color: #262b36;

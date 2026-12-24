@@ -1218,7 +1218,7 @@ html[data-theme='dark'] table.mat-table tbody tr.mat-mdc-row:hover {
    .table-toolbar.filters gets the same compact pill shape as the reference <select> (28px, 12px text,
    white, #e2e8f0 border) — ng-select, date inputs and the search box included. */
 .supplier-po-page .table-toolbar.filters .toolbar-search,
-.supplier-po-page .table-toolbar.filters input[type='date'],
+.supplier-po-page .table-toolbar.filters input:is([type='date'], .emis-date-input),
 .supplier-po-page .table-toolbar.filters > input[type='text'] {
   min-height: 28px;
   height: 28px;
@@ -1253,13 +1253,13 @@ html[data-theme='dark'] table.mat-table tbody tr.mat-mdc-row:hover {
 }
 
 .supplier-po-page .table-toolbar.filters .toolbar-search:focus,
-.supplier-po-page .table-toolbar.filters input[type='date']:focus,
+.supplier-po-page .table-toolbar.filters input:is([type='date'], .emis-date-input):focus,
 .supplier-po-page .table-toolbar.filters ng-select.ng-select-focused .ng-select-container {
   border-color: #f97316 !important;
 }
 
 html[data-theme='dark'] .supplier-po-page .table-toolbar.filters .toolbar-search,
-html[data-theme='dark'] .supplier-po-page .table-toolbar.filters input[type='date'],
+html[data-theme='dark'] .supplier-po-page .table-toolbar.filters input:is([type='date'], .emis-date-input),
 html[data-theme='dark'] .supplier-po-page .table-toolbar.filters > input[type='text'],
 html[data-theme='dark'] .supplier-po-page .table-toolbar.filters ng-select .ng-select-container {
   background: #0c0e12 !important;
@@ -1325,7 +1325,7 @@ html[data-theme='dark'] .supplier-po-page .table-toolbar.filters ng-select .ng-s
   margin: 0;
 }
 
-.supplier-po-page .table-toolbar.filters .date-pill input[type='date'] {
+.supplier-po-page .table-toolbar.filters .date-pill input:is([type='date'], .emis-date-input) {
   border: none !important;
   height: 26px;
   min-height: 26px;

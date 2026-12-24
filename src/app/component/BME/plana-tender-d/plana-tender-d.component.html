@@ -288,7 +288,7 @@
 
             <div class="col-md-6">
               <label class="modal-form-label">Tender Date <span class="text-danger">*</span></label>
-              <!-- Typed as dd/mm/yyyy; the calendar button opens the browser picker and fills the same field -->
+              <!-- Typed as dd-mm-yyyy; the calendar button opens the browser picker and fills the same field -->
               <div class="input-group has-validation">
                 <button type="button" class="input-group-text tp-input-addon" title="Pick a date"
                   (click)="openTenderDatePicker(tDatePicker)">
@@ -298,8 +298,8 @@
                   name="tenderDate" [(ngModel)]="newTender1.tenderDate" #tDate="ngModel"
                   (input)="formatTenderDate($event)"
                   [ngClass]="{'is-invalid': tDate.invalid && (tDate.dirty || tDate.touched)}"
-                  placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" autocomplete="off"
-                  pattern="^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$"
+                  placeholder="dd-mm-yyyy" maxlength="10" inputmode="numeric" autocomplete="off"
+                  pattern="^(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-[0-9]{4}$"
                   required>
                 <input #tDatePicker type="date" class="visually-hidden" tabindex="-1" aria-hidden="true"
                   (change)="onTenderDatePicked(tDatePicker.value)">
@@ -307,7 +307,7 @@
                   Date is required.
                 </div>
                 <div class="invalid-feedback" *ngIf="tDate.errors?.['pattern'] && (tDate.dirty || tDate.touched)">
-                  Enter the date as dd/mm/yyyy.
+                  Enter the date as dd-mm-yyyy.
                 </div>
               </div>
             </div>

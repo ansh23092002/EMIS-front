@@ -10,6 +10,7 @@ import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-pag
 import { apiErrorMessage } from '../../shared/session.util';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface PoAmendmentHeader {
   PoId: number;
@@ -47,7 +48,7 @@ interface PoAmendmentHistoryRow {
 @Component({
   selector: 'app-po-amendment',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
+  imports: [DateInputDirective, MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
   templateUrl: './po-amendment.component.html',
   styleUrls: ['../../shared/legacy-ems-page.css', './po-amendment.component.css'],
 })

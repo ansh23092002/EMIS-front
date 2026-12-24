@@ -39,7 +39,7 @@
 
 .sd-form-table select,
 .sd-form-table input[type='text'],
-.sd-form-table input[type='date'] {
+.sd-form-table input:is([type='date'], .emis-date-input) {
   width: 100%;
   max-width: 240px;
 }
@@ -86,7 +86,7 @@
 
 :host-context(html[data-theme='dark']) .sd-form-table select,
 :host-context(html[data-theme='dark']) .sd-form-table input[type='text'],
-:host-context(html[data-theme='dark']) .sd-form-table input[type='date'] {
+:host-context(html[data-theme='dark']) .sd-form-table input:is([type='date'], .emis-date-input) {
   background: #0c0e12;
   border-color: #262b36;
   color: #e2e8f0;
@@ -108,7 +108,7 @@
 
   .sd-form-table select,
   .sd-form-table input[type='text'],
-  .sd-form-table input[type='date'] {
+  .sd-form-table input:is([type='date'], .emis-date-input) {
     max-width: 100%;
   }
 }

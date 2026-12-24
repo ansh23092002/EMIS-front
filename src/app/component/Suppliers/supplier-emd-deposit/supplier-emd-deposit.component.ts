@@ -8,6 +8,7 @@ import { SupplierPageSkeletonComponent } from '../supplier-page-skeleton/supplie
 import { SecureFileService } from '../../../service/secure-file.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 interface TenderOption {
   tenderId: number;
@@ -34,7 +35,7 @@ interface EmdDepositRow {
 @Component({
   selector: 'app-supplier-emd-deposit',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, MatPaginatorModule, CommonModule, FormsModule, SupplierPageSkeletonComponent],
   templateUrl: './supplier-emd-deposit.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './supplier-emd-deposit.component.css'],
 })

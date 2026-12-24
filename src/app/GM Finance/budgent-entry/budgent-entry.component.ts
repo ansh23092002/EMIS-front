@@ -24,6 +24,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DateInputDirective } from '../../directives/date-input.directive';
 declare var bootstrap: any;
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatOptionModule } from '@angular/material/core';
@@ -35,7 +36,7 @@ import Swal from 'sweetalert2'
 @Component({
   selector: 'app-budgent-entry',
    standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

@@ -13,6 +13,7 @@ import {
 } from '../supplier-po-supply-state.util';
 import { SupplierPageSkeletonComponent } from '../supplier-page-skeleton/supplier-page-skeleton.component';
 import { SecureFileService } from '../../../service/secure-file.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 interface SdPaymentMode {
   sdMode: string;
@@ -23,7 +24,7 @@ interface SdPaymentMode {
 @Component({
   selector: 'app-supplier-po-sd-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
   templateUrl: './supplier-po-sd-detail.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './supplier-po-sd-detail.component.css'],
 })

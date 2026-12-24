@@ -19,10 +19,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import Swal from 'sweetalert2';
 
+import { DateInputDirective } from '../../directives/date-input.directive';
 @Component({
   selector: 'app-opening-balance',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule, CommonModule, FormsModule, CollapseModule, NgbCollapseModule,
     ReactiveFormsModule, MatTabsModule, MaterialModule, MatSortModule, 
     MatPaginatorModule, MatTableModule, MatDialogModule, MatSelectModule, 

@@ -5,12 +5,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/service/api.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 // Legacy: EMSRole/Tender/tender_details_12.aspx ("Tender Status Update")
 @Component({
   selector: 'app-tender-status-update',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DateInputDirective, CommonModule, FormsModule],
   templateUrl: './tender-status-update.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', '../tender-subpage.shared.css'],
 })

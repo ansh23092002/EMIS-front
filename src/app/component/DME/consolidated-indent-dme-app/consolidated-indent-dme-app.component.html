@@ -101,7 +101,7 @@
       <ng-container matColumnDef="DispatchDT">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center px-3">Dispatch Date</th>
         <td mat-cell *matCellDef="let element" class="text-center font-monospace small">
-          {{ element.DispatchDT ? (element.DispatchDT | date:'dd/MM/yyyy') : '-' }}
+          {{ element.DispatchDT ? (element.DispatchDT | date:'dd-MM-yyyy') : '-' }}
         </td>
       </ng-container>
       <ng-container matColumnDef="Entrydate">

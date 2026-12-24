@@ -15,11 +15,12 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MatRadioModule } from '@angular/material/radio';
 import { SupplierPageSkeletonComponent } from '../../component/Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-equipment-tag-report',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

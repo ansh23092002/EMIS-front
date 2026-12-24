@@ -9,6 +9,7 @@ import { resolveSupplierUserId } from '../supplier-user.util';
 import { SupplierPageSkeletonComponent } from '../supplier-page-skeleton/supplier-page-skeleton.component';
 import { PoSupplyDispatchFilters, poSupplyDispatchQuery, readPoSupplyDispatchFilters } from '../supplier-transaction-state.util';
 import { SecureFileService } from '../../../service/secure-file.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 type DispatchTab = 'invoice' | 'equipment' | 'complete';
 
@@ -30,7 +31,7 @@ interface EquipmentLine {
 @Component({
   selector: 'app-po-supply-dispatch-entry',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
   templateUrl: './po-supply-dispatch-entry.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './po-supply-dispatch-entry.component.css'],
 })

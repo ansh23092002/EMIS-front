@@ -250,7 +250,7 @@
 .detail-form-table.cols-4 textarea,
 .detail-form-table.cols-4 input[type='text'],
 .detail-form-table.cols-4 input[type='number'],
-.detail-form-table.cols-4 input[type='date'] {
+.detail-form-table.cols-4 input:is([type='date'], .emis-date-input) {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;

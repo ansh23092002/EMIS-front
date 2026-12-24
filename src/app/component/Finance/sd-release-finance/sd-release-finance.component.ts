@@ -9,11 +9,12 @@ import {
   EmdTenderOption,
   SdReleasePendingRow,
 } from '../../../service/emd-refund-api.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 @Component({
   selector: 'app-sd-release-finance',
   standalone: true,
-  imports: [CommonModule, FormsModule, DmePageSkeletonComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, DmePageSkeletonComponent],
   templateUrl: './sd-release-finance.component.html',
   styleUrls: ['./sd-release-finance.component.css'],
 })

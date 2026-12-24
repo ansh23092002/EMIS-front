@@ -499,7 +499,7 @@
                         <div class="bg-white p-4 rounded-3 shadow-sm border mb-4">
                             <div class="row mb-3 align-items-center border-bottom pb-3">
                                 <div class="col-6 text-muted fw-medium fs-6">Contract Start Date</div>
-                                <div class="col-6 text-dark fw-bold fs-6">{{contractData.ContractDate | date:'dd/MM/yyyy'}}</div>
+                                <div class="col-6 text-dark fw-bold fs-6">{{contractData.ContractDate | date:'dd-MM-yyyy'}}</div>
                             </div>
                             
                             <div class="row mb-3 align-items-center border-bottom pb-3">
@@ -564,7 +564,7 @@
                                         <div class="col-12 col-md-6 text-danger fw-bold fs-6">
                                             <span *ngIf="calculatedEndDate">
                                                 <i class="bi bi-calendar-x me-1"></i> {{ calculatedEndDate |
-                                                date:'dd/MM/yyyy' }}
+                                                date:'dd-MM-yyyy' }}
                                             </span>
                                             <span *ngIf="!calculatedEndDate" class="text-muted fw-normal fs-6">
                                                 Select start date & duration

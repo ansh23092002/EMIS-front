@@ -901,7 +901,7 @@ table.filter-panel .label-col {
 :host-context(html[data-theme='dark']) .supplier-po-page .detail-form-table select,
 :host-context(html[data-theme='dark']) .supplier-po-page .detail-form-table input[type='text'],
 :host-context(html[data-theme='dark']) .supplier-po-page .detail-form-table input[type='number'],
-:host-context(html[data-theme='dark']) .supplier-po-page .detail-form-table input[type='date'] {
+:host-context(html[data-theme='dark']) .supplier-po-page .detail-form-table input:is([type='date'], .emis-date-input) {
   background: #0c0e12;
   border-color: #262b36;
   color: #e2e8f0;
@@ -947,7 +947,7 @@ table.filter-panel .label-col {
 .detail-form-table select,
 .detail-form-table input[type='text'],
 .detail-form-table input[type='number'],
-.detail-form-table input[type='date'] {
+.detail-form-table input:is([type='date'], .emis-date-input) {
   width: 220px;
   max-width: 100%;
   padding: 8px 10px;

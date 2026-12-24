@@ -19,12 +19,13 @@ import {
 } from 'src/app/Model/models';
 import { DmePageSkeletonComponent } from 'src/app/component/DME/shared/dme-page-skeleton/dme-page-skeleton.component';
 import { MatTableExporterModule, MatTableExporterDirective } from 'mat-table-exporter';
+import { DateInputDirective } from '../../directives/date-input.directive';
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-performance-certificate',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule,
     FormsModule,
     MaterialModule,

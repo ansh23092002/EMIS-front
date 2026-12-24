@@ -29,10 +29,11 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 
+import { DateInputDirective } from '../../directives/date-input.directive';
 @Component({
   selector: 'app-edit-received-and-installation-date',
    standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

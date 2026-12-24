@@ -13,6 +13,7 @@ import {
   readPoSupplyReceiptFilters,
 } from '../supplier-transaction-state.util';
 import { SecureFileService } from '../../../service/secure-file.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 type ReceiptTab = 'receipt' | 'installation' | 'complete' | 'denied';
 type InstallationFileType = 'insreport' | 'insphoto' | 'waranty' | 'chalan';
@@ -51,7 +52,7 @@ interface BulkUploadRow {
 @Component({
   selector: 'app-po-supply-receipt-entry',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
   templateUrl: './po-supply-receipt-entry.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './po-supply-receipt-entry.component.css'],
 })

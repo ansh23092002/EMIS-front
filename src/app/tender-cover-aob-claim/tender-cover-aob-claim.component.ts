@@ -6,13 +6,14 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/service/api.service';
+import { DateInputDirective } from '../directives/date-input.directive';
 
 // Legacy: EMSRole/Tender/TenderCoverAObClaim.aspx ("Equipment Cell: Claim Object Prepartion",
 // sidebar: Tender -> Claim-Object Preparation)
 @Component({
   selector: 'app-tender-cover-aob-claim',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgSelectModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, NgSelectModule],
   templateUrl: './tender-cover-aob-claim.component.html',
   styleUrls: ['../component/Suppliers/supplier-po-pages.shared.css', '../component/BME/tender-subpage.shared.css'],
 })

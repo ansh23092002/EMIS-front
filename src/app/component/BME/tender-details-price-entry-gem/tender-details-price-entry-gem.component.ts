@@ -33,11 +33,12 @@ import {
   TenderSupplierParticipationDto,
 } from 'src/app/Model/models';
 import { animate, state, style, transition, trigger } from '@angular/animations';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 @Component({
   selector: 'app-tender-details-price-entry-gem',
    standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

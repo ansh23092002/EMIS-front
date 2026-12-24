@@ -55,7 +55,7 @@
 
 .emd-form-table input[type='text'],
 .emd-form-table input[type='number'],
-.emd-form-table input[type='date'],
+.emd-form-table input:is([type='date'], .emis-date-input),
 .emd-form-table select {
   width: 100%;
   max-width: 240px;
@@ -231,7 +231,7 @@
 
   .emd-form-table input[type='text'],
   .emd-form-table input[type='number'],
-  .emd-form-table input[type='date'],
+  .emd-form-table input:is([type='date'], .emis-date-input),
   .emd-form-table select,
   .emd-form-table input[type='file'] {
     max-width: 100%;

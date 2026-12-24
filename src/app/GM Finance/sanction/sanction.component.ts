@@ -17,6 +17,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTableDataSource } from '@angular/material/table';
 import Swal from 'sweetalert2';
 
+import { DateInputDirective } from '../../directives/date-input.directive';
 export interface PoItemDetail {
   ItemId: number;
   ItemCode: string;
@@ -63,7 +64,7 @@ export interface PoPenaltyDetails {
 @Component({
   selector: 'app-sanction',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

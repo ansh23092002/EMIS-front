@@ -30,11 +30,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 declare var bootstrap: any;
 import { animate, state, style, transition, trigger } from '@angular/animations';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 @Component({
   selector: 'app-consolidated-indent-pocell',
  standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

@@ -9,6 +9,7 @@ import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
 import { printHtmlInFrame } from 'src/app/helper/print-window';
 import { buildDmeIndentPrintHtml } from './dme-indent-print';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface IndentHeader {
   IndentId: number;
@@ -68,7 +69,7 @@ interface CartRow {
 @Component({
   selector: 'app-dme-fac-add-indent',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatAutocompleteModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, MatAutocompleteModule],
   templateUrl: './dme-fac-add-indent.component.html',
   styleUrls: ['./dme-fac-add-indent.component.css'],
 })

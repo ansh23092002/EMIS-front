@@ -8,13 +8,14 @@ import { ToastrService } from 'ngx-toastr';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiService } from 'src/app/service/api.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 // Legacy: EMSRole/Tender/TenderItemsPriceAR.aspx (route data mode 'AR') and TenderItemsPriceGEM.aspx (mode 'GEM').
 // Same page in both: tender -> qualified items -> per item the supplier price rows (add / accept) and item reject.
 @Component({
   selector: 'app-tender-items-price-gem',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgSelectModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, NgSelectModule],
   templateUrl: './tender-items-price-gem.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', '../tender-subpage.shared.css', './tender-items-price-gem.component.css'],
 })

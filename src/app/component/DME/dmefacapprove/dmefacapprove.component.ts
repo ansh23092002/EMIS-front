@@ -10,6 +10,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 export interface IndentFacilityDetail {
   UserId: number | null;
   UserName: string | null;
@@ -49,7 +50,7 @@ export interface SavedIndentItem {
 @Component({
   selector: 'app-dmefacapprove',
   standalone: true,
-  imports: [CommonModule,FormsModule,MatTableModule,MatSortModule,
+  imports: [DateInputDirective, CommonModule,FormsModule,MatTableModule,MatSortModule,
     MatPaginatorModule,],
   templateUrl: './dmefacapprove.component.html',
   styleUrl: './dmefacapprove.component.css',

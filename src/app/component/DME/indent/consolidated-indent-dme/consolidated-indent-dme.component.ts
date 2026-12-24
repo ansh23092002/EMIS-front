@@ -14,6 +14,7 @@ import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
 import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-page-skeleton.component';
 import { pageMemory } from '../../shared/page-memory';
 import { FundHead, FundSubHead, mapFundHeads } from '../dme-fac-heads/dme-fac-heads.component';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 export interface FinancialYearOption {
   FinancialYearId: number;
@@ -45,7 +46,7 @@ interface AnnualIndentMemory {
 @Component({
   selector: 'app-consolidated-indent-dme',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule,
     FormsModule,
     MatTableModule,

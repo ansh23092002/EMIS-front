@@ -116,7 +116,7 @@
 
 .extension-form-table input[type='text'],
 .extension-form-table input[type='number'],
-.extension-form-table input[type='date'] {
+.extension-form-table input:is([type='date'], .emis-date-input) {
   width: 100%;
   max-width: 240px;
 }
@@ -186,7 +186,7 @@
 
 :host-context(html[data-theme='dark']) .extension-form-table input[type='text'],
 :host-context(html[data-theme='dark']) .extension-form-table input[type='number'],
-:host-context(html[data-theme='dark']) .extension-form-table input[type='date'] {
+:host-context(html[data-theme='dark']) .extension-form-table input:is([type='date'], .emis-date-input) {
   background: #0c0e12;
   border-color: #262b36;
   color: #e2e8f0;
@@ -226,7 +226,7 @@
 
   .extension-form-table input[type='text'],
   .extension-form-table input[type='number'],
-  .extension-form-table input[type='date'] {
+  .extension-form-table input:is([type='date'], .emis-date-input) {
     max-width: 100%;
   }
 

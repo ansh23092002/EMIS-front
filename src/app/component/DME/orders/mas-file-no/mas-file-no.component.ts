@@ -8,6 +8,7 @@ import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-pag
 import { apiErrorMessage } from '../../shared/session.util';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface FinancialYear {
   Key: number;
@@ -29,7 +30,7 @@ interface MasFileNoRow {
 @Component({
   selector: 'app-mas-file-no',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
+  imports: [DateInputDirective, MatPaginatorModule, CommonModule, FormsModule, DmePageSkeletonComponent],
   templateUrl: './mas-file-no.component.html',
   styleUrls: ['../../shared/legacy-ems-page.css', './mas-file-no.component.css'],
 })

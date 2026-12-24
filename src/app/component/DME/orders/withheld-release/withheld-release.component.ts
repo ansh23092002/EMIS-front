@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-page-skeleton.component';
 import { apiErrorMessage } from '../../shared/session.util';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface WithheldReleaseRow {
   SupplierName: string;
@@ -57,7 +58,7 @@ interface SelectionResult {
 @Component({
   selector: 'app-withheld-release',
   standalone: true,
-  imports: [CommonModule, FormsModule, DmePageSkeletonComponent, RouterModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, DmePageSkeletonComponent, RouterModule],
   templateUrl: './withheld-release.component.html',
   styleUrls: ['../../shared/legacy-ems-page.css', './withheld-release.component.css'],
 })

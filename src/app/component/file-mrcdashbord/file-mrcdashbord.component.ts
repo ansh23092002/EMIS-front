@@ -9,6 +9,7 @@ import { DmePageSkeletonComponent } from '../DME/shared/dme-page-skeleton/dme-pa
 import { ApiService } from '../../service/api.service';
 import { PaymentListDetails } from '../../Model/models';
 import { Router, ActivatedRoute } from '@angular/router';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 declare var bootstrap: any;
 
@@ -115,7 +116,7 @@ const VARIANT_MAP: Record<string, VariantConfig> = {
 @Component({
   selector: 'app-file-mrcdashbord',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule, FormsModule,
     MatTableModule, MatPaginatorModule, MatSortModule,
     DmePageSkeletonComponent,

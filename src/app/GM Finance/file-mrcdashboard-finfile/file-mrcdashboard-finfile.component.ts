@@ -42,10 +42,11 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { PODetails, PaymentListDetails, GetDashboardGrid } from 'src/app/Model/models';
 import { DmePageSkeletonComponent } from 'src/app/component/DME/shared/dme-page-skeleton/dme-page-skeleton.component';
 
+import { DateInputDirective } from '../../directives/date-input.directive';
 @Component({
   selector: 'app-file-mrcdashboard-finfile',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

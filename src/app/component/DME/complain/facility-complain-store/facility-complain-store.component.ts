@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface ItemOption {
   ItemId: number;
@@ -34,7 +35,7 @@ interface EquipmentDetail {
 @Component({
   selector: 'app-facility-complain-store',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DateInputDirective, CommonModule, FormsModule],
   templateUrl: './facility-complain-store.component.html',
   styleUrls: ['./facility-complain-store.component.css'],
 })

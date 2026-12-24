@@ -8,12 +8,13 @@ import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/service/api.service';
 import { environment } from 'src/environments/environment';
 import { TenderPageHeaderComponent } from '../tender-page-header/tender-page-header.component';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 // Legacy: EMSRole/Tender/AddTenderCon.aspx (Plan a Tender -> Add Conversation With HOD (DHS/DME/Ayush))
 @Component({
   selector: 'app-add-tender-con',
   standalone: true,
-  imports: [CommonModule, FormsModule, TenderPageHeaderComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, TenderPageHeaderComponent],
   templateUrl: './add-tender-con.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', '../tender-subpage.shared.css'],
 })

@@ -40,11 +40,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PaymentPOWiseDTO } from 'src/app/Model/models';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-popaid-report',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

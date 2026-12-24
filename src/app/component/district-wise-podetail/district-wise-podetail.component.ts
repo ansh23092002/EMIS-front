@@ -42,11 +42,12 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {DistrictWiseDetailDTO} from 'src/app/Model/models';
 import { ActivatedRoute } from '@angular/router';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-district-wise-podetail',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

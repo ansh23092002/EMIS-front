@@ -6,13 +6,14 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/service/api.service';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 // Legacy: EMSRole/Tender/TenderCoverAObClaimAfter.aspx
 // ("Final Cover A Summary Sheet after Claim Objection", sidebar: Tender -> Finalization of Cover A)
 @Component({
   selector: 'app-tender-cover-aob-claim-after',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgSelectModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, NgSelectModule],
   templateUrl: './tender-cover-aob-claim-after.component.html',
   styleUrls: [
     '../../Suppliers/supplier-po-pages.shared.css',

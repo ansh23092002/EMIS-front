@@ -41,11 +41,12 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {DistrictWiseDetailDTO, IndentConsolidationReportDto} from 'src/app/Model/models';
 import { ActivatedRoute } from '@angular/router';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-unpaid-pos',
     standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     NgSelectModule,
     CommonModule,
     FormsModule,

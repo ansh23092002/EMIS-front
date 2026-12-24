@@ -42,11 +42,12 @@
   import { MatTabsModule } from '@angular/material/tabs';
   import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   import { ChequePaymentSummaryDTO } from 'src/app/Model/models';
+  import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-cheque-wise-payment-r',
      standalone: true,
-    imports: [
+    imports: [DateInputDirective, 
       NgSelectModule,
       CommonModule,
       FormsModule,

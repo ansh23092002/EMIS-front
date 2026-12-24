@@ -1,3 +1,4 @@
+import { DATE_PIPE_DEFAULT_OPTIONS } from '@angular/common';
 import { NgModule, CUSTOM_ELEMENTS_SCHEMA, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -81,6 +82,8 @@ import { restoreSessionFromOtherTabs } from './service/authentication/session-sy
       { provide: APP_BASE_HREF, useValue: '/EMSA/' },
       // Every table shows 25 rows per page unless its paginator sets [pageSize] itself
       { provide: MAT_PAGINATOR_DEFAULT_OPTIONS, useValue: { pageSize: 25 } },
+      // | date with no format shows dd-MM-yyyy everywhere
+      { provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: 'dd-MM-yyyy' } },
       provideAppInitializer(restoreSessionFromOtherTabs),
          provideHttpClient(withInterceptors([authInterceptor])),
       provideHttpClient(withInterceptorsFromDi()),

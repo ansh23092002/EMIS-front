@@ -11,11 +11,12 @@ import { MaterialModule } from 'src/app/material-module';
 import { MatTableExporterModule, MatTableExporterDirective } from 'mat-table-exporter';
 import { SupplierPageSkeletonComponent } from 'src/app/component/Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
 import { FinReleaseGridItem, ForwardUser } from 'src/app/Model/models';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-performance-certificate-fin',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule,
     FormsModule,
     MaterialModule,

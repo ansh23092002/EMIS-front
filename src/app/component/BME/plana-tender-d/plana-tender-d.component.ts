@@ -141,13 +141,13 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     this.newTender1.tenderNo = value;
   }
 
-  // Keeps the Tender Date field as dd/mm/yyyy while typing: digits only, slashes added automatically
+  // Keeps the Tender Date field as dd-mm-yyyy while typing: digits only, dashes added automatically
   formatTenderDate(event: Event) {
     const input = event.target as HTMLInputElement;
     const digits = input.value.replace(/\D/g, '').slice(0, 8);
     let value = digits;
-    if (digits.length > 4) value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-    else if (digits.length > 2) value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    if (digits.length > 4) value = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+    else if (digits.length > 2) value = `${digits.slice(0, 2)}-${digits.slice(2)}`;
     input.value = value;
     this.newTender1.tenderDate = value;
   }
@@ -158,16 +158,16 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     else picker.click();
   }
 
-  // The browser picker returns yyyy-mm-dd; the form shows dd/mm/yyyy
+  // The browser picker returns yyyy-mm-dd; the form shows dd-mm-yyyy
   onTenderDatePicked(iso: string) {
     if (!iso) return;
     const [y, m, d] = iso.split('-');
-    this.newTender1.tenderDate = `${d}/${m}/${y}`;
+    this.newTender1.tenderDate = `${d}-${m}-${y}`;
   }
 
-  // dd/mm/yyyy -> yyyy-mm-dd for the API; null when the date does not exist (e.g. 31/02/2026)
+  // dd-mm-yyyy (or dd/mm/yyyy) -> yyyy-mm-dd for the API; null when the date does not exist (e.g. 31-02-2026)
   private toIsoDate(value: string): string | null {
-    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value || '');
+    const match = /^(\d{2})[\/-](\d{2})[\/-](\d{4})$/.exec(value || '');
     if (!match) return null;
     const [, d, m, y] = match;
     const date = new Date(Number(y), Number(m) - 1, Number(d));
@@ -518,7 +518,7 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!tenderDateIso) {
       form.controls['tenderDate']?.setErrors({ pattern: true });
       form.controls['tenderDate']?.markAsTouched();
-      this.toastr.warning('Enter a valid tender date (dd/mm/yyyy).');
+      this.toastr.warning('Enter a valid tender date (dd-mm-yyyy).');
       return;
     }
     this.spinner.show();

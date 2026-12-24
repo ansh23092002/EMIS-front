@@ -13,11 +13,12 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatRadioModule } from '@angular/material/radio';
 import { SupplierPageSkeletonComponent } from '../../component/Suppliers/supplier-page-skeleton/supplier-page-skeleton.component';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-payments-cpreport',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { apiErrorMessage } from '../../shared/session.util';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface ComplainDetail {
   complaintId: number;
@@ -34,7 +35,7 @@ interface ComplainDetail {
 @Component({
   selector: 'app-complaint-status-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DateInputDirective, CommonModule, FormsModule],
   templateUrl: './complaint-status-edit.component.html',
   styleUrls: ['./complaint-status-edit.component.css'],
 })

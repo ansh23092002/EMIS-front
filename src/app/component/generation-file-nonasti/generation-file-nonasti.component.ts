@@ -8,11 +8,12 @@ import { MatSortModule, MatSort } from '@angular/material/sort';
 import { ApiService } from 'src/app/service/api.service';
 import { PODetails } from 'src/app/Model/models';
 import { DmePageSkeletonComponent } from '../DME/shared/dme-page-skeleton/dme-page-skeleton.component';
+import { DateInputDirective } from '../../directives/date-input.directive';
 
 @Component({
   selector: 'app-generation-file-nonasti',
   standalone: true,
-  imports: [
+  imports: [DateInputDirective, 
     CommonModule, FormsModule,
     MatTableModule, MatPaginatorModule, MatSortModule,
     DmePageSkeletonComponent,

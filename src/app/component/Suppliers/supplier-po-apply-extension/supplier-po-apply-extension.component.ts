@@ -15,6 +15,7 @@ import { SupplierPageSkeletonComponent } from '../supplier-page-skeleton/supplie
 import { SecureFileService } from '../../../service/secure-file.service';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ListPager } from 'src/app/helper/list-pager';
+import { DateInputDirective } from '../../../directives/date-input.directive';
 
 interface ExtensionRow {
   extensionId: number;
@@ -32,7 +33,7 @@ interface ExtensionRow {
 @Component({
   selector: 'app-supplier-po-apply-extension',
   standalone: true,
-  imports: [MatPaginatorModule, CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
+  imports: [DateInputDirective, MatPaginatorModule, CommonModule, FormsModule, RouterModule, SupplierPageSkeletonComponent],
   templateUrl: './supplier-po-apply-extension.component.html',
   styleUrls: ['../supplier-po-pages.shared.css', './supplier-po-apply-extension.component.css'],
 })

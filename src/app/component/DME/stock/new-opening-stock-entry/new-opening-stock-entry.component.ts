@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 interface OptionItem {
   id: number;
@@ -14,7 +15,7 @@ interface OptionItem {
 @Component({
   selector: 'app-new-opening-stock-entry',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [DateInputDirective, CommonModule, FormsModule, RouterModule],
   templateUrl: './new-opening-stock-entry.component.html',
   styleUrls: ['./new-opening-stock-entry.component.css'],
 })

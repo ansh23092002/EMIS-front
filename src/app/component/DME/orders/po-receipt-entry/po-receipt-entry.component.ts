@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../../../environments/environment';
 import { DmePageSkeletonComponent } from '../../shared/dme-page-skeleton/dme-page-skeleton.component';
 import { apiErrorMessage, resolveLoginUserId } from '../../shared/session.util';
+import { DateInputDirective } from '../../../../directives/date-input.directive';
 
 type ReceiptTab = 'receipt' | 'installation' | 'complete';
 
@@ -38,7 +39,7 @@ interface InstallationLine {
 @Component({
   selector: 'app-po-receipt-entry',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DmePageSkeletonComponent],
+  imports: [DateInputDirective, CommonModule, FormsModule, RouterModule, DmePageSkeletonComponent],
   templateUrl: './po-receipt-entry.component.html',
   styleUrls: ['../dme-order-detail.shared.css', './po-receipt-entry.component.css'],
 })
