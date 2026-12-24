@@ -1,0 +1,97 @@
+/* Compact layout: less empty space, controls on one row */
+.map-page {
+  padding: 8px 12px;
+}
+
+.map-title {
+  margin-bottom: 8px;
+}
+
+.map-title h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--bs-primary, #0d6efd);
+}
+
+.map-title p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-top: 3px solid var(--bs-primary, #0d6efd) !important;
+}
+
+.map-field {
+  flex: 1 1 320px;
+  max-width: 560px;
+  min-width: 0;
+}
+
+.map-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.map-btn {
+  white-space: nowrap;
+}
+
+.map-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.map-table-head h6 {
+  margin: 0;
+  font-weight: 700;
+  color: #475569;
+}
+
+.map-search {
+  width: 280px;
+  max-width: 100%;
+}
+
+/* Table fills the screen height instead of a fixed 500px box */
+.map-table-wrap {
+  max-height: calc(100vh - 290px);
+  min-height: 240px;
+  overflow-y: auto;
+}
+
+.col-check {
+  width: 44px;
+}
+
+.map-row {
+  cursor: pointer;
+}
+
+.map-row--selected td {
+  background: rgba(13, 110, 253, 0.08) !important;
+}
+
+:host-context(html[data-theme='dark']) .map-title p,
+:host-context(html[data-theme='dark']) .map-label {
+  color: #94a3b8;
+}
+
+:host-context(html[data-theme='dark']) .map-table-head h6 {
+  color: #e2e8f0;
+}

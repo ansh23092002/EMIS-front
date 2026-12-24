@@ -121,13 +121,14 @@
 
   <div class="datagrid">
     <div class="table-toolbar filters">
-      <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
-      <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'EquipmentDetails', sheet: 'Data', Props: { Author: 'cgmsc' }})">Export Excel</button>
+      <input type="text" class="toolbar-search" placeholder="Search code / name / tender / category..." aria-label="Search" (keyup)="applyTextFilter($event)" />
+      <!-- Grid is paged on the server, so Export fetches every matching row itself -->
+      <button type="button" class="export-btn" (click)="exportToExcel()" [disabled]="exporting">{{ exporting ? 'Exporting…' : 'Export Excel' }}</button>
       <button type="button" class="add-btn" (click)="openForm()">Add New Item</button>
     </div>
 
     <div class="table-wrap">
-      <table class="po-grid"  mat-table matTableExporter [dataSource]="dataSource"  #exporter="matTableExporter" matSort #sort="matSort"
+      <table class="po-grid"  mat-table [dataSource]="dataSource" matSort #sort="matSort" (matSortChange)="onSort($event)"
             style="width: 100% !important;">
 
                 <ng-container matColumnDef="sno">
@@ -212,6 +213,9 @@
                 </tr>
             </table>
     </div>
-    <mat-paginator class=" bg-transparent" #paginator [pageSize]="25" [pageSizeOptions]="[25, 50, 100, 150]" showFirstLastButtons></mat-paginator>
+    <!-- Server-side paging: length = total rows in the database for the current search -->
+    <mat-paginator class=" bg-transparent" #paginator
+      [length]="totalCount" [pageIndex]="pageIndex" [pageSize]="pageSize"
+      [pageSizeOptions]="[25, 50, 100, 150]" (page)="onPage($event)" showFirstLastButtons></mat-paginator>
   </div>
 </div>

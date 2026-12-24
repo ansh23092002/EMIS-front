@@ -132,6 +132,7 @@ mappingForm!: FormGroup;
   applyTextFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   // ==========================================
@@ -141,11 +142,27 @@ mappingForm!: FormGroup;
     return this.selectedItems.includes(itemId);
   }
 
+  // Header checkbox works on the rows the search currently shows (all pages), keeping other selections
+  private shownIds(): number[] {
+    return this.dataSource.filteredData.map((item: any) => item.ItemId);
+  }
+
+  allShownSelected(): boolean {
+    const ids = this.shownIds();
+    return ids.length > 0 && ids.every((id) => this.selectedItems.includes(id));
+  }
+
+  someShownSelected(): boolean {
+    const ids = this.shownIds();
+    return !this.allShownSelected() && ids.some((id) => this.selectedItems.includes(id));
+  }
+
   toggleAll(event: any): void {
+    const ids = this.shownIds();
     if (event.target.checked) {
-      this.selectedItems = this.dataSource.data.map((item: any) => item.ItemId);
+      this.selectedItems = Array.from(new Set([...this.selectedItems, ...ids]));
     } else {
-      this.selectedItems = [];
+      this.selectedItems = this.selectedItems.filter((id) => !ids.includes(id));
     }
   }
 

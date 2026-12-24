@@ -3,8 +3,8 @@
 
   <div class="datagrid">
     <div class="table-toolbar filters">
-      <ng-select [items]="Yearlist" bindLabel="year" bindValue="financial_year_id" appendTo="body" [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year" (change)="onSelectedItem($event)"> </ng-select>
-      <ng-select [items]="Diectoratelist" bindLabel="facility_aut_name" bindValue="facility_aut_id" appendTo="body" name="selectedDiectorate" placeholder="Select Diectorate" (change)="onSelectedDiectorate($event)"> </ng-select>
+      <ng-select [items]="Yearlist" bindLabel="year" bindValue="financial_year_id" appendTo="body" [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year" [clearable]="false" (change)="onSelectedItem($event)"> </ng-select>
+      <ng-select [items]="Diectoratelist" bindLabel="facility_aut_name" bindValue="facility_aut_id" appendTo="body" [(ngModel)]="Diectorateid" name="selectedDiectorate" placeholder="All Directorates" (change)="onSelectedDiectorate($event)"> </ng-select>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
       <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx')">Export Excel</button>
       <button type="button" class="add-btn" data-bs-toggle="modal" data-bs-target="#SendModall">New Indent</button>

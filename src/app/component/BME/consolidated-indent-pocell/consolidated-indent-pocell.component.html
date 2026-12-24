@@ -3,9 +3,9 @@
 
   <div class="datagrid">
     <form class="table-toolbar filters" #filterForm="ngForm">
-      <ng-select class="bg-white" [items]="yearlist" appendTo="body" bindLabel="year" bindValue="financial_year_id" placeholder="Search Year..." [(ngModel)]="filterData.financialYearId" name="FinancialYearId" required> </ng-select>
-      <ng-select class="bg-white" [items]="DMElist" appendTo="body" bindLabel="USER_NAME" bindValue="USER_ID" placeholder="Search DME Institute..." [(ngModel)]="filterData.USER_ID" name="TypeId" required> </ng-select>
-      <button type="button" class="show-btn" (click)="onSubmitFilter(filterForm)">Show Data</button>
+      <!-- Loads on open (current year, all institutes) and again on every change; no Show button (legacy btnShow) -->
+      <ng-select class="bg-white" [items]="yearlist" appendTo="body" bindLabel="year" bindValue="financial_year_id" placeholder="Search Year..." [(ngModel)]="filterData.financialYearId" (ngModelChange)="loadGrid()" name="FinancialYearId" [clearable]="false"> </ng-select>
+      <ng-select class="bg-white" [items]="DMElist" appendTo="body" bindLabel="USER_NAME" bindValue="USER_ID" placeholder="All DME Institutes" [(ngModel)]="filterData.USER_ID" (ngModelChange)="loadGrid()" name="TypeId"> </ng-select>
       <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Search" (keyup)="applyTextFilter($event)" />
       <button type="button" class="export-btn" (click)="exporter.exportTable('xlsx', { fileName: 'Tender_Dashboard', sheet: 'Tender_Dashboard', Props: { Author: 'cgmsc' }})">Export Excel</button>
       <button type="button" class="clear-btn" (click)="onResetFilter(filterForm)">Clear Filter</button>

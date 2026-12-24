@@ -116,29 +116,40 @@ displayedColumns: string[] = [
   ) {
     this.dataSource = new MatTableDataSource<any>([]);
   }
+  // Legacy Page_Load: current financial year, all DME institutes, grid filled at once
+  private currentYearId = 19;
+
   ngOnInit() {
     this.Getyear();
     this.GetDMElist();
-    // this.GetTenderDashboardReports(19,0);
+    this.api.get('GenerateNasti/GetCurrentYear').subscribe({
+      next: (res: any) => {
+        if (Number(res?.financial_year_id) > 0) {
+          this.currentYearId = Number(res.financial_year_id);
+        }
+        this.filterData.financialYearId = this.currentYearId;
+        this.loadGrid();
+      },
+      error: () => this.loadGrid(),
+    });
   }
-  onSubmitFilter(form: any) {
-  if (form.invalid) {
-    return;
+
+  // Year + optional institute (none = all institutes)
+  loadGrid() {
+    if (!this.filterData.financialYearId) {
+      this.dataSource.data = [];
+      return;
+    }
+    this.GetTenderDashboardReports(this.filterData.financialYearId, this.filterData.USER_ID || 0);
   }
-  
-  this.spinner.show();
-  console.log('Submitted Filter Data:', this.filterData);
-this.GetTenderDashboardReports(this.filterData.financialYearId,this.filterData.USER_ID);
-}
 
 onResetFilter(form: any) {
-  form.resetForm();
+  form.resetForm({ FinancialYearId: this.currentYearId, TypeId: null });
   this.filterData = {
-    financialYearId: null, 
+    financialYearId: this.currentYearId,
     USER_ID: null,
-    // categoryId: null,
-    // searchText: ''
   };
+  this.loadGrid();
 }
     Getyear() {
       // debugger;
@@ -348,7 +359,7 @@ generateTender1(form: any) {
       next: (res: any) => {
         this.spinner.hide();
         this.toastr.success(res.message);
-         this.GetTenderDashboardReports(19,0);
+         this.loadGrid();
         // Reset form data
         this.resetTenderForm();
         
@@ -424,9 +435,7 @@ generateTender(form: NgForm) {
       this.closeModal(); // Target overlay hide trigger
       
       // Agar main interface dashboard update function exist karta hai toh call karein
-      if (typeof (this as any).loadGridDataReport === 'function') {
-         (this as any).loadGridDataReport();
-      }
+      this.loadGrid();
     },
     error: (err) => {
       this.spinner.hide();

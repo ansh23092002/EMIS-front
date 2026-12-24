@@ -2,7 +2,7 @@
     <div class="datagrid">
         <div class="table-toolbar filters">
             <ng-select [items]="Yearlist" bindLabel="year" bindValue="financial_year_id" appendTo="body"
-                [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year"
+                [(ngModel)]="selecteditem" name="selecteditem" placeholder="Select year" [clearable]="false"
                 (change)="onSelectedItem($event)"></ng-select>
 
             <ng-select [items]="Diectoratelist" bindLabel="facility_aut_name" bindValue="facility_aut_id"
@@ -12,10 +12,6 @@
             <ng-select [items]="dmeInstitueList" bindLabel="UserName" bindValue="UserId" appendTo="body"
                 [(ngModel)]="selectedDME" name="selectedDistricts" placeholder="Select DME"
                 (change)="onSelectedDistricts($event)"></ng-select>
-
-            <button type="button" class="show-btn" (click)="Getitemwisedetail(0, 0)">
-                Show Data
-            </button>
 
             <input type="text" class="toolbar-search" placeholder="Search..." aria-label="Filter rows"
                 (keyup)="applyTextFilter($event)" />

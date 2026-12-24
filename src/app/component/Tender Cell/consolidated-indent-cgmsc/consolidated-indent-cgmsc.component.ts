@@ -193,10 +193,35 @@ approvingRowId: number | null = null;
     private datePipe: DatePipe,  private http: HttpClient
   ) {}
 
+  // Page loads data by itself (no Show button): on open once the current year and the default
+  // directorate's institutes are known, then on every Year / Directorate / DME change.
+  private yearReady = false;
+  private institutesReady = false;
+
   ngOnInit(): void {
     this.Getyearslist();
     this.GetDiectorate();
     this.onDirectorateChange(0);
+    this.api.get('GenerateNasti/GetCurrentYear').subscribe({
+      next: (res: any) => {
+        const id = Number(res?.financial_year_id);
+        if (id > 0) {
+          this.selecteditem = id;
+          this.yearid = id;
+        }
+        this.yearReady = true;
+        this.reload();
+      },
+      error: () => {
+        this.yearReady = true;
+        this.reload();
+      },
+    });
+  }
+
+  private reload(): void {
+    if (!this.yearReady || !this.institutesReady) return;
+    this.Getitemwisedetail(this.yearid, this.Diectorateid, this.userId);
   }
 
   ngAfterViewInit(): void {
@@ -280,6 +305,9 @@ GetDiectorate(): void {
       // Default Directorate (12) ke institutes load karein
       if (this.Diectorateid) {
         this.onDirectorateChange(this.Diectorateid);
+      } else {
+        this.institutesReady = true;
+        this.reload();
       }
 
       this.cdr.detectChanges();
@@ -288,6 +316,8 @@ GetDiectorate(): void {
     error: (err: any) => {
       console.error('Error loading directorates:', err);
       this.spinner.hide();
+      this.institutesReady = true;
+      this.reload();
     },
   });
 }
@@ -319,6 +349,8 @@ onDirectorateChange(directorateId: number): void {
     this.dmeInstitueList = [{ UserId: 0, UserName: 'All' }];
     this.selectedDME = 0;
     this.userId = 0;
+    // Directorate cleared by the user = all directorates (initial call happens before institutesReady)
+    this.reload();
     return;
   }
 
@@ -329,23 +361,22 @@ onDirectorateChange(directorateId: number): void {
       this.selectedDME = 0; // 'All' selected rahega
       this.userId = 0;
       this.cdr.detectChanges();
-
-      // Optional: agar default load ya directorate change par report data bhi auto-load karna ho
-      // if (this.yearid && this.Diectorateid) {
-      //   this.Getitemwisedetail(this.yearid, this.Diectorateid, this.userId);
-      // }
+      this.institutesReady = true;
+      this.reload();
     },
     error: (err: any) => {
       console.error('Error loading institutes:', err);
       this.dmeInstitueList = [{ UserId: 0, UserName: 'All' }];
       this.selectedDME = 0;
       this.userId = 0;
+      this.institutesReady = true;
+      this.reload();
     },
   });
 }
   onSelectedItem(years: any): void {
     this.yearid = years?.financial_year_id ?? this.selecteditem ?? null;
-    console.log('Selected yearId:', this.yearid);
+    this.reload();
   }
 
   onSelectedDiectorate(directorate: any): void {
@@ -363,9 +394,7 @@ onSelectedDistricts(selectedUserId: any): void {
   this.selectedDME = this.userId;
   console.log('Selected userId:', this.userId);
 
-  if (this.yearid && this.Diectorateid) {
-    this.Getitemwisedetail(this.yearid, this.Diectorateid, this.userId);
-  }
+  this.reload();
 }
   // onSelectedDistricts(selectedUserId: any): void {
   //   const resolvedUserId =

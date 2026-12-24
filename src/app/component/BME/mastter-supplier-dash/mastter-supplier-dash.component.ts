@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
   FormBuilder,
@@ -162,8 +162,18 @@ currentSupplierId: number | null = null;
     // alert(poid)
     // InstallationDetails
   }
+  // Add New Supplier opens an empty popup (clears anything left from an Edit)
   showinput() {
+    this.supplierForm.reset();
+    this.currentSupplierId = null;
     this.show = true;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeForm() {
+    if (!this.show) return;
+    this.resetFormState();
+    this.show = false;
   }
 
   //   'https://localhost:7036/api/BME/Create' \
@@ -268,7 +278,8 @@ resetFormState(): void {
   this.supplierForm.reset();
   this.currentSupplierId = null; 
    this.spinner.hide();
-
+  // Popup closes after a successful save (also used by Cancel / Esc)
+  this.show = false;
 }
   // https://localhost:7036/api/BME/GetById/22
 

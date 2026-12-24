@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import * as XLSX from 'xlsx';
 import { ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
   FormBuilder,
@@ -28,8 +30,8 @@ import { NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatTableExporterModule } from 'mat-table-exporter';
 import { MaterialModule } from 'src/app/material-module';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 declare var bootstrap: any;
@@ -64,7 +66,7 @@ import {EquipmentItemDTO } from 'src/app/Model/models';
   templateUrl: './items-bme.component.html',
   styleUrls: ['../../Suppliers/supplier-po-pages.shared.css', './items-bme.component.css'],
 })
-export class ItemsBMEComponent implements AfterViewInit {
+export class ItemsBMEComponent implements AfterViewInit, OnDestroy {
 equipmentForm!: FormGroup;
   showForm: boolean = false; 
   Categorylist: any[] = [];
@@ -118,14 +120,59 @@ equipmentForm!: FormGroup;
     });
   }
 
+  // Server-side paging (BME/GetEquipmentItePaged): only one page of items is fetched at a time.
+  // The table's dataSource holds just that page, so paginator / sort are NOT attached to it.
+  totalCount = 0;
+  pageIndex = 0;
+  pageSize = 25;
+  searchText = '';
+  sortBy = '';
+  sortDir: 'asc' | 'desc' | '' = '';
+  exporting = false;
+  private search$ = new Subject<string>();
+  private destroy$ = new Subject<void>();
+  private loadSeq = 0;
+
   ngOnInit() {
+    this.search$
+      .pipe(debounceTime(400), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe((text) => {
+        this.searchText = text;
+        this.pageIndex = 0;
+        this.GetEquipmentIte();
+      });
     this.GetEquipmentIte();
     this.GetCategorylist();
   }
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  ngAfterViewInit(): void {}
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  onPage(e: PageEvent) {
+    this.pageIndex = e.pageIndex;
+    this.pageSize = e.pageSize;
+    this.GetEquipmentIte();
+  }
+
+  onSort(e: Sort) {
+    this.sortBy = e.direction ? e.active : '';
+    this.sortDir = e.direction;
+    this.pageIndex = 0;
+    this.GetEquipmentIte();
+  }
+
+  private pagedUrl(page: number, size: number): string {
+    const q = new URLSearchParams({ page: String(page), pageSize: String(size) });
+    if (this.searchText) q.set('search', this.searchText);
+    if (this.sortBy && this.sortDir) {
+      q.set('sortBy', this.sortBy);
+      q.set('sortDir', this.sortDir);
+    }
+    return `BME/GetEquipmentItePaged?${q.toString()}`;
   }
 
   //https://localhost:7036/api/BME/GetCategorylist
@@ -153,23 +200,29 @@ equipmentForm!: FormGroup;
       // throw err;
     }
   }
+  // Loads the current page (search / sort / page from the fields above)
   GetEquipmentIte() {
-    // debugger
     this.spinner.show();
+    const seq = ++this.loadSeq;
     try {
-      this.api.get('BME/GetEquipmentIte').subscribe(
+      this.api.get(this.pagedUrl(this.pageIndex + 1, this.pageSize)).subscribe(
         (res: any) => {
-          this.dispatchData = res.map(
-            (item: EquipmentItemDTO, index: number) => ({
-              ...item,
-              sno: index + 1,
-            }),
-          );
-          // console.log('ContractItem=:', this.dispatchData);
+          if (seq !== this.loadSeq) return; // a newer request (fast typing / paging) wins
+          const items: EquipmentItemDTO[] = res?.Items || [];
+          this.totalCount = Number(res?.Total) || 0;
+          // Page past the end (e.g. after a search shrank the list): go back to the last page
+          if (!items.length && this.pageIndex > 0) {
+            this.pageIndex = Math.max(0, Math.ceil(this.totalCount / this.pageSize) - 1);
+            this.spinner.hide();
+            this.GetEquipmentIte();
+            return;
+          }
+          const offset = this.pageIndex * this.pageSize;
+          this.dispatchData = items.map((item: EquipmentItemDTO, index: number) => ({
+            ...item,
+            sno: offset + index + 1,
+          }));
           this.dataSource.data = this.dispatchData;
-          this.dataSource.paginator = this.paginator;
-          this.dataSource.sort = this.sort;
-          this.paginator?.firstPage();
           this.cdr.detectChanges();
           this.spinner.hide();
         },
@@ -186,10 +239,51 @@ equipmentForm!: FormGroup;
       // throw err;
     }
   }
+  // Search runs on the server (400 ms after typing stops)
   applyTextFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    this.paginator?.firstPage();
+    this.search$.next(((event.target as HTMLInputElement).value || '').trim());
+  }
+
+  // Export every row that matches the current search / sort (not just the page on screen)
+  exportToExcel() {
+    if (this.exporting) return;
+    this.exporting = true;
+    const all: EquipmentItemDTO[] = [];
+    const size = 500;
+    const fetchPage = (page: number) => {
+      this.api.get(this.pagedUrl(page, size)).subscribe({
+        next: (res: any) => {
+          const items: EquipmentItemDTO[] = res?.Items || [];
+          all.push(...items);
+          const total = Number(res?.Total) || 0;
+          if (items.length === size && all.length < total) {
+            fetchPage(page + 1);
+            return;
+          }
+          const rows = all.map((r: any, i: number) => ({
+            'S.No': i + 1,
+            'Item Code': r.ItemCodeAsPerTender,
+            'Equipment Name': r.ItemName,
+            'RC Valid': r.RCValid,
+            'Approx Rate (₹)': r.EstimatedCost ?? 0,
+            'AMC Req.': r.AMC,
+            'Prev. Maint.': r.PM === 'Yes' && r.PmMonth ? `${r.PmMonth} Months` : r.PM,
+            'Tender No': r.TenderNo || 'N/A',
+            Category: r.Category,
+          }));
+          const sheet = XLSX.utils.json_to_sheet(rows);
+          const book = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(book, sheet, 'Data');
+          XLSX.writeFile(book, 'EquipmentDetails.xlsx');
+          this.exporting = false;
+        },
+        error: () => {
+          this.exporting = false;
+          this.toastr.error('Export failed. Please try again.');
+        },
+      });
+    };
+    fetchPage(1);
   }
   onButtonClick(poid: any) {
     return;

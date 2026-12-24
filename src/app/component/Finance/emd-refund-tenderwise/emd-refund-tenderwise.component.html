@@ -2,7 +2,7 @@
   <h2 class="page-title">EMD Refund Request File Movement</h2>
 
   <div class="datagrid">
-    <!-- Filter Toolbar -->
+    <!-- Filter Toolbar: grid loads on open and on every Supplier / Tender change (no Show Data button) -->
     <div class="table-toolbar filters--compact">
       <select
         aria-label="Select Supplier"
@@ -23,12 +23,6 @@
           {{ t.tenderNo }}
         </option>
       </select>
-
-      <button
-        type="button"
-        class="show-btn"
-        [disabled]="loading"
-        (click)="loadGrid()">Show Data</button>
 
       <button
         type="button"

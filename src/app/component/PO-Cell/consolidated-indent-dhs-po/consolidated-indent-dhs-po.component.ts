@@ -116,6 +116,17 @@ ngOnInit() {
     this.GetDiectorate();
     this.GetDistricts();
      this.GetBudgetDropdownList();
+    // Opens on the current financial year, all directorates (data shows without any selection)
+    this.api.get('GenerateNasti/GetCurrentYear').subscribe({
+      next: (res: any) => {
+        if (!this.yearid && Number(res?.financial_year_id) > 0) {
+          this.yearid = Number(res.financial_year_id);
+          this.selecteditem = this.yearid;
+          this.maybeAutoLoad();
+        }
+      },
+      error: () => {},
+    });
 
 
 }
@@ -195,13 +206,14 @@ let  directorateId =5 ;
 let yearid1 = yearid ? yearid : this.yearid;
 let Diectorateid1 = Diectorateid ? Diectorateid : this.Diectorateid;
     // Guard: without both Year and Directorate the URL became yearId=undefined&directorateId=undefined → 400.
-    if (!yearid1 || !Diectorateid1) {
-      this.toastr.warning('Please select Year and Directorate.');
+    // Directorate empty = all directorates (API directorateId=0)
+    if (!yearid1) {
+      this.toastr.warning('Please select Year.');
       return;
     }
     try {
       this.spinner.show();
-      this.api.get(`POCell/GetConsolidationReport?yearId=${yearid1}&directorateId=${Diectorateid1}`).subscribe(
+      this.api.get(`POCell/GetConsolidationReport?yearId=${yearid1}&directorateId=${Diectorateid1 || 0}`).subscribe(
         (res: any) => {
           this.dispatchData = res.map((item: IndentConsolidationReportDto, index: number) => ({
             ...item,
@@ -240,10 +252,10 @@ onSelectedDiectorate(Diectorate: any) {
   this.Diectorateid = Diectorate ? Diectorate.facility_aut_id : undefined;
   this.maybeAutoLoad();
 }
-/** Auto-load once both Year and Directorate are chosen (no Show click needed). */
+/** Loads whenever Year or Directorate changes (no Show button). No directorate = all directorates. */
 private maybeAutoLoad() {
-  if (this.yearid && this.Diectorateid) {
-    this.Getitemwisedetail(this.yearid, this.Diectorateid);
+  if (this.yearid) {
+    this.Getitemwisedetail(this.yearid, this.Diectorateid || 0);
   }
 }
 onSelectedDistricts(Districts: any) {
