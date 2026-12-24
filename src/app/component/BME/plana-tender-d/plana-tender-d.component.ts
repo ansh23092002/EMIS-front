@@ -125,6 +125,58 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
 
   newTender1: any = this.emptyTender();
 
+  // Accepts a GeM bid no (GEM/2026/B/7412059) and a full ref no
+  // (255(R1)/EQP/CGMSC/2026-27,Dt:05/08/2026); no spaces; must hold at least one letter or digit
+  readonly tenderNoPattern = '^(?=.*[A-Za-z0-9])[A-Za-z0-9\\/\\(\\).,:_&#\\-]+$';
+
+  // Spaces are not kept in a tender no: "GEM/2026 /B/1" becomes "GEM/2026/B/1" while typing or pasting
+  stripTenderNoSpaces(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/\s+/g, '');
+    if (value !== input.value) {
+      const caret = (input.selectionStart ?? value.length) - (input.value.length - value.length);
+      input.value = value;
+      input.setSelectionRange(Math.max(caret, 0), Math.max(caret, 0));
+    }
+    this.newTender1.tenderNo = value;
+  }
+
+  // Keeps the Tender Date field as dd/mm/yyyy while typing: digits only, slashes added automatically
+  formatTenderDate(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 8);
+    let value = digits;
+    if (digits.length > 4) value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    else if (digits.length > 2) value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    input.value = value;
+    this.newTender1.tenderDate = value;
+  }
+
+  openTenderDatePicker(picker: HTMLInputElement) {
+    picker.value = this.toIsoDate(this.newTender1.tenderDate) || '';
+    if (typeof picker.showPicker === 'function') picker.showPicker();
+    else picker.click();
+  }
+
+  // The browser picker returns yyyy-mm-dd; the form shows dd/mm/yyyy
+  onTenderDatePicked(iso: string) {
+    if (!iso) return;
+    const [y, m, d] = iso.split('-');
+    this.newTender1.tenderDate = `${d}/${m}/${y}`;
+  }
+
+  // dd/mm/yyyy -> yyyy-mm-dd for the API; null when the date does not exist (e.g. 31/02/2026)
+  private toIsoDate(value: string): string | null {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value || '');
+    if (!match) return null;
+    const [, d, m, y] = match;
+    const date = new Date(Number(y), Number(m) - 1, Number(d));
+    if (date.getFullYear() !== Number(y) || date.getMonth() !== Number(m) - 1 || date.getDate() !== Number(d)) {
+      return null;
+    }
+    return `${y}-${m}-${d}`;
+  }
+
   private emptyTender() {
     return {
       tenderNo: '',
@@ -461,14 +513,22 @@ export class PlanaTenderDComponent implements OnInit, AfterViewInit, OnDestroy {
       this.toastr.warning('Please fill all required fields correctly.');
       return;
     }
+    const tenderDateIso = this.toIsoDate(this.newTender1.tenderDate);
+    if (!tenderDateIso) {
+      form.controls['tenderDate']?.setErrors({ pattern: true });
+      form.controls['tenderDate']?.markAsTouched();
+      this.toastr.warning('Enter a valid tender date (dd/mm/yyyy).');
+      return;
+    }
     this.spinner.show();
     const payload = {
-      TenderNo: this.newTender1.tenderNo,
+      TenderNo: String(this.newTender1.tenderNo).replace(/\s+/g, ''),
       TenderDescription: this.newTender1.description,
-      TenderDate: this.newTender1.tenderDate,
+      TenderDate: tenderDateIso,
       FinancialYearId: this.newTender1.finYearId,
       IsGemTender: this.newTender1.isGemTender,
-      IsDirectPurchase: this.newTender1.isDirectPurchase,
+      // Direct Purchase is only asked for a GeM tender
+      IsDirectPurchase: this.newTender1.isGemTender && this.newTender1.isDirectPurchase === true,
       // tValue is stored in crore; a value entered in lakh is converted (1 Cr = 100 Lakh)
       TenderValue:
         this.newTender1.tenderValueUnit === 'L' ? Number(this.newTender1.tenderValue) / 100 : this.newTender1.tenderValue,

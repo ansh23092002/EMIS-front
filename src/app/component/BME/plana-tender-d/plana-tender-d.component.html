@@ -248,18 +248,26 @@
               <div class="d-flex gap-3 mt-1">
                 <div class="form-check p-0 w-100">
                   <input class="btn-check" type="checkbox" name="isGem" id="sendAll"
-                    [(ngModel)]="newTender1.isGemTender" (ngModelChange)="$event && (newTender1.isDirectPurchase = false)">
+                    [(ngModel)]="newTender1.isGemTender" (ngModelChange)="!$event && (newTender1.isDirectPurchase = false)">
                   <label class="btn btn-outline-success w-100 rounded-3 py-2 fw-semibold" for="sendAll">
                     <i class="bi bi-check-circle me-2"></i>Gem Tender
                   </label>
                 </div>
-                <!-- GeM and Direct Purchase are exclusive: ticking one clears the other -->
-                <div class="form-check p-0 w-100">
-                  <input class="btn-check" type="checkbox" name="isDirectPurchase" id="directPurchase"
-                    [(ngModel)]="newTender1.isDirectPurchase" (ngModelChange)="$event && (newTender1.isGemTender = false)">
-                  <label class="btn btn-outline-success w-100 rounded-3 py-2 fw-semibold" for="directPurchase">
-                    <i class="bi bi-check-circle me-2"></i>Direct Purchase
-                  </label>
+              </div>
+              <!-- Direct Purchase is asked only for a GeM tender; a GeM tender can also be a direct purchase -->
+              <div class="mt-2" *ngIf="newTender1.isGemTender">
+                <label class="modal-form-label">Direct Purchase?</label>
+                <div class="d-flex gap-3">
+                  <div class="form-check p-0 w-100">
+                    <input class="btn-check" type="radio" name="isDirectPurchase" id="directPurchaseYes"
+                      [(ngModel)]="newTender1.isDirectPurchase" [value]="true">
+                    <label class="btn btn-outline-success w-100 rounded-3 py-1 fw-semibold" for="directPurchaseYes">Yes</label>
+                  </div>
+                  <div class="form-check p-0 w-100">
+                    <input class="btn-check" type="radio" name="isDirectPurchase" id="directPurchaseNo"
+                      [(ngModel)]="newTender1.isDirectPurchase" [value]="false">
+                    <label class="btn btn-outline-secondary w-100 rounded-3 py-1 fw-semibold" for="directPurchaseNo">No</label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -280,14 +288,26 @@
 
             <div class="col-md-6">
               <label class="modal-form-label">Tender Date <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <span class="input-group-text tp-input-addon"><i class="bi bi-calendar3"></i></span>
-                <input type="date" class="form-control tp-modal-input border-start-0"
+              <!-- Typed as dd/mm/yyyy; the calendar button opens the browser picker and fills the same field -->
+              <div class="input-group has-validation">
+                <button type="button" class="input-group-text tp-input-addon" title="Pick a date"
+                  (click)="openTenderDatePicker(tDatePicker)">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+                <input type="text" class="form-control tp-modal-input border-start-0"
                   name="tenderDate" [(ngModel)]="newTender1.tenderDate" #tDate="ngModel"
+                  (input)="formatTenderDate($event)"
                   [ngClass]="{'is-invalid': tDate.invalid && (tDate.dirty || tDate.touched)}"
+                  placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" autocomplete="off"
+                  pattern="^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$"
                   required>
-                <div class="invalid-feedback" *ngIf="tDate.invalid && (tDate.dirty || tDate.touched)">
+                <input #tDatePicker type="date" class="visually-hidden" tabindex="-1" aria-hidden="true"
+                  (change)="onTenderDatePicked(tDatePicker.value)">
+                <div class="invalid-feedback" *ngIf="tDate.errors?.['required'] && (tDate.dirty || tDate.touched)">
                   Date is required.
+                </div>
+                <div class="invalid-feedback" *ngIf="tDate.errors?.['pattern'] && (tDate.dirty || tDate.touched)">
+                  Enter the date as dd/mm/yyyy.
                 </div>
               </div>
             </div>
@@ -313,10 +333,14 @@
             <div class="col-md-6">
               <label class="modal-form-label">E-Proc Tender Number / GeM Bid No <span class="text-danger">*</span></label>
               <input type="text" class="form-control tp-modal-input" name="tenderNo"
-                [(ngModel)]="newTender1.tenderNo" #tNo="ngModel"
+                [(ngModel)]="newTender1.tenderNo" #tNo="ngModel" (input)="stripTenderNoSpaces($event)"
                 [ngClass]="{'is-invalid': tNo.invalid && (tNo.dirty || tNo.touched)}"
-                placeholder="E-Proc Tender No / GeM Bid No" required>
-              <div class="invalid-feedback" *ngIf="tNo.invalid && (tNo.dirty || tNo.touched)">E-Proc tender number / GeM bid no is required.</div>
+                [placeholder]="newTender1.isGemTender ? 'e.g. GEM/2026/B/7412059' : 'e.g. 255(R1)/EQP/CGMSC/2026-27,Dt:05/08/2026'"
+                maxlength="150" [pattern]="tenderNoPattern" required>
+              <div class="invalid-feedback" *ngIf="tNo.errors?.['required'] && (tNo.dirty || tNo.touched)">E-Proc tender number / GeM bid no is required.</div>
+              <div class="invalid-feedback" *ngIf="tNo.errors?.['pattern'] && (tNo.dirty || tNo.touched)">
+                Only letters, numbers and / ( ) - . , : _ &amp; # are allowed (spaces are removed).
+              </div>
             </div>
 
             <div class="col-md-12">
